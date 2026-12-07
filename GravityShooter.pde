@@ -10,35 +10,47 @@ boolean jumpKeyHeld = false;
 
 int previousFrameMillis;
 
+final float PHYSICS_DT = 1.0f / 60.0f;
+final int MAX_PHYSICS_STEPS_PER_FRAME = 5;
+
+float accumulator = 0;
 
 void settings() {
-    size(1000, 650);
+    size(1000, 650); //Установка размера окна
 }
 
 void setup() {
-    frameRate(60);
+    frameRate(60); //Установка максимальной частоты кадров
 
-    rectMode(CENTER);
-    textAlign(LEFT, TOP);
+    rectMode(CENTER); //Координаты RECT - центер, а не угол
+    textAlign(LEFT, TOP); //Текст автоматически прилегает к левому верхнему углу и интерпретирует координаты как offset от левого угла
 
-    player = new Player(180, FLOOR_Y - 32);
+    player = new Player(180, FLOOR_Y - 32); //Создание нового экземпляра Player
 
-    previousFrameMillis = millis();
+    previousFrameMillis = millis(); //Запись времени начала отрисовки первого кадра
 }
 
 void draw() {
-    int currentTime = millis();
-    float dt = min((currentTime - previousFrameMillis) / 1000.0, 0.05);
+    int currentTime = millis(); //Сохраняем текущее время начала отрисовки кадра для рассчёта frameTime
+    float frameTime = (currentTime - previousFrameMillis) / 1000.0f; //Рассчёт времени на кадр
 
-    previousFrameMillis = currentTime;
+    previousFrameMillis = currentTime; //Обновляем время начала отрисовки предыдущего кадра на текущий
 
-    background(12, 16, 24);
+    accumulator = min(
+        accumulator + frameTime, //Добавляем прошеднее время в аккумулятор
+        PHYSICS_DT * MAX_PHYSICS_STEPS_PER_FRAME //Ограничиваем накопленное время
+    );
 
-    player.update(dt);
+    while (accumulator >= PHYSICS_DT) { //Проверяем накопилось ли время для обновления физики
+        player.update(PHYSICS_DT); //Обновляем физику с фиксированным временным шагом
+        accumulator -= PHYSICS_DT; //Вычитаем обработанное время из аккумулятора
+    }
 
-    drawWorld();
-    player.render();
-    drawHud();
+    background(12, 16, 24); //Заливаем бекграунд
+
+    drawWorld(); //Отрисовка мира
+    player.render(); //Рендер игрока
+    drawHud(); //Отрисовка худа
 }
 
 void drawWorld() {
