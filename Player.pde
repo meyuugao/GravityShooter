@@ -1,14 +1,14 @@
 class Player {
-    final float BODY_WIDTH = 36;
+    final float BODY_WIDTH = 32;
     final float STANDING_HEIGHT = 64;
-    final float CROUCH_HEIGHT = 34;
+    final float CROUCH_HEIGHT = 32;
 
     float x;
     float y;
 
     float velocityY = 0;
 
-    int gravityDirection = 1;
+    Direction gravityDirection = Direction.DOWN;
 
     boolean crouching = false;
     boolean grounded = true;
@@ -26,7 +26,7 @@ class Player {
     void update(float deltaTime) {
         float height = bodyHeight();
 
-        velocityY += GRAVITY * gravityDirection * deltaTime;
+        velocityY += GRAVITY * gravityDirection.value * deltaTime;
         y += velocityY * deltaTime;
 
         grounded = false;
@@ -37,25 +37,17 @@ class Player {
         if (top <= CEILING_Y) {
             y = CEILING_Y + height / 2;
 
-            if (velocityY < 0) {
-                velocityY = 0;
-            }
+            if (velocityY < 0) velocityY = 0;
 
-            if (gravityDirection == -1) {
-                grounded = true;
-            }
+            if (gravityDirection == Direction.UP) grounded = true;
         }
 
         if (bottom >= FLOOR_Y) {
             y = FLOOR_Y - height / 2;
 
-            if (velocityY > 0) {
-                velocityY = 0;
-            }
+            if (velocityY > 0) velocityY = 0;
 
-            if (gravityDirection == 1) {
-                grounded = true;
-            }
+            if (gravityDirection == Direction.DOWN) grounded = true;
         }
     }
 
@@ -64,12 +56,12 @@ class Player {
             return;
         }
 
-        velocityY = -gravityDirection * JUMP_SPEED;
+        velocityY = -gravityDirection.value * JUMP_SPEED;
         grounded = false;
     }
 
     void flipGravity() {
-        gravityDirection *= -1;
+        gravityDirection = (gravityDirection == Direction.UP ? Direction.DOWN : Direction.UP);
         grounded = false;
     }
 
@@ -83,7 +75,7 @@ class Player {
         if (grounded) {
             float difference = oldHeight - newHeight;
 
-            if (gravityDirection == 1) {
+            if (gravityDirection == Direction.DOWN) {
                 y += difference / 2;
             } else {
                 y -= difference / 2;
@@ -93,7 +85,7 @@ class Player {
 
     void render() {
         noStroke();
-        fill(gravityDirection == 1 ? color(75, 185, 240) : color(255, 170, 80));
+        fill(gravityDirection == Direction.DOWN ? color(75, 185, 240) : color(255, 170, 80));
 
         rect(x, y, BODY_WIDTH, bodyHeight(), 8);
     }
