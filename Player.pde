@@ -1,6 +1,6 @@
 class Player {
     final float BODY_WIDTH = 32;
-    final float STANDING_HEIGHT = 64;
+    final float STANDING_HEIGHT = 40;
     final float CROUCH_HEIGHT = 32;
 
     float x;
@@ -12,11 +12,15 @@ class Player {
 
     boolean crouching = false;
     boolean grounded = true;
+    Animator currentAnimator;
+    Animator idleAnimator;
 
 
     Player(float x, float y) {
         this.x = x;
         this.y = y;
+        idleAnimator = new Animator(idleFrames, 150); // Смена кадра каждые 150 мс
+        currentAnimator = idleAnimator;
     }
 
     float bodyHeight() {
@@ -33,6 +37,10 @@ class Player {
 
         float top = y - height / 2;
         float bottom = y + height / 2;
+        
+          if (currentAnimator != null) {
+      currentAnimator.update();
+    }
 
         if (top <= CEILING_Y) {
             y = CEILING_Y + height / 2;
@@ -84,9 +92,21 @@ class Player {
     }
 
     void render() {
-        noStroke();
+         noStroke();
+    if (currentAnimator != null && currentAnimator.getCurrentFrame() != null) {
+        imageMode(CENTER);
+        image(currentAnimator.getCurrentFrame(),
+              x, y,
+              BODY_WIDTH, bodyHeight()); //растянет кадр под размер тела
+    } else {
         fill(gravityDirection == Direction.DOWN ? color(75, 185, 240) : color(255, 170, 80));
-
         rect(x, y, BODY_WIDTH, bodyHeight(), 8);
     }
+   }
+    void setState(String state) {
+    if (state.equals("idle") && currentAnimator != idleAnimator) {
+      currentAnimator = idleAnimator;
+      currentAnimator.reset();
+    }
+}
 }
