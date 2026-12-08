@@ -1,6 +1,6 @@
 class Player {
-    final float BODY_WIDTH = 32;
-    final float STANDING_HEIGHT = 40;
+    final float BODY_WIDTH = 40;
+    final float STANDING_HEIGHT = 50;
     final float CROUCH_HEIGHT = 32;
 
     final float MOVE_SPEED = 260; //Скорость горизонтального перемещения
@@ -18,6 +18,7 @@ class Player {
     boolean grounded = true;
     Animator currentAnimator;
     Animator idleAnimator;
+    Animator jumpAnimator;
 
     boolean moveLeft = false; //Зажата ли клавиша движения влево
     boolean moveRight = false; //Зажата ли клавиша движения вправо
@@ -27,6 +28,8 @@ class Player {
         this.x = x;
         this.y = y;
         idleAnimator = new Animator(idleFrames, 150); // Смена кадра каждые 150 мс
+        jumpAnimator = new Animator(jumpFrames, 100);
+        
         currentAnimator = idleAnimator;
     }
 
@@ -50,9 +53,7 @@ class Player {
         float top = y - height / 2;
         float bottom = y + height / 2;
         
-          if (currentAnimator != null) {
-      currentAnimator.update();
-    }
+         
 
         if (top <= CEILING_Y) {
             y = CEILING_Y + height / 2;
@@ -69,6 +70,23 @@ class Player {
 
             if (gravityDirection == Direction.DOWN) grounded = true;
         }
+         if (!grounded) {
+    // В воздухе — анимация прыжка
+    if (currentAnimator != jumpAnimator) {
+        currentAnimator = jumpAnimator;
+        currentAnimator.reset();
+    }
+} else {
+    // На земле — покой
+    if (currentAnimator != idleAnimator) {
+        currentAnimator = idleAnimator;
+        currentAnimator.reset();
+    }
+}
+
+if (currentAnimator != null) {
+    currentAnimator.update();
+}
     }
 
     void jump() {
@@ -104,21 +122,19 @@ class Player {
     }
 
     void render() {
-         noStroke();
+    noStroke();
     if (currentAnimator != null && currentAnimator.getCurrentFrame() != null) {
+        pushMatrix();
+        translate(x, y);
+        if (gravityDirection == Direction.UP) {
+            scale(1, -1); // переворачиваем по вертикали
+        }
         imageMode(CENTER);
-        image(currentAnimator.getCurrentFrame(),
-              x, y,
-              BODY_WIDTH, bodyHeight()); //растянет кадр под размер тела
+        image(currentAnimator.getCurrentFrame(), 0, 0, BODY_WIDTH, bodyHeight());
+        popMatrix();
     } else {
         fill(gravityDirection == Direction.DOWN ? color(75, 185, 240) : color(255, 170, 80));
         rect(x, y, BODY_WIDTH, bodyHeight(), 8);
-    }
-   }
-    void setState(String state) {
-    if (state.equals("idle") && currentAnimator != idleAnimator) {
-      currentAnimator = idleAnimator;
-      currentAnimator.reset();
     }
 }
 }
