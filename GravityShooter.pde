@@ -9,6 +9,7 @@ World world;
 Hud hud;
 PImage characterSheet;
 PImage[] idleFrames;
+PImage[] jumpFrames;
 
 
 boolean jumpKeyHeld = false;
@@ -35,6 +36,16 @@ void setup() {
      characterSheet.get(166, 100, 25, 30), // кадр 6
      characterSheet.get(200, 100, 25, 30), // кадр 7
      characterSheet.get(230, 100, 25, 30), // кадр 8
+  };
+   jumpFrames = new PImage[]{ //анимация прыжка
+     characterSheet.get(2, 162, 25, 30), // кадр 1
+     characterSheet.get(30, 162, 25, 30), // кадр 2
+     characterSheet.get(64, 162, 25, 30), // кадр 3
+     characterSheet.get(98, 162, 25, 30), // кадр 4
+     characterSheet.get(132, 162, 25, 30), // кадр 5
+     characterSheet.get(166, 162, 25, 30), // кадр 6
+     characterSheet.get(200, 162, 25, 30), // кадр 7
+     characterSheet.get(230, 162, 25, 30), // кадр 8
   };
 
     frameRate(180); //Установка максимальной частоты кадров
