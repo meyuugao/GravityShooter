@@ -28,8 +28,8 @@ void setup() {
     textAlign(LEFT, TOP); //Текст автоматически прилегает к левому верхнему углу и интерпретирует координаты как offset от левого угла
 
     player = new Player(180, FLOOR_Y - 32); //Создание нового экземпляра Player
-    world = new World();
-    hud = new Hud();
+    world = new World(); //Создание нового экземпляра World
+    hud = new Hud(); //Создание нового экземпляра Hud
 
     previousFrameMillis = millis(); //Запись времени начала отрисовки первого кадра
 }
@@ -47,6 +47,9 @@ void draw() {
 
     while (accumulator >= PHYSICS_DT) { //Проверяем накопилось ли время для обновления физики
         player.update(PHYSICS_DT); //Обновляем физику с фиксированным временным шагом
+
+        world.update(PHYSICS_DT); //Обновляем мир и всех сущностей в нём
+
         accumulator -= PHYSICS_DT; //Вычитаем обработанное время из аккумулятора
     }
 
@@ -55,6 +58,7 @@ void draw() {
     world.draw(); //Отрисовка мира
     player.render(); //Рендер игрока
     hud.draw(); //Отрисовка худа
+    world.renderEntities(); //Сущности рисуются поверх всех слоёв
 }
 
 void keyPressed() {
@@ -66,11 +70,27 @@ void keyPressed() {
     if (isCrouchKey()) {
         player.crouchKeyPressed();
     }
+
+    if (isLeftKey()) {
+        player.moveLeft = true; //Зажали движение влево
+    }
+
+    if (isRightKey()) {
+        player.moveRight = true; //Зажали движение вправо
+    }
 }
 
 void keyReleased() {
     if (isJumpKey()) {
         jumpKeyHeld = false;
+    }
+
+    if (isLeftKey()) {
+        player.moveLeft = false; //Отпустили движение влево
+    }
+
+    if (isRightKey()) {
+        player.moveRight = false; //Отпустили движение вправо
     }
 }
 
@@ -82,8 +102,20 @@ boolean isCrouchKey() {
     return key == 's' || key == 'S' || key == 'ы' || key == 'Ы';
 }
 
+boolean isLeftKey() {
+    return key == 'a' || key == 'A' || key == 'ф' || key == 'Ф' || (key == CODED && keyCode == LEFT);
+}
+
+boolean isRightKey() {
+    return key == 'd' || key == 'D' || key == 'в' || key == 'В' || (key == CODED && keyCode == RIGHT);
+}
+
 void mousePressed() {
     if (mouseButton == RIGHT) {
         player.flipGravity();
+    }
+
+    if (mouseButton == LEFT) {
+        if (world.shootAt(mouseX, mouseY)) hud.addKill(); //Костыль для проверки взаимодействия
     }
 }
