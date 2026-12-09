@@ -8,6 +8,15 @@ Player player;
 World world;
 Hud hud;
 
+float worldSpeed;         // Скорость скролла мира (пикс/кадр)
+float distance;           // Пройденная дистанция в "метрах"
+int score = 0;
+int combo = 1;
+int lives = 3;
+float comboTimer = 0;
+
+boolean gameOver = false;
+boolean paused = false;
 boolean jumpKeyHeld = false;
 
 int previousFrameMillis;
@@ -18,15 +27,20 @@ final int MAX_PHYSICS_STEPS_PER_FRAME = 5;
 float accumulator = 0;
 
 void settings() {
-    size(1000, 650); //Установка размера окна
+    size(1280, 720); //Установка размера окна
 }
 
 void setup() {
     frameRate(180); //Установка максимальной частоты кадров
+    
+    rectMode(CENTER); //Координаты RECT (точка отсчёта) - центр, а не угол
+    textAlign(CENTER, CENTER);
 
-    rectMode(CENTER); //Координаты RECT - центер, а не угол
-    textAlign(LEFT, TOP); //Текст автоматически прилегает к левому верхнему углу и интерпретирует координаты как offset от левого угла
+    screen = "menu";
+    resetGame();
+}
 
+void resetGame() {
     player = new Player(180, FLOOR_Y - 32); //Создание нового экземпляра Player
     world = new World();
     hud = new Hud();
@@ -34,7 +48,7 @@ void setup() {
     previousFrameMillis = millis(); //Запись времени начала отрисовки первого кадра
 }
 
-void draw() {
+void draw() {    
     int currentTime = millis(); //Сохраняем текущее время начала отрисовки кадра для рассчёта frameTime
     float frameTime = (currentTime - previousFrameMillis) / 1000.0f; //Рассчёт времени на кадр
 
@@ -50,11 +64,24 @@ void draw() {
         accumulator -= PHYSICS_DT; //Вычитаем обработанное время из аккумулятора
     }
 
+    // --- Маршрутизация по экранам ---
+    if (screen.equals("menu"))     { drawMenu(); return; }
+    if (screen.equals("modes"))    { drawModesScreen(); return; }
+    if (screen.equals("training")) { drawTrainingScreen(); return; }
+    if (screen.equals("shop"))     { drawShopScreen(); return; }
+    
     background(12, 16, 24); //Заливаем бекграунд
 
     world.draw(); //Отрисовка мира
     player.render(); //Рендер игрока
     hud.draw(); //Отрисовка худа
+    
+    score += (int)(worldSpeed * 0.02); // Начисление очков за дистанцию
+    
+    // ---- Комбо-таймер ----
+    if (comboTimer > 0) { comboTimer--; }
+    else { combo = 1; }
+    
 }
 
 void keyPressed() {
@@ -83,6 +110,19 @@ boolean isCrouchKey() {
 }
 
 void mousePressed() {
+    // --- Экраны меню ---
+    if (screen.equals("menu"))     { handleMenuClick(); return; }
+    if (screen.equals("modes"))    { handleModesClick(); return; }
+    if (screen.equals("training")) { handleTrainingClick(); return; }
+    if (screen.equals("shop"))     { handleShopClick(); return; }
+
+    // --- Игровой экран ---
+    if (gameOver) {
+        if (mouseButton == LEFT) { resetGame(); }  // перезапуск
+        if (mouseButton == RIGHT) { resetGame(); screen = "menu"; }
+        return;
+    }
+    
     if (mouseButton == RIGHT) {
         player.flipGravity();
     }
