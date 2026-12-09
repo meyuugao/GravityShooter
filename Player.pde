@@ -1,7 +1,7 @@
 class Player {
     final float BODY_WIDTH = 40;
     final float STANDING_HEIGHT = 50;
-    final float CROUCH_HEIGHT = 32;
+    final float CROUCH_HEIGHT = 40;
 
     float x;
     float y;
@@ -15,6 +15,7 @@ class Player {
     Animator currentAnimator;
     Animator idleAnimator;
     Animator jumpAnimator;
+    Animator crouchAnimator;
 
 
     Player(float x, float y) {
@@ -22,6 +23,7 @@ class Player {
         this.y = y;
         idleAnimator = new Animator(idleFrames, 150); // Смена кадра каждые 150 мс
         jumpAnimator = new Animator(jumpFrames, 100);
+        crouchAnimator = new Animator(crouchFrames, 40, false);
         
         currentAnimator = idleAnimator;
     }
@@ -58,18 +60,24 @@ class Player {
 
             if (gravityDirection == Direction.DOWN) grounded = true;
         }
-         if (!grounded) {
-    // В воздухе — анимация прыжка
+         if (crouching && grounded) {
+    if (currentAnimator != crouchAnimator) {
+        currentAnimator = crouchAnimator;
+        currentAnimator.reset();
+    }
+    stopFootsteps();                              // присед — тихо
+} else if (!grounded) {
     if (currentAnimator != jumpAnimator) {
         currentAnimator = jumpAnimator;
         currentAnimator.reset();
     }
+    stopFootsteps();                              // в воздухе — тихо
 } else {
-    // На земле — покой
     if (currentAnimator != idleAnimator) {
         currentAnimator = idleAnimator;
         currentAnimator.reset();
     }
+    startFootsteps();                             // на земле в покое/беге — звук
 }
 
 if (currentAnimator != null) {
@@ -89,6 +97,7 @@ if (currentAnimator != null) {
     void flipGravity() {
         gravityDirection = (gravityDirection == Direction.UP ? Direction.DOWN : Direction.UP);
         grounded = false;
+        stopFootsteps();
     }
 
     void crouchKeyPressed() {
@@ -125,4 +134,17 @@ if (currentAnimator != null) {
         rect(x, y, BODY_WIDTH, bodyHeight(), 8);
     }
 }
+ boolean footstepsActive = false;
+
+    void startFootsteps() {
+        if (footstepsActive || footstepSound == null) return;
+        footstepSound.loop();          
+        footstepsActive = true;
+    }
+
+    void stopFootsteps() {
+        if (!footstepsActive || footstepSound == null) return;
+        footstepSound.stop();
+        footstepsActive = false;
+    }
 }
