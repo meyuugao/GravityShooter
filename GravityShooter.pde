@@ -7,12 +7,16 @@ final float JUMP_SPEED = 650;
 Player player;
 World world;
 Hud hud;
-PImage characterSheet;
-PImage[] idleFrames;
-PImage[] jumpFrames;
-PImage[] crouchFrames;
 
+float worldSpeed;         // Скорость скролла мира (пикс/кадр)
+float distance;           // Пройденная дистанция в "метрах"
+int score = 0;
+int combo = 1;
+int lives = 3;
+float comboTimer = 0;
 
+boolean gameOver = false;
+boolean paused = false;
 boolean jumpKeyHeld = false;
 
 int previousFrameMillis;
@@ -23,55 +27,28 @@ final int MAX_PHYSICS_STEPS_PER_FRAME = 5;
 float accumulator = 0;
 
 void settings() {
-    size(1000, 650); //Установка размера окна
+    size(1280, 720); //Установка размера окна
 }
 
 void setup() {
-    footstepSound = new SoundFile(this, "footsteps.MP3");
-    if (footstepSound == null) {
-        println("Не удалось загрузить footsteps.wav");
-}
-  characterSheet = loadImage("AnimationSheet_Character.png"); //загрузка спрайт листа
-  idleFrames = new PImage[]{ //анимация бега
-     characterSheet.get(2, 100, 25, 30), // кадр 1
-     characterSheet.get(30, 100, 25, 30), // кадр 2
-     characterSheet.get(64, 100, 25, 30), // кадр 3
-     characterSheet.get(98, 100, 25, 30), // кадр 4
-     characterSheet.get(132, 100, 25, 30), // кадр 5
-     characterSheet.get(166, 100, 25, 30), // кадр 6
-     characterSheet.get(200, 100, 25, 30), // кадр 7
-     characterSheet.get(230, 100, 25, 30), // кадр 8
-  };
-   jumpFrames = new PImage[]{ //анимация прыжка
-     characterSheet.get(2, 162, 25, 30), // кадр 1
-     characterSheet.get(30, 162, 25, 30), // кадр 2
-     characterSheet.get(64, 162, 25, 30), // кадр 3
-     characterSheet.get(98, 162, 25, 30), // кадр 4
-     characterSheet.get(132, 162, 25, 30), // кадр 5
-     characterSheet.get(166, 162, 25, 30), // кадр 6
-     characterSheet.get(200, 162, 25, 30), // кадр 7
-     characterSheet.get(230, 162, 25, 30), // кадр 8
-  };
-  crouchFrames = new PImage[]{ //анимация присяда
-     characterSheet.get(2, 130, 25, 30), // кадр 1
-     characterSheet.get(30, 130, 25, 30), // кадр 2
-     characterSheet.get(64, 130, 25, 30), // кадр 3
-     characterSheet.get(98, 130, 25, 30), // кадр 4
-  };
-
     frameRate(180); //Установка максимальной частоты кадров
+    
+    rectMode(CENTER); //Координаты RECT (точка отсчёта) - центр, а не угол
+    textAlign(CENTER, CENTER);
 
-    rectMode(CENTER); //Координаты RECT - центер, а не угол
-    textAlign(LEFT, TOP); //Текст автоматически прилегает к левому верхнему углу и интерпретирует координаты как offset от левого угла
+    screen = "menu";
+    resetGame();
+}
 
+void resetGame() {
     player = new Player(180, FLOOR_Y - 32); //Создание нового экземпляра Player
-    world = new World(); //Создание нового экземпляра World
-    hud = new Hud(); //Создание нового экземпляра Hud
+    world = new World();
+    hud = new Hud();
 
     previousFrameMillis = millis(); //Запись времени начала отрисовки первого кадра
 }
 
-void draw() {
+void draw() {    
     int currentTime = millis(); //Сохраняем текущее время начала отрисовки кадра для рассчёта frameTime
     float frameTime = (currentTime - previousFrameMillis) / 1000.0f; //Рассчёт времени на кадр
 
@@ -84,18 +61,27 @@ void draw() {
 
     while (accumulator >= PHYSICS_DT) { //Проверяем накопилось ли время для обновления физики
         player.update(PHYSICS_DT); //Обновляем физику с фиксированным временным шагом
-
-        world.update(PHYSICS_DT); //Обновляем мир и всех сущностей в нём
-
         accumulator -= PHYSICS_DT; //Вычитаем обработанное время из аккумулятора
     }
 
+    // --- Маршрутизация по экранам ---
+    if (screen.equals("menu"))     { drawMenu(); return; }
+    if (screen.equals("modes"))    { drawModesScreen(); return; }
+    if (screen.equals("training")) { drawTrainingScreen(); return; }
+    if (screen.equals("shop"))     { drawShopScreen(); return; }
+    
     background(12, 16, 24); //Заливаем бекграунд
 
     world.draw(); //Отрисовка мира
     player.render(); //Рендер игрока
     hud.draw(); //Отрисовка худа
-    world.renderEntities(); //Сущности рисуются поверх всех слоёв
+    
+    score += (int)(worldSpeed * 0.02); // Начисление очков за дистанцию
+    
+    // ---- Комбо-таймер ----
+    if (comboTimer > 0) { comboTimer--; }
+    else { combo = 1; }
+    
 }
 
 void keyPressed() {
@@ -107,27 +93,11 @@ void keyPressed() {
     if (isCrouchKey()) {
         player.crouchKeyPressed();
     }
-
-    if (isLeftKey()) {
-        player.moveLeft = true; //Зажали движение влево
-    }
-
-    if (isRightKey()) {
-        player.moveRight = true; //Зажали движение вправо
-    }
 }
 
 void keyReleased() {
     if (isJumpKey()) {
         jumpKeyHeld = false;
-    }
-
-    if (isLeftKey()) {
-        player.moveLeft = false; //Отпустили движение влево
-    }
-
-    if (isRightKey()) {
-        player.moveRight = false; //Отпустили движение вправо
     }
 }
 
@@ -139,20 +109,21 @@ boolean isCrouchKey() {
     return key == 's' || key == 'S' || key == 'ы' || key == 'Ы';
 }
 
-boolean isLeftKey() {
-    return key == 'a' || key == 'A' || key == 'ф' || key == 'Ф' || (key == CODED && keyCode == LEFT);
-}
-
-boolean isRightKey() {
-    return key == 'd' || key == 'D' || key == 'в' || key == 'В' || (key == CODED && keyCode == RIGHT);
-}
-
 void mousePressed() {
+    // --- Экраны меню ---
+    if (screen.equals("menu"))     { handleMenuClick(); return; }
+    if (screen.equals("modes"))    { handleModesClick(); return; }
+    if (screen.equals("training")) { handleTrainingClick(); return; }
+    if (screen.equals("shop"))     { handleShopClick(); return; }
+
+    // --- Игровой экран ---
+    if (gameOver) {
+        if (mouseButton == LEFT) { resetGame(); }  // перезапуск
+        if (mouseButton == RIGHT) { resetGame(); screen = "menu"; }
+        return;
+    }
+    
     if (mouseButton == RIGHT) {
         player.flipGravity();
-    }
-
-    if (mouseButton == LEFT) {
-        if (world.shootAt(mouseX, mouseY)) hud.addKill(); //Костыль для проверки взаимодействия
     }
 }
