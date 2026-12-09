@@ -1,30 +1,39 @@
 class Hud {
+    int killCount = 0; //Счётчик убитых врагов
+
+
+    void addKill() { //Увеличение счётчика убийств
+        killCount++;
+    }
+    
     void draw() {
         fill(255);
-        textAlign(LEFT, TOP);
         textSize(20);
         noStroke();
     
-        text("SPACE / UP - Jump", 25, 24);
-        text("DOWN / S - Crouch", 25, 48);
-        text("RMB - Change gravity", 25, 72);
+        text("SPACE / UP - Jump", 115, 45);
+        text("DOWN / S - Crouch", 115, 70);
+        text("A/D or Arrows - Move", 325, 45);
+        text("RMB - Change gravity", 325, 70);
         
-        text("SCORE: " + score, 25, 125);
-        text("DIST: " + nf(distance, 1, 1) + " m", 25, 150);
-        text("COMBO x" + combo, 25, 175);
+        textSize(18);
+        text("Dist: " + nf(distance, 1, 1) + " m", 77, 125);
+        text("Score: " + score, 68, 150);
+        text("Kills: " + killCount, 63, 175);
+        text("Combo x" + combo, 77, 200);
         /*text("Gravity: " + (player.gravityDirection == Direction.DOWN ? "DOWN" : "UP"), 24, 108);
         text("FrameRate: " + Math.round(frameRate), 24, 120);*/
         
         // жизни
         for (int i = 0; i < 3; i++) {
              fill(i < lives ? color(255, 0, 0) : color(80));
-             circle(width - 110 - i*35, 35, 25);
+             circle(width - 110 - i*35, 45, 23);
         }
         
         // скорость
         fill(120, 180, 255);
-        textSize(16);
-        text("SPEED: " + nf(worldSpeed, 1, 1), width - 170, 60);
+        textSize(18);
+        text("Speed: " + nf(worldSpeed, 1, 1), width - 138, 70);
     }
 }
 
