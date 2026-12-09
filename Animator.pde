@@ -1,30 +1,43 @@
 class Animator {
-  PImage[] frames;
-  int frameIndex = 0;
-  int animationTimer = 0;
-  int frameDelay; // Задержка между кадрами в миллисекундах
-  boolean isPlaying = true;
+    PImage[] frames;
+    int frameIndex = 0;
+    int animationTimer = 0;
+    int frameDelay;
+    boolean isPlaying = true;
+    boolean loop = true;           
 
-  Animator(PImage[] frames, int frameDelay) {
-    this.frames = frames;
-    this.frameDelay = frameDelay;
-  }
-
-  void update() {
-    if (!isPlaying || frames == null || frames.length == 0) return;
-    
-    if (millis() - animationTimer >= frameDelay) {
-      frameIndex = (frameIndex + 1) % frames.length; // Циклический переход
-      animationTimer = millis();
+    Animator(PImage[] frames, int frameDelay) {
+        this(frames, frameDelay, true);
     }
-  }
 
-  PImage getCurrentFrame() {
-    return frames[frameIndex];
-  }
-  
-  void reset() {
-    frameIndex = 0;
-    animationTimer = millis();
-  }
+    Animator(PImage[] frames, int frameDelay, boolean loop) {   
+        this.frames = frames;
+        this.frameDelay = frameDelay;
+        this.loop = loop;
+        this.animationTimer = millis();
+    }
+
+    void update() {
+        if (!isPlaying || frames == null || frames.length == 0) return;
+        if (!loop && frameIndex == frames.length - 1) return;
+
+        if (millis() - animationTimer >= frameDelay) {
+            if (loop) {
+                frameIndex = (frameIndex + 1) % frames.length;
+            } else {
+                frameIndex = min(frameIndex + 1, frames.length - 1);
+            }
+            animationTimer = millis();
+        }
+    }
+
+    PImage getCurrentFrame() {
+        if (frames == null || frames.length == 0) return null;
+        return frames[frameIndex];
+    }
+
+    void reset() {
+        frameIndex = 0;
+        animationTimer = millis();
+    }
 }
