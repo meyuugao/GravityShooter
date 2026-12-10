@@ -5,7 +5,7 @@ class Hud {
     void addKill() { //Увеличение счётчика убийств
         killCount++;
     }
-    
+
     void draw() {
         fill(255);
         textSize(20);
