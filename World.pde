@@ -43,18 +43,20 @@ class World {
         entities.add(new Drone(x, y));
     }
 
-    boolean shootAt(float x, float y) { //Костыль для проверки взаимодействия, убивает первого задетого
-        for (Entity e : entities) {
-            if (e.isDead()) continue;
+    boolean shootAt(float x, float y) {
+    for (Entity e : entities) {
+        if (!e.alive) continue; 
 
-            if (dist(x, y, e.x, e.y) <= e.radius + 8) {
-                e.takeDamage(e.hp);
-                return true;
+        if (dist(x, y, e.x, e.y) <= e.radius + 8) {
+            e.takeDamage(e.hp);
+            if (!e.alive) {
+                entities.add(new Explosion(e.x, e.y));
             }
+            return true;
         }
-
-        return false;
     }
+    return false;
+}
 
     void draw() { //Отрисовка геометрии мира
         noStroke();
@@ -72,8 +74,6 @@ class World {
 
     void renderEntities() { //Отдельный слой сущностей, рисуется поверх всего остального
         for (Entity e : entities) {
-            if (e.isDead()) continue;
-
             e.render();
         }
     }
