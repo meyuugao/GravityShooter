@@ -3,6 +3,14 @@ class Player {
     final float STANDING_HEIGHT = 50;
     final float CROUCH_HEIGHT = 40;
 
+    final float MOVE_SPEED = 260; //Скорость горизонтального перемещения
+    final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
+    final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
+
+    final float MOVE_SPEED = 260; //Скорость горизонтального перемещения
+    final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
+    final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
+
     float x;
     float y;
 
@@ -16,6 +24,12 @@ class Player {
     Animator idleAnimator;
     Animator jumpAnimator;
     Animator crouchAnimator;
+
+    boolean moveLeft = false; //Зажата ли клавиша движения влево
+    boolean moveRight = false; //Зажата ли клавиша движения вправо
+
+    boolean moveLeft = false; //Зажата ли клавиша движения влево
+    boolean moveRight = false; //Зажата ли клавиша движения вправо
 
 
     Player(float x, float y) {
@@ -34,6 +48,11 @@ class Player {
 
     void update(float deltaTime) {
         float height = bodyHeight();
+
+        if (moveLeft) x -= MOVE_SPEED * deltaTime; //Перемещение влево при зажатой клавише
+        if (moveRight) x += MOVE_SPEED * deltaTime; //Перемещение вправо при зажатой клавише
+
+        x = constrain(x, LEFT_MARGIN, width / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
 
         velocityY += GRAVITY * gravityDirection.value * deltaTime;
         y += velocityY * deltaTime;
