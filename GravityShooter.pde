@@ -7,6 +7,11 @@ final float JUMP_SPEED = 650;
 Player player;
 World world;
 Hud hud;
+PImage characterSheet;
+PImage[] idleFrames;
+PImage[] jumpFrames;
+PImage[] crouchFrames;
+
 
 boolean jumpKeyHeld = false;
 
@@ -22,6 +27,38 @@ void settings() {
 }
 
 void setup() {
+    footstepSound = new SoundFile(this, "footsteps.MP3");
+    if (footstepSound == null) {
+        println("Не удалось загрузить footsteps.wav");
+}
+  characterSheet = loadImage("AnimationSheet_Character.png"); //загрузка спрайт листа
+  idleFrames = new PImage[]{ //анимация бега
+     characterSheet.get(2, 100, 25, 30), // кадр 1
+     characterSheet.get(30, 100, 25, 30), // кадр 2
+     characterSheet.get(64, 100, 25, 30), // кадр 3
+     characterSheet.get(98, 100, 25, 30), // кадр 4
+     characterSheet.get(132, 100, 25, 30), // кадр 5
+     characterSheet.get(166, 100, 25, 30), // кадр 6
+     characterSheet.get(200, 100, 25, 30), // кадр 7
+     characterSheet.get(230, 100, 25, 30), // кадр 8
+  };
+   jumpFrames = new PImage[]{ //анимация прыжка
+     characterSheet.get(2, 162, 25, 30), // кадр 1
+     characterSheet.get(30, 162, 25, 30), // кадр 2
+     characterSheet.get(64, 162, 25, 30), // кадр 3
+     characterSheet.get(98, 162, 25, 30), // кадр 4
+     characterSheet.get(132, 162, 25, 30), // кадр 5
+     characterSheet.get(166, 162, 25, 30), // кадр 6
+     characterSheet.get(200, 162, 25, 30), // кадр 7
+     characterSheet.get(230, 162, 25, 30), // кадр 8
+  };
+  crouchFrames = new PImage[]{ //анимация присяда
+     characterSheet.get(2, 130, 25, 30), // кадр 1
+     characterSheet.get(30, 130, 25, 30), // кадр 2
+     characterSheet.get(64, 130, 25, 30), // кадр 3
+     characterSheet.get(98, 130, 25, 30), // кадр 4
+  };
+
     frameRate(180); //Установка максимальной частоты кадров
 
     rectMode(CENTER); //Координаты RECT - центер, а не угол

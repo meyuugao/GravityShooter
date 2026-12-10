@@ -1,7 +1,7 @@
 class Player {
-    final float BODY_WIDTH = 32;
-    final float STANDING_HEIGHT = 64;
-    final float CROUCH_HEIGHT = 32;
+    final float BODY_WIDTH = 40;
+    final float STANDING_HEIGHT = 50;
+    final float CROUCH_HEIGHT = 40;
 
     final float MOVE_SPEED = 260; //Скорость горизонтального перемещения
     final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
@@ -16,6 +16,10 @@ class Player {
 
     boolean crouching = false;
     boolean grounded = true;
+    Animator currentAnimator;
+    Animator idleAnimator;
+    Animator jumpAnimator;
+    Animator crouchAnimator;
 
     boolean moveLeft = false; //Зажата ли клавиша движения влево
     boolean moveRight = false; //Зажата ли клавиша движения вправо
@@ -24,6 +28,11 @@ class Player {
     Player(float x, float y) {
         this.x = x;
         this.y = y;
+        idleAnimator = new Animator(idleFrames, 150); // Смена кадра каждые 150 мс
+        jumpAnimator = new Animator(jumpFrames, 100);
+        crouchAnimator = new Animator(crouchFrames, 40, false);
+        
+        currentAnimator = idleAnimator;
     }
 
     float bodyHeight() {
@@ -45,6 +54,8 @@ class Player {
 
         float top = y - height / 2;
         float bottom = y + height / 2;
+        
+         
 
         if (top <= CEILING_Y) {
             y = CEILING_Y + height / 2;
@@ -61,6 +72,29 @@ class Player {
 
             if (gravityDirection == Direction.DOWN) grounded = true;
         }
+         if (crouching && grounded) {
+    if (currentAnimator != crouchAnimator) {
+        currentAnimator = crouchAnimator;
+        currentAnimator.reset();
+    }
+    stopFootsteps();                              // присед — тихо
+} else if (!grounded) {
+    if (currentAnimator != jumpAnimator) {
+        currentAnimator = jumpAnimator;
+        currentAnimator.reset();
+    }
+    stopFootsteps();                              // в воздухе — тихо
+} else {
+    if (currentAnimator != idleAnimator) {
+        currentAnimator = idleAnimator;
+        currentAnimator.reset();
+    }
+    startFootsteps();                             // на земле в покое/беге — звук
+}
+
+if (currentAnimator != null) {
+    currentAnimator.update();
+}
     }
 
     void jump() {
@@ -75,6 +109,7 @@ class Player {
     void flipGravity() {
         gravityDirection = (gravityDirection == Direction.UP ? Direction.DOWN : Direction.UP);
         grounded = false;
+        stopFootsteps();
     }
 
     void crouchKeyPressed() {
@@ -96,9 +131,32 @@ class Player {
     }
 
     void render() {
-        noStroke();
+    noStroke();
+    if (currentAnimator != null && currentAnimator.getCurrentFrame() != null) {
+        pushMatrix();
+        translate(x, y);
+        if (gravityDirection == Direction.UP) {
+            scale(1, -1); // переворачиваем по вертикали
+        }
+        imageMode(CENTER);
+        image(currentAnimator.getCurrentFrame(), 0, 0, BODY_WIDTH, bodyHeight());
+        popMatrix();
+    } else {
         fill(gravityDirection == Direction.DOWN ? color(75, 185, 240) : color(255, 170, 80));
-
         rect(x, y, BODY_WIDTH, bodyHeight(), 8);
+    }
+}
+ boolean footstepsActive = false;
+
+    void startFootsteps() {
+        if (footstepsActive || footstepSound == null) return;
+        footstepSound.loop();          
+        footstepsActive = true;
+    }
+
+    void stopFootsteps() {
+        if (!footstepsActive || footstepSound == null) return;
+        footstepSound.stop();
+        footstepsActive = false;
     }
 }
