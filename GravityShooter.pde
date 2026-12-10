@@ -101,7 +101,7 @@ void resetGame() {
 
     gameOver = false;
     paused = false;
-
+    
     previousFrameMillis = millis(); //Запись времени начала отрисовки первого кадра
 }
 

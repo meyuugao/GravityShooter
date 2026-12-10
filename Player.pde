@@ -6,6 +6,10 @@ class Player {
     final float MOVE_SPEED = 260; //Скорость горизонтального перемещения
     final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
     final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
+
+    final float MOVE_SPEED = 260; //Скорость горизонтального перемещения
+    final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
+    final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
     final float DAMAGE_COOLDOWN = 1.0f; //Пауза между получениями урона, сек
 
     float x;
@@ -17,6 +21,13 @@ class Player {
 
     boolean crouching = false;
     boolean grounded = true;
+    Animator currentAnimator;
+    Animator idleAnimator;
+    Animator jumpAnimator;
+    Animator crouchAnimator;
+
+    boolean moveLeft = false; //Зажата ли клавиша движения влево
+    boolean moveRight = false; //Зажата ли клавиша движения вправо
 
     Animator currentAnimator;
     Animator idleAnimator;
@@ -74,6 +85,8 @@ class Player {
 
         float top = y - height / 2;
         float bottom = y + height / 2;
+        
+         
 
         if (top <= CEILING_Y) {
             y = CEILING_Y + height / 2;
@@ -90,7 +103,7 @@ class Player {
 
             if (gravityDirection == Direction.DOWN) grounded = true;
         }
-
+        
         updateAnimation(); //Смена анимации и звука по состоянию игрока
     }
 
@@ -207,5 +220,19 @@ class Player {
         if (isImmune()) {
             // TODO(contract): blink-animation
         }
+    }
+}
+ boolean footstepsActive = false;
+
+    void startFootsteps() {
+        if (footstepsActive || footstepSound == null) return;
+        footstepSound.loop();          
+        footstepsActive = true;
+    }
+
+    void stopFootsteps() {
+        if (!footstepsActive || footstepSound == null) return;
+        footstepSound.stop();
+        footstepsActive = false;
     }
 }
