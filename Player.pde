@@ -7,10 +7,6 @@ class Player {
     final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
     final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
 
-    final float MOVE_SPEED = 260; //Скорость горизонтального перемещения
-    final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
-    final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
-
     float x;
     float y;
 
@@ -28,8 +24,7 @@ class Player {
     boolean moveLeft = false; //Зажата ли клавиша движения влево
     boolean moveRight = false; //Зажата ли клавиша движения вправо
 
-    boolean moveLeft = false; //Зажата ли клавиша движения влево
-    boolean moveRight = false; //Зажата ли клавиша движения вправо
+    float immunityTimer = 0; //Оставшееся время неуязвимости после врезания
 
 
     Player(float x, float y) {
@@ -53,6 +48,12 @@ class Player {
         if (moveRight) x += MOVE_SPEED * deltaTime; //Перемещение вправо при зажатой клавише
 
         x = constrain(x, LEFT_MARGIN, width / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
+
+        if (immunityTimer > 0) {
+            immunityTimer -= deltaTime; //Иммунитет после врезания в стену
+
+            if (immunityTimer < 0) immunityTimer = 0;
+        }
 
         velocityY += GRAVITY * gravityDirection.value * deltaTime;
         y += velocityY * deltaTime;
@@ -113,6 +114,14 @@ if (currentAnimator != null) {
         grounded = false;
     }
 
+    void hitObstacle() { //Врезание в стену, полсекунды иммунитета и проход насквозь
+        immunityTimer = OBSTACLE_IMMUNITY_TIME;
+    }
+
+    boolean isImmune() { //Проверка неуязвимости
+        return immunityTimer > 0;
+    }
+
     void flipGravity() {
         gravityDirection = (gravityDirection == Direction.UP ? Direction.DOWN : Direction.UP);
         grounded = false;
@@ -151,6 +160,16 @@ if (currentAnimator != null) {
     } else {
         fill(gravityDirection == Direction.DOWN ? color(75, 185, 240) : color(255, 170, 80));
         rect(x, y, BODY_WIDTH, bodyHeight(), 8);
+    }
+
+    if (isImmune() && frameCount % 10 < 5) { //Мигание игрока, пока действует иммунитет
+        noStroke();
+        noFill();
+        stroke(255, 255, 255, 160);
+        strokeWeight(2);
+
+        rect(x, y, BODY_WIDTH + 12, bodyHeight() + 12, 10);
+        noStroke();
     }
 }
  boolean footstepsActive = false;

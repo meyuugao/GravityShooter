@@ -4,6 +4,11 @@ final float FLOOR_Y = 500;
 final float GRAVITY = 1800;
 final float JUMP_SPEED = 650;
 
+final float WORLD_BASE_SPEED = 220; //Базовая скорость скролла мира, px/сек
+final float OBSTACLE_IMMUNITY_TIME = 0.5; //Время иммунитета после врезания в стену, сек
+final float HIT_SLOWDOWN_TIME = 0.5; //Время замедления игры после врезания, сек
+final float HIT_SLOWDOWN_FACTOR = 0.4; //Во сколько раз замедляется игра при врезании
+
 Player player;
 World world;
 Hud hud;
@@ -19,6 +24,8 @@ int score = 0;
 int combo = 1;
 int lives = 3;
 float comboTimer = 0;
+
+float hitSlowTimer = 0; //Оставшееся время слоу-мо после врезания в стену
 
 boolean gameOver = false;
 boolean paused = false;
@@ -82,6 +89,16 @@ void resetGame() {
     world = new World(); //Создание нового экземпляра World
     hud = new Hud(); //Создание нового экземпляра Hud
 
+    worldSpeed = WORLD_BASE_SPEED; //Скорость скролла мира
+    distance = 0; //Сброс дистанции забега
+    score = 0;
+    combo = 1;
+    comboTimer = 0;
+    hitSlowTimer = 0; //Сброс слоу-мо
+
+    gameOver = false;
+    paused = false;
+
     previousFrameMillis = millis(); //Запись времени начала отрисовки первого кадра
 }
 
@@ -91,13 +108,26 @@ void draw() {
 
     previousFrameMillis = currentTime; //Обновляем время начала отрисовки предыдущего кадра на текущий
 
+    if (hitSlowTimer > 0) { //Полсекунды после врезания вся игра замедляется
+        hitSlowTimer -= frameTime;
+
+        if (hitSlowTimer < 0) hitSlowTimer = 0;
+    }
+
+    float scaledFrameTime = hitSlowTimer > 0 ? frameTime * HIT_SLOWDOWN_FACTOR : frameTime; //Время кадра с учётом слоу-мо
+
+    worldSpeed = WORLD_BASE_SPEED; //Мир едет с базовой скоростью
+    distance += worldSpeed * scaledFrameTime * 0.02; //Набираем дистанцию забега
+
     accumulator = min(
-        accumulator + frameTime, //Добавляем прошеднее время в аккумулятор
+        accumulator + scaledFrameTime, //Добавляем прошедшее время в аккумулятор
         PHYSICS_DT * MAX_PHYSICS_STEPS_PER_FRAME //Ограничиваем накопленное время
     );
 
     while (accumulator >= PHYSICS_DT) { //Проверяем накопилось ли время для обновления физики
         player.update(PHYSICS_DT); //Обновляем физику с фиксированным временным шагом
+
+        checkObstacleCollisions(); //Проверяем врезания игрока в стены
 
         world.update(PHYSICS_DT); //Обновляем мир и всех сущностей в нём
 
@@ -116,6 +146,7 @@ void draw() {
     if (screen.equals("modes"))    { drawModesScreen(); return; }
     if (screen.equals("training")) { drawTrainingScreen(); return; }
     if (screen.equals("shop"))     { drawShopScreen(); return; }
+    if (gameOver)                  { drawGameOver(); return; }
     
     score += (int)(worldSpeed * 0.02); // Начисление очков за дистанцию
     
@@ -123,6 +154,18 @@ void draw() {
     if (comboTimer > 0) { comboTimer--; }
     else { combo = 1; }
     
+}
+
+void checkObstacleCollisions() { //Врезание в стену: полсекунды иммунитета, проход насквозь и слоу-мо
+    if (player.isImmune()) return;
+
+    for (Obstacle o : world.getObstacles()) {
+        if (o.overlaps(player)) {
+            player.hitObstacle(); //Полсекунды иммунитета
+            hitSlowTimer = HIT_SLOWDOWN_TIME; //Полсекунды замедления всей игры
+            break;
+        }
+    }
 }
 
 void keyPressed() {
@@ -189,7 +232,21 @@ void mousePressed() {
     }
     
     if (mouseButton == RIGHT) {
-        player.flipGravity();
+        // Переворот гравитации только при попадании ПКМ по гравитационной сфере
+        GravitySphere sphere = null;
+
+        for (Entity e : world.getEntities()) { //Ищем сферу под курсором
+            if (e instanceof GravitySphere && !e.isDead()
+                && dist(mouseX, mouseY, e.x, e.y) <= e.radius + 8) {
+                sphere = (GravitySphere) e;
+                break;
+            }
+        }
+
+        if (sphere != null) { //Сфера применена и исчезла
+            sphere.use();
+            player.flipGravity();
+        }
     }
 
     if (mouseButton == LEFT) {
