@@ -7,10 +7,6 @@ class Player {
     final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
     final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
 
-    final float MOVE_SPEED = 260; //Скорость горизонтального перемещения
-    final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
-    final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
-
     float x;
     float y;
 
@@ -28,16 +24,12 @@ class Player {
     boolean moveLeft = false; //Зажата ли клавиша движения влево
     boolean moveRight = false; //Зажата ли клавиша движения вправо
 
-    boolean moveLeft = false; //Зажата ли клавиша движения влево
-    boolean moveRight = false; //Зажата ли клавиша движения вправо
-
-
     Player(float x, float y) {
         this.x = x;
         this.y = y;
         idleAnimator = new Animator(idleFrames, 150); // Смена кадра каждые 150 мс
         jumpAnimator = new Animator(jumpFrames, 100);
-        crouchAnimator = new Animator(crouchFrames, 40, false);
+        crouchAnimator = new Animator(crouchFrames, 150);
         
         currentAnimator = idleAnimator;
     }
