@@ -70,7 +70,7 @@ void setup() {
      characterSheet.get(32, 131, 25, 30), // кадр 1
      characterSheet.get(64, 131, 25, 30), // кадр 2
      characterSheet.get(96, 131, 25, 30), // кадр 3
-     characterSheet.get(130, 131, 25, 30), // кадр 4
+     characterSheet.get(128, 131, 25, 30), // кадр 4
   };
   droneSheet = loadImage("Walk_scan.png"); 
   explosionFrames = new PImage[10];
