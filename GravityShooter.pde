@@ -101,7 +101,7 @@ void resetGame() {
 
     gameOver = false;
     paused = false;
-    
+
     previousFrameMillis = millis(); //Запись времени начала отрисовки первого кадра
 }
 
@@ -173,6 +173,13 @@ void draw() {
     hud.draw(); //Отрисовка худа
     world.renderEntities(); //Сущности рисуются поверх всех слоёв
     
+    // --- Маршрутизация по экранам ---
+    if (screen.equals("menu"))     { drawMenu(); return; }
+    if (screen.equals("settings")) { drawSettingsScreen(); return; }
+    if (screen.equals("modes"))    { drawModesScreen(); return; }
+    if (screen.equals("training")) { drawTrainingScreen(); return; }
+    if (screen.equals("shop"))     { drawShopScreen(); return; }
+
     score += (int)(worldSpeed * 0.02); // Начисление очков за дистанцию
     
     // ---- Комбо-таймер ----
@@ -268,6 +275,7 @@ boolean isRightKey() {
 void mousePressed() {
     // --- Экраны меню ---
     if (screen.equals("menu"))     { handleMenuClick(); return; }
+    if (screen.equals("settings")) { handleSettingsClick(); return; }
     if (screen.equals("modes"))    { handleModesClick(); return; }
     if (screen.equals("training")) { handleTrainingClick(); return; }
     if (screen.equals("shop"))     { handleShopClick(); return; }

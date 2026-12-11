@@ -42,7 +42,6 @@ class Player {
     float immunityTimer = 0; //Оставшееся время неуязвимости после врезания
     float damageTimer = 0; //Кулдаун получения урона от дронов
 
-
     Player(float x, float y) {
         this.x = x;
         this.y = y;
@@ -103,7 +102,7 @@ class Player {
 
             if (gravityDirection == Direction.DOWN) grounded = true;
         }
-        
+
         updateAnimation(); //Смена анимации и звука по состоянию игрока
     }
 
