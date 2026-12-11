@@ -113,6 +113,7 @@ void draw() {
     
     // --- Маршрутизация по экранам ---
     if (screen.equals("menu"))     { drawMenu(); return; }
+    if (screen.equals("settings")) { drawSettingsScreen(); return; }
     if (screen.equals("modes"))    { drawModesScreen(); return; }
     if (screen.equals("training")) { drawTrainingScreen(); return; }
     if (screen.equals("shop"))     { drawShopScreen(); return; }
@@ -177,6 +178,7 @@ boolean isRightKey() {
 void mousePressed() {
     // --- Экраны меню ---
     if (screen.equals("menu"))     { handleMenuClick(); return; }
+    if (screen.equals("settings")) { handleSettingsClick(); return; }
     if (screen.equals("modes"))    { handleModesClick(); return; }
     if (screen.equals("training")) { handleTrainingClick(); return; }
     if (screen.equals("shop"))     { handleShopClick(); return; }
