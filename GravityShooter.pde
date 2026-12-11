@@ -32,7 +32,7 @@ final int MAX_PHYSICS_STEPS_PER_FRAME = 5;
 float accumulator = 0;
 
 void settings() {
-    size(1280, 720); //Установка размера окна
+    size(1280, 720, P2D); //Установка размера окна
 }
 
 void setup() {
