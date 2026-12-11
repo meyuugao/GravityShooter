@@ -6,6 +6,7 @@ class Player {
     final float MOVE_SPEED = 260; //Скорость горизонтального перемещения
     final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
     final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
+    final float DAMAGE_COOLDOWN = 1.0f; //Пауза между получениями урона, сек
 
     float x;
     float y;
@@ -16,24 +17,29 @@ class Player {
 
     boolean crouching = false;
     boolean grounded = true;
+
     Animator currentAnimator;
     Animator idleAnimator;
     Animator jumpAnimator;
     Animator crouchAnimator;
 
+    boolean footstepsActive = false; //Играет ли сейчас звук шагов
+
     boolean moveLeft = false; //Зажата ли клавиша движения влево
     boolean moveRight = false; //Зажата ли клавиша движения вправо
 
     float immunityTimer = 0; //Оставшееся время неуязвимости после врезания
+    float damageTimer = 0; //Кулдаун получения урона от дронов
 
 
     Player(float x, float y) {
         this.x = x;
         this.y = y;
-        idleAnimator = new Animator(idleFrames, 150); // Смена кадра каждые 150 мс
+
+        idleAnimator = new Animator(idleFrames, 150); //Смена кадра каждые 150 мс
         jumpAnimator = new Animator(jumpFrames, 100);
         crouchAnimator = new Animator(crouchFrames, 40, false);
-        
+
         currentAnimator = idleAnimator;
     }
 
@@ -55,6 +61,12 @@ class Player {
             if (immunityTimer < 0) immunityTimer = 0;
         }
 
+        if (damageTimer > 0) {
+            damageTimer -= deltaTime; //Кулдаун получения урона от дронов
+
+            if (damageTimer < 0) damageTimer = 0;
+        }
+
         velocityY += GRAVITY * gravityDirection.value * deltaTime;
         y += velocityY * deltaTime;
 
@@ -62,8 +74,6 @@ class Player {
 
         float top = y - height / 2;
         float bottom = y + height / 2;
-        
-         
 
         if (top <= CEILING_Y) {
             y = CEILING_Y + height / 2;
@@ -80,29 +90,37 @@ class Player {
 
             if (gravityDirection == Direction.DOWN) grounded = true;
         }
-         if (crouching && grounded) {
-    if (currentAnimator != crouchAnimator) {
-        currentAnimator = crouchAnimator;
-        currentAnimator.reset();
-    }
-    stopFootsteps();                              // присед — тихо
-} else if (!grounded) {
-    if (currentAnimator != jumpAnimator) {
-        currentAnimator = jumpAnimator;
-        currentAnimator.reset();
-    }
-    stopFootsteps();                              // в воздухе — тихо
-} else {
-    if (currentAnimator != idleAnimator) {
-        currentAnimator = idleAnimator;
-        currentAnimator.reset();
-    }
-    startFootsteps();                             // на земле в покое/беге — звук
-}
 
-if (currentAnimator != null) {
-    currentAnimator.update();
-}
+        updateAnimation(); //Смена анимации и звука по состоянию игрока
+    }
+
+    void updateAnimation() { //Выбор анимации и звука шагов по состоянию игрока
+        if (crouching && grounded) {
+            if (currentAnimator != crouchAnimator) {
+                currentAnimator = crouchAnimator;
+                currentAnimator.reset();
+            }
+
+            stopFootsteps(); //В приседе тихо
+        } else if (!grounded) {
+            if (currentAnimator != jumpAnimator) {
+                currentAnimator = jumpAnimator;
+                currentAnimator.reset();
+            }
+
+            stopFootsteps(); //В воздухе тихо
+        } else {
+            if (currentAnimator != idleAnimator) {
+                currentAnimator = idleAnimator;
+                currentAnimator.reset();
+            }
+
+            startFootsteps(); //На земле играет звук шагов
+        }
+
+        if (currentAnimator != null) {
+            currentAnimator.update();
+        }
     }
 
     void jump() {
@@ -120,6 +138,13 @@ if (currentAnimator != null) {
 
     boolean isImmune() { //Проверка неуязвимости
         return immunityTimer > 0;
+    }
+
+    void takeDamage(int amount) { //Получение урона, снижает жизни с кулдауном
+        if (damageTimer > 0 || isImmune()) return;
+
+        lives -= amount; //Уменьшаем жизни
+        damageTimer = DAMAGE_COOLDOWN; //Кулдаун между получения урона
     }
 
     void flipGravity() {
@@ -146,43 +171,45 @@ if (currentAnimator != null) {
         }
     }
 
-    void render() {
-    noStroke();
-    if (currentAnimator != null && currentAnimator.getCurrentFrame() != null) {
-        pushMatrix();
-        translate(x, y);
-        if (gravityDirection == Direction.UP) {
-            scale(1, -1); // переворачиваем по вертикали
-        }
-        imageMode(CENTER);
-        image(currentAnimator.getCurrentFrame(), 0, 0, BODY_WIDTH, bodyHeight());
-        popMatrix();
-    } else {
-        fill(gravityDirection == Direction.DOWN ? color(75, 185, 240) : color(255, 170, 80));
-        rect(x, y, BODY_WIDTH, bodyHeight(), 8);
-    }
-
-    if (isImmune() && frameCount % 10 < 5) { //Мигание игрока, пока действует иммунитет
-        noStroke();
-        noFill();
-        stroke(255, 255, 255, 160);
-        strokeWeight(2);
-
-        rect(x, y, BODY_WIDTH + 12, bodyHeight() + 12, 10);
-        noStroke();
-    }
-}
- boolean footstepsActive = false;
-
     void startFootsteps() {
         if (footstepsActive || footstepSound == null) return;
-        footstepSound.loop();          
+
+        footstepSound.loop();
         footstepsActive = true;
     }
 
     void stopFootsteps() {
         if (!footstepsActive || footstepSound == null) return;
+
         footstepSound.stop();
         footstepsActive = false;
+    }
+
+    void render() {
+        noStroke();
+
+        if (currentAnimator != null && currentAnimator.getCurrentFrame() != null) {
+            pushMatrix();
+            translate(x, y);
+
+            if (gravityDirection == Direction.UP) {
+                scale(1, -1); //Переворачиваем спрайт по вертикали
+            }
+
+            imageMode(CENTER);
+            image(currentAnimator.getCurrentFrame(), 0, 0, BODY_WIDTH, bodyHeight());
+            popMatrix();
+        } else {
+            fill(gravityDirection == Direction.DOWN ? color(75, 185, 240) : color(255, 170, 80));
+            rect(x, y, BODY_WIDTH, bodyHeight(), 8);
+        }
+
+        if (isImmune()) {
+            // TODO(contract): blink-animation
+            // Открытый контракт на анимацию мигания при неуязвимости.
+            // Кто реализует: см. WORKLOG.md, раздел "Открытые контракты".
+            // Что известно: player.isImmune() true всё время иммунитета (0.5 c после врезания в стену),
+            // здесь нужно рисовать анимацию мигания поверх игрока. Тело и его координаты рисуются выше.
+        }
     }
 }
