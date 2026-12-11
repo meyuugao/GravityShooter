@@ -7,14 +7,13 @@ class World {
 
     final float OBSTACLE_MIN_INTERVAL = 2; //Минимальная пауза между препятствиями
     final float OBSTACLE_MAX_INTERVAL = 4; //Максимальная пауза между препятствиями
-    final float OBSTACLE_MIN_WIDTH = 26; //Минимальная толщина стены
-    final float OBSTACLE_MAX_WIDTH = 44; //Максимальная толщина стены
-    final float OBSTACLE_MIN_HEIGHT = 110; //Минимальная высота стены
-    final float OBSTACLE_MAX_HEIGHT = 220; //Максимальная высота стены
-    final float OBSTACLE_MIN_GAP = 60; //Минимальный зазор между стеной и краями коридора
-    final float SPHERE_CHANCE = 0.7; //Шанс появления сферы вместе со стеной
-    final float SPHERE_MARGIN_Y = 80; //Отступ сферы от пола и потолка
-    final float SPHERE_CLEARANCE_X = 90; //Сфера не прилипает к стене
+    final float OBSTACLE_WIDTH = 30; //Единая толщина всех стен
+    final float OBSTACLE_JUMPABLE_MIN_H = 60; //Минимальная высота перепрыгиваемой стены
+    final float OBSTACLE_JUMPABLE_MAX_H = 100; //Максимальная высота перепрыгиваемой стены
+    final float OBSTACLE_TALL_MIN_H = 150; //Минимальная высота неперепрыгиваемой стены
+    final float OBSTACLE_TALL_MAX_H = 280; //Максимальная высота неперепрыгиваемой стены
+    final float SPHERE_X_RADIUS = 120; //Разброс сферы по X от стены
+    final float SPHERE_OFFSET = 45; //Отступ сферы от линии пола или потолка, вне поля забега
 
     ArrayList<Entity> entities; //Все живые сущности мира
     ArrayList<Obstacle> obstacles; //Все активные стены
@@ -74,26 +73,33 @@ class World {
         entities.add(new Drone(x, y));
     }
 
-    void spawnObstacle() { //Процедурная генерация стены и, возможно, сферы рядом
-        float w = random(OBSTACLE_MIN_WIDTH, OBSTACLE_MAX_WIDTH);
-        float h = random(OBSTACLE_MIN_HEIGHT, OBSTACLE_MAX_HEIGHT);
+    void spawnObstacle() { //Процедурная генерация стены: приклеена к полу или потолку
+        float h = random(1) < 0.5 //Половина стен перепрыгивается, половина нет
+            ? random(OBSTACLE_JUMPABLE_MIN_H, OBSTACLE_JUMPABLE_MAX_H)
+            : random(OBSTACLE_TALL_MIN_H, OBSTACLE_TALL_MAX_H);
 
-        float y = random(CEILING_Y + OBSTACLE_MIN_GAP + h / 2, FLOOR_Y - OBSTACLE_MIN_GAP - h / 2); //Стена крепится к полу или потолку со случайным вылетом
+        boolean tall = h >= OBSTACLE_TALL_MIN_H; //Неперепрыгиваемая стена
+        boolean toFloor = random(1) < 0.5; //Крепим стену к полу или к потолку
+
+        float y = toFloor
+            ? FLOOR_Y - h / 2 //Стена стоит на полу
+            : CEILING_Y + h / 2; //Стена свисает с потолка
+
         float x = width + SPAWN_OFFSET_X;
 
-        obstacles.add(new Obstacle(x, y, w, h));
+        obstacles.add(new Obstacle(x, y, OBSTACLE_WIDTH, h));
 
-        if (random(1) < SPHERE_CHANCE) { //Сфера появляется вместе со стеной случайно
-            float sx = x + random(-SPHERE_CLEARANCE_X, SPHERE_CLEARANCE_X);
-            float sy = random(CEILING_Y + SPHERE_MARGIN_Y, FLOOR_Y - SPHERE_MARGIN_Y);
+        if (tall) { //С неперепрыгиваемой стеной всегда идёт гравитационная сфера
+            float sx = x + random(-SPHERE_X_RADIUS, SPHERE_X_RADIUS); //Разброс сферы только по X
+            float sy = toFloor ? CEILING_Y - SPHERE_OFFSET : FLOOR_Y + SPHERE_OFFSET; //Сфера строго под полом или над потолком, вне поля забега
 
             entities.add(new GravitySphere(sx, sy));
         }
     }
 
-    boolean shootAt(float x, float y) { //Костыль для проверки взаимодействия, убивает первого задетого
+    boolean shootAt(float x, float y) { //Костыль для проверки взаимодействия, убивает первого задетого дрона
         for (Entity e : entities) {
-            if (e.isDead()) continue;
+            if (e.isDead() || e instanceof GravitySphere) continue; //Сферы выстрелом не разрушаются
 
             if (dist(x, y, e.x, e.y) <= e.radius + 8) {
                 e.takeDamage(e.hp);

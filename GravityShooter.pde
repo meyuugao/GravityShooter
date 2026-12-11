@@ -7,7 +7,9 @@ final float JUMP_SPEED = 650;
 final float WORLD_BASE_SPEED = 220; //Базовая скорость скролла мира, px/сек
 final float OBSTACLE_IMMUNITY_TIME = 0.5; //Время иммунитета после врезания в стену, сек
 final float HIT_SLOWDOWN_TIME = 0.5; //Время замедления игры после врезания, сек
-final float HIT_SLOWDOWN_FACTOR = 0.4; //Во сколько раз замедляется игра при врезании
+final float HIT_SLOWDOWN_FACTOR = 0.55; //Во сколько раз замедляется игра при врезании
+final int DRONE_CONTACT_DAMAGE = 1; //Урон от столкновения с дроном
+final float DRONE_CONTACT_RADIUS = 20.0f; //Радиус попадания дрона вокруг его центра
 
 Player player;
 World world;
@@ -95,6 +97,7 @@ void resetGame() {
     combo = 1;
     comboTimer = 0;
     hitSlowTimer = 0; //Сброс слоу-мо
+    lives = 3; //Сброс жизней
 
     gameOver = false;
     paused = false;
@@ -103,6 +106,20 @@ void resetGame() {
 }
 
 void draw() {    
+    if (!screen.equals("game")) { //В меню физика и рендер игры не выполняются
+        drawCurrentScreen();
+        return;
+    }
+
+    if (gameOver) { //Забег окончен, мир заморожен, остаётся только экран Game Over
+        world.draw(); //Отрисовка мира
+        player.render(); //Рендер игрока
+        hud.draw(); //Отрисовка худа
+        world.renderEntities(); //Сущности рисуются поверх всех слоёв
+        drawGameOver(); //Экран конца забега поверх
+        return;
+    }
+
     int currentTime = millis(); //Сохраняем текущее время начала отрисовки кадра для рассчёта frameTime
     float frameTime = (currentTime - previousFrameMillis) / 1000.0f; //Рассчёт времени на кадр
 
@@ -114,7 +131,14 @@ void draw() {
         if (hitSlowTimer < 0) hitSlowTimer = 0;
     }
 
-    float scaledFrameTime = hitSlowTimer > 0 ? frameTime * HIT_SLOWDOWN_FACTOR : frameTime; //Время кадра с учётом слоу-мо
+    float slowFactor = 1.0f; //По умолчанию игра идёт на полной скорости
+
+    if (hitSlowTimer > 0) { //Полсекунды после врезания игра плавно замедлена и восстанавливается
+        float t = hitSlowTimer / HIT_SLOWDOWN_TIME; //1 сразу после врезания, 0 в конце замедления
+        slowFactor = 1.0f - (1.0f - HIT_SLOWDOWN_FACTOR) * sin(t * HALF_PI); //Замедление сильнее в момент удара, дальше плавно отпускает без рывка
+    }
+
+    float scaledFrameTime = frameTime * slowFactor; //Время кадра с учётом слоу-мо
 
     worldSpeed = WORLD_BASE_SPEED; //Мир едет с базовой скоростью
     distance += worldSpeed * scaledFrameTime * 0.02; //Набираем дистанцию забега
@@ -129,9 +153,17 @@ void draw() {
 
         checkObstacleCollisions(); //Проверяем врезания игрока в стены
 
+        checkDroneCollisions(); //Проверяем столкновения с дронами
+
         world.update(PHYSICS_DT); //Обновляем мир и всех сущностей в нём
 
         accumulator -= PHYSICS_DT; //Вычитаем обработанное время из аккумулятора
+    }
+
+    if (lives <= 0) { //Жизни кончились, забег провален
+        gameOver = true;
+        combo = 1;
+        return;
     }
     
     background(12, 16, 24); //Заливаем бекграунд
@@ -141,13 +173,6 @@ void draw() {
     hud.draw(); //Отрисовка худа
     world.renderEntities(); //Сущности рисуются поверх всех слоёв
     
-    // --- Маршрутизация по экранам ---
-    if (screen.equals("menu"))     { drawMenu(); return; }
-    if (screen.equals("modes"))    { drawModesScreen(); return; }
-    if (screen.equals("training")) { drawTrainingScreen(); return; }
-    if (screen.equals("shop"))     { drawShopScreen(); return; }
-    if (gameOver)                  { drawGameOver(); return; }
-    
     score += (int)(worldSpeed * 0.02); // Начисление очков за дистанцию
     
     // ---- Комбо-таймер ----
@@ -156,13 +181,36 @@ void draw() {
     
 }
 
-void checkObstacleCollisions() { //Врезание в стену: полсекунды иммунитета, проход насквозь и слоу-мо
+void drawCurrentScreen() { //Маршрутизация меню-экранов, физика игры в них не выполняется
+    background(12, 16, 24); //Заливаем бекграунд
+
+    if (screen.equals("menu"))     { drawMenu(); return; }
+    if (screen.equals("modes"))    { drawModesScreen(); return; }
+    if (screen.equals("training")) { drawTrainingScreen(); return; }
+    if (screen.equals("shop"))     { drawShopScreen(); return; }
+}
+
+void checkObstacleCollisions() { //Врезание в стену: урон, иммунитет, проход насквозь и слоу-мо
     if (player.isImmune()) return;
 
     for (Obstacle o : world.getObstacles()) {
         if (o.overlaps(player)) {
-            player.hitObstacle(); //Полсекунды иммунитета
+            player.hitObstacle(); //Полсекунды иммунитета и проход насквозь
             hitSlowTimer = HIT_SLOWDOWN_TIME; //Полсекунды замедления всей игры
+            lives -= 1; //Врезание в стену отнимает жизнь
+            break;
+        }
+    }
+}
+
+void checkDroneCollisions() { //Столкновение с дроном: урон по жизням игрока
+    if (player.isImmune()) return;
+
+    for (Entity e : world.getEntities()) {
+        if (e.isDead() || !(e instanceof Drone)) continue;
+
+        if (dist(player.x, player.y, e.x, e.y) <= e.radius + DRONE_CONTACT_RADIUS) {
+            player.takeDamage(DRONE_CONTACT_DAMAGE); //Уменьшение жизней с кулдауном
             break;
         }
     }
