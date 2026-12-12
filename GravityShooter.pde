@@ -192,6 +192,7 @@ void drawCurrentScreen() { //Маршрутизация меню-экранов,
     background(12, 16, 24); //Заливаем бекграунд
 
     if (screen.equals("menu"))     { drawMenu(); return; }
+    if (screen.equals("settings")) { drawSettingsScreen(); return; }
     if (screen.equals("modes"))    { drawModesScreen(); return; }
     if (screen.equals("training")) { drawTrainingScreen(); return; }
     if (screen.equals("shop"))     { drawShopScreen(); return; }
