@@ -20,6 +20,9 @@ class Player {
     Animator idleAnimator;
     Animator jumpAnimator;
     Animator crouchAnimator;
+    ArrayList<TrailParticle> trailParticles = new ArrayList<>();
+    float trailSpawnTimer = 0;
+    final float TRAIL_SPAWN_INTERVAL = 0.05;
 
     boolean moveLeft = false; //Зажата ли клавиша движения влево
     boolean moveRight = false; //Зажата ли клавиша движения вправо
@@ -33,6 +36,42 @@ class Player {
         
         currentAnimator = idleAnimator;
     }
+    void updateTrail(float dt) {
+    // 1. Спавн новой частицы, если пришло время
+    trailSpawnTimer -= dt;
+    if (trailSpawnTimer <= 0) {
+            // Цвет как у игрока (зависит от гравитации)
+            color trailColor = gravityDirection == Direction.DOWN
+                ? color(75, 185, 240)
+                : color(255, 170, 80);
+
+            // Смещение «позади» игрока — противоположно направлению движения
+            float offsetX = 0;
+            if (moveRight) offsetX = -BODY_WIDTH * 0.4;
+            else if (moveLeft) offsetX = BODY_WIDTH * 0.4;
+
+            // Небольшой случайный разброс, чтобы след не был «линейкой»
+            offsetX += random(-4, 4);
+            float offsetY = random(-BODY_WIDTH * 0.4, BODY_WIDTH * 0.4);
+            float size = random(8, 14);
+
+            trailParticles.add(new TrailParticle(x + offsetX, y + offsetY, size, trailColor));
+        trailSpawnTimer = TRAIL_SPAWN_INTERVAL;
+    }
+
+    // 2. Обновляем существующие, удаляем умершие
+    for (int i = trailParticles.size() - 1; i >= 0; i--) {
+        TrailParticle p = trailParticles.get(i);
+        p.update(dt);
+        if (p.isDead()) trailParticles.remove(i);
+    }
+}
+
+void renderTrail() {
+    for (TrailParticle p : trailParticles) {
+        p.render();
+    }
+}
 
     float bodyHeight() {
         return crouching ? CROUCH_HEIGHT : STANDING_HEIGHT;
@@ -94,6 +133,7 @@ class Player {
 if (currentAnimator != null) {
     currentAnimator.update();
 }
+updateTrail(deltaTime);
     }
 
     void jump() {
