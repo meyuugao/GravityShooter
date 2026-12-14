@@ -41,6 +41,10 @@ void settings() {
 }
 
 void setup() {
+    explosionSound = new SoundFile(this, "explosion.wav");   // ← новое
+    if (explosionSound == null) {
+    println("Не удалось загрузить explosion.wav");
+}
     footstepSound = new SoundFile(this, "footsteps.MP3");
     if (footstepSound == null) {
         println("Не удалось загрузить footsteps.wav");
@@ -92,7 +96,7 @@ if (droneSheet != null) {
 }
 droneDeathSheet = loadImage("Death.png"); 
 if (droneDeathSheet != null) {
-    int totalDeathFrames = 6; // Укажите реальное количество кадров смерти
+    int totalDeathFrames = 6;
     int frameW = droneDeathSheet.width / totalDeathFrames;
     int frameH = droneDeathSheet.height;
     
@@ -141,6 +145,7 @@ void draw() {
     background(12, 16, 24); //Заливаем бекграунд
 
     world.draw(); //Отрисовка мира
+    player.renderTrail(); //отрисовка следа
     player.render(); //Рендер игрока
     hud.draw(); //Отрисовка худа
     world.renderEntities(); //Сущности рисуются поверх всех слоёв
