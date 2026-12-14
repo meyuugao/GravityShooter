@@ -15,3 +15,5 @@ class Audio {
         }
     }
 }
+
+Audio audio;
