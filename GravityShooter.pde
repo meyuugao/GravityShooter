@@ -23,7 +23,9 @@ PImage[] droneFrames;
 PImage droneDeathSheet;
 PImage[] droneDeathFrames;
 PImage[] explosionFrames;
-
+PImage[] obstacleFrames;
+PImage gravitySphereSprite;
+PImage healthSprite;
 
 float worldSpeed;         // Скорость скролла мира (пикс/кадр)
 float distance;           // Пройденная дистанция в "метрах"
@@ -33,6 +35,7 @@ int lives = 3;
 float comboTimer = 0;
 
 float hitSlowTimer = 0; //Оставшееся время слоу-мо после врезания в стену
+float gravityFlash = 0;
 
 boolean gameOver = false;
 boolean paused = false;
@@ -50,14 +53,27 @@ void settings() {
 }
 
 void setup() {
-    explosionSound = new SoundFile(this, "explosion.wav");   // ← новое
+    explosionSound = new SoundFile(this, "hit.wav");   
     if (explosionSound == null) {
-    println("Не удалось загрузить explosion.wav");
+    println("Не удалось загрузить hit.mp3");
 }
     footstepSound = new SoundFile(this, "footsteps.MP3");
     if (footstepSound == null) {
-        println("Не удалось загрузить footsteps.wav");
+        println("Не удалось загрузить footsteps.mp3");
 }
+    hitSound = new SoundFile(this, "explosion.wav");
+if (hitSound == null) {
+    println("Не удалось загрузить explosion.mp3");
+}
+gravitySphereSprite = loadImage("gravity_sphere.png");
+if (gravitySphereSprite == null) {
+    println("Не удалось загрузить gravity_sphere.png");
+}
+healthSprite = loadImage("health.png");
+if (healthSprite == null) {
+    println("Не удалось загрузить health.png");
+}
+if (hitSound != null) hitSound.amp(0.9);
   characterSheet = loadImage("AnimationSheet_Character.png"); //загрузка спрайт листа
   idleFrames = new PImage[]{ //анимация бега
      characterSheet.get(0, 100, 25, 30), // кадр 1
@@ -85,6 +101,10 @@ void setup() {
      characterSheet.get(96, 131, 25, 30), // кадр 3
      characterSheet.get(128, 131, 25, 30), // кадр 4
   };
+  obstacleFrames = new PImage[6];
+    for (int i = 0; i < 6; i++) {
+    obstacleFrames[i] = loadImage("Lightning_cycle" + (i + 1) + ".png");
+    }
   droneSheet = loadImage("Walk_scan.png"); 
   explosionFrames = new PImage[10];
 for (int i = 0; i < 10; i++) {
@@ -128,6 +148,7 @@ void resetGame() {
     player = new Player(180, FLOOR_Y - 32); //Создание нового экземпляра Player
     world = new World(); //Создание нового экземпляра World
     hud = new Hud(); //Создание нового экземпляра Hud
+    gravityFlash = 0;
 
     worldSpeed = WORLD_BASE_SPEED; //Скорость скролла мира
     distance = 0; //Сброс дистанции забега
@@ -208,7 +229,18 @@ void draw() {
 
     world.draw(); //Отрисовка мира
     player.renderTrail(); //отрисовка следа
-    player.render(); //Рендер игрока
+    player.render(); //Рендер игрока   
+    
+   if (gravityFlash > 0) {
+    noStroke();
+    color flashColor = (player.gravityDirection == Direction.UP)
+        ? color(255, 220, 140)   // оранжевая — теперь летим вверх
+        : color(140, 220, 255);  // голубая — теперь летим вниз
+    fill(red(flashColor), green(flashColor), blue(flashColor), gravityFlash);
+    rect(width / 2, height / 2, width, height);
+    gravityFlash = max(0, gravityFlash - 400 * frameTime);
+    }
+    
     hud.draw(); //Отрисовка худа
     world.renderEntities(); //Сущности рисуются поверх всех слоёв
     
@@ -333,7 +365,7 @@ void mousePressed() {
 
         for (Entity e : world.getEntities()) { //Ищем сферу под курсором
             if (e instanceof GravitySphere && !e.isDead()
-                && dist(mouseX, mouseY, e.x, e.y) <= e.radius + 8) {
+                    && dist(mouseX, mouseY, e.x, e.y) <= e.radius * 1.4) {
                 sphere = (GravitySphere) e;
                 break;
             }
