@@ -75,11 +75,11 @@ class Player {
     }
 }
 
-void renderTrail() {
-    for (TrailParticle p : trailParticles) {
-        p.render();
+    void renderTrail() {
+        for (TrailParticle p : trailParticles) {
+            p.render();
+        }
     }
-}
 
     float bodyHeight() {
         return crouching ? CROUCH_HEIGHT : STANDING_HEIGHT;
@@ -131,10 +131,10 @@ void renderTrail() {
             if (gravityDirection == Direction.DOWN) grounded = true;
         }
 
-        updateAnimation(); //Смена анимации и звука по состоянию игрока
+        updateAnimation(deltaTime); //Смена анимации и звука по состоянию игрока
     }
 
-    void updateAnimation() { //Выбор анимации и звука шагов по состоянию игрока
+    void updateAnimation(float deltaTime) { //Выбор анимации и звука шагов по состоянию игрока
         if (crouching && grounded) {
             if (currentAnimator != crouchAnimator) {
                 currentAnimator = crouchAnimator;

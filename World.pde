@@ -103,15 +103,15 @@ class World {
 
             if (dist(x, y, e.x, e.y) <= e.radius + 8) {
                 e.takeDamage(e.hp);
-if (!e.alive) {
-                entities.add(new Explosion(e.x, e.y));
-}
+                if (!e.alive) {
+                    entities.add(new Explosion(e.x, e.y));
+                }
+                return true;
             }
-            return true;
         }
+        return false;
     }
-    return false;
-}
+    
 
     Obstacle obstacleAt(float x, float y) { //Поиск стены под точкой, для кликов
         for (Obstacle o : obstacles) {
