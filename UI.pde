@@ -1,6 +1,7 @@
 import processing.sound.*;    // Подключение библиотеки для изменения громкости
 
-String screen = "menu";
+String screen = "menu";    // Из других окон в Меню
+String settingsReturnScreen = "menu";    // Из Меню в игру
 
 class Button {    // Универсальная кнопка
     float x, y, w, h;
@@ -53,9 +54,10 @@ Button btnShop  = new Button(width * 6.4, height/2 + 280, 300, 60, "Магази
 Button btnExit  = new Button(width * 6.4, height/2 + 360, 300, 60, "Выход");
 
 // ---- Кнопки экрана режимов ----
-Button btnEndless    = new Button(width * 6.4, height/2 + 200, 300, 60, "Бесконечный забег");
-Button btnTraining   = new Button(width * 6.4, height/2 + 280, 300, 60, "Тренировка");
-Button btnBackToMenu = new Button(width + 40, height/2 + 40, 160, 55, "← Назад");
+Button btnEndless       = new Button(width * 6.4, height/2 + 200, 300, 60, "Бесконечный забег");
+Button btnTraining      = new Button(width * 6.4, height/2 + 280, 300, 60, "Тренировка");
+Button btnBackToMenu    = new Button(width + 40, height/2 + 40, 160, 55, "← Назад");
+Button btnExitFromPause = new Button(width * 6.4, height/2 + 500, 300, 60, "Выход из игры");
 
 // ---- Кнопки заглушек ----
 Button btnBackToModes = new Button(width + 40, height/2 + 40, 160, 55, "← Назад");
@@ -112,6 +114,7 @@ void drawSettingsScreen() {
     background(12, 14, 22);
     drawTitle("НАСТРОЙКИ", height * 0.15);
     
+    // Слайдеры
     float cx   = width/2;
     float y    = height * 0.32;
     float rowH = height * 0.09;
@@ -135,13 +138,21 @@ void drawSettingsScreen() {
     
     // Кнопка Назад
     btnBackToMenu.display();
+    
+    // Кнопка "Выход из игры" - только если пришли из игры
+    if (settingsReturnScreen.equals("game")) {
+        btnExitFromPause.display();
+    }
 }
 
 // ================== ОБРАБОТКА КЛИКОВ ==================
 void handleMenuClick() {
     if (btnModes.clicked())    { screen = "modes"; }
     if (btnShop.clicked())     { screen = "shop"; }
-    if (gearHover())           { screen = "settings"; }
+    if (gearHover()) {
+        settingsReturnScreen = "menu";
+        screen = "settings";
+    }
     if (btnExit.clicked())     { exit(); }
 }
 
@@ -171,55 +182,52 @@ void drawGearIcon(float cx, float cy, float r, boolean hover) {
 
     // Параметры шестерёнки
     int teeth = 8;
-    float outerR = r;               // Внешний радиус (кончик зубца)
-    float innerR = r * 0.75;        // Внутренний радиус (впадина между зубцами)
-    float toothWidthOuter = r * 0.3; // Ширина кончика зубца
-    float toothWidthInner = r * 0.45;// Ширина основания зубца (трапеция)
+    float outerR = r;    // Внешний радиус (кончик зубца)
+    float innerR = r * 0.75;    // Внутренний радиус (впадина между зубцами)
+    float toothWidthOuter = r * 0.3;    // Ширина кончика зубца
+    float toothWidthInner = r * 0.45;    // Ширина основания зубца (трапеция)
 
     // Цвета
     color mainColor = hover ? color(0, 255, 200) : color(200);
     color darkColor = color(15, 20, 30); 
 
-    // --- 1. Рисуем зубцы (выпуклые трапеции) ---
+    // --- Рисуем зубцы (выпуклые трапеции) ---
     fill(mainColor);
     stroke(0, 255, 200, 120);
     strokeWeight(r * 0.20); 
      strokeJoin(ROUND);
      
     for (int i = 0; i < teeth; i++) {
-        float angle = TWO_PI / teeth * i - HALF_PI; // -HALF_PI чтобы первый зубец смотрел вверх
+        float angle = TWO_PI / teeth * i - HALF_PI;    // -HALF_PI чтобы первый зубец смотрел вверх
         
         pushMatrix();
         rotate(angle);
 
         beginShape();
         
-        // Левое основание
-        vertex(-toothWidthInner, -innerR);
+        vertex(-toothWidthInner, -innerR);    // Левое основание
         
-        // Левый верхний угол (выпуклость)
-        vertex(-toothWidthOuter / 1, -outerR);
+        vertex(-toothWidthOuter / 1, -outerR);    // Левый верхний угол (выпуклость)
         
         // Правый верхний угол (выпуклость) - соединяем дугой для скругления
         bezierVertex(
-            -toothWidthOuter / 2, -outerR - r * 0.1, // контрольная точка 1
-             toothWidthOuter / 10, -outerR - r * 0.1, // контрольная точка 2
-             toothWidthOuter / 5, -outerR            // конечная точка
+            -toothWidthOuter / 2, -outerR - r * 0.1,    // точка 1
+             toothWidthOuter / 10, -outerR - r * 0.1,    // точка 2
+             toothWidthOuter / 5, -outerR    // конечная точка
         );
         
-        // Правое основание
-        vertex(toothWidthOuter / 1, -innerR);
+        vertex(toothWidthOuter / 1, -innerR);    // Правое основание
         
         endShape(CLOSE);
         popMatrix();
     }
 
-    // --- 2. Основное тело шестерёнки ---
+    // --- Основное тело шестерёнки ---
     noStroke();
     fill(mainColor);
-    circle(0, 0, innerR * 2.2); // Чуть больше внутреннего радиуса, чтобы перекрыть основания зубцов
+    circle(0, 0, innerR * 2.2);    // Чуть больше внутреннего радиуса, чтобы перекрыть основания зубцов
 
-    // --- 3. Центральное отверстие ---
+    // --- Центральное отверстие ---
     noStroke();
     fill(darkColor);
     circle(0, 0, innerR * 1);
@@ -254,6 +262,7 @@ float sliderW() { return width * 0.4; }
 float sliderH() { return height * 0.018; }
 
 void drawSliderRow(String label, float value, float cx, float y) {
+    
     // Подпись
     fill(200);
     textSize(height * 0.028);
@@ -339,7 +348,6 @@ void handleSettingsClick() {
     // Громкость
     if (sliderClicked(cx, y)) {
         volumeLevel = sliderValueAt(cx);
-        // если подключена Sound: masterVolume(volumeLevel);
     }
     y += rowH * 1.2;
     
@@ -359,12 +367,24 @@ void handleSettingsClick() {
             && mouseY > y - bh/2 && mouseY < y + bh/2) {
             currentPreset = i;
             surface.setSize(windowPresets[i][0], windowPresets[i][1]);
-            //layout();          // пересчитать кнопки под новый размер
         }
     }
     
-    // Назад
-    if (btnBackToMenu.clicked()) { screen = "menu"; }
+    // Кнопка "Назад"
+    if (btnBackToMenu.clicked()) {
+    if (settingsReturnScreen.equals("game")) {
+        // Возврат в игру
+        paused = false;
+        screen = "game";
+    } else {
+        screen = "menu";    // Возврат в главное меню
+    }
+}
+    
+    // Кнопка "Выход из игры" — только на паузе
+    if (settingsReturnScreen.equals("game") && btnExitFromPause.clicked()) {
+        exit();
+    }
 }
 
 // ---- Яркость экрана ----
@@ -372,12 +392,12 @@ void applyBrightness() {
     if (brightnessLevel < 1.0) {
         noStroke();
         fill(0, 0, 0, (1 - brightnessLevel) * 255);
-        rect(width/2, height/2, width, height);   // при rectMode(CENTER)
+        rect(width/2, height/2, width, height);    // при rectMode(CENTER)
     }
 }
 
-float gearX() { return width * 0.5; }        // <-- сюда ставите нужный X
-float gearY() { return height * 0.7; }   // <-- сюда нужный Y
+float gearX() { return width * 0.5; }
+float gearY() { return height * 0.7; }
 float gearR() { return 28; }
 
 void drawGearIconAtDefault() {

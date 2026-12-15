@@ -5,15 +5,29 @@ class World {
     final float SPAWN_OFFSET_X = 40; //Спавн за правым краем экрана
     final float SPAWN_MARGIN_Y = 60; //Отступ спавна от пола и потолка
 
+    final float OBSTACLE_MIN_INTERVAL = 2; //Минимальная пауза между препятствиями
+    final float OBSTACLE_MAX_INTERVAL = 4; //Максимальная пауза между препятствиями
+    final float OBSTACLE_WIDTH = 30; //Единая толщина всех стен
+    final float OBSTACLE_JUMPABLE_MIN_H = 60; //Минимальная высота перепрыгиваемой стены
+    final float OBSTACLE_JUMPABLE_MAX_H = 100; //Максимальная высота перепрыгиваемой стены
+    final float OBSTACLE_TALL_MIN_H = 150; //Минимальная высота неперепрыгиваемой стены
+    final float OBSTACLE_TALL_MAX_H = 280; //Максимальная высота неперепрыгиваемой стены
+    final float SPHERE_X_RADIUS = 120; //Разброс сферы по X от стены
+    final float SPHERE_OFFSET = 45; //Отступ сферы от линии пола или потолка, вне поля забега
+
     ArrayList<Entity> entities; //Все живые сущности мира
+    ArrayList<Obstacle> obstacles; //Все активные стены
 
     float spawnTimer; //Таймер до следующего спавна
+    float obstacleTimer; //Таймер до следующего препятствия
 
 
     World() {
         entities = new ArrayList<Entity>();
+        obstacles = new ArrayList<Obstacle>();
 
         spawnTimer = random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
+        obstacleTimer = random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
 
         spawnDrone(); //Первый дрон сразу, для проверки взаимодействия
     }
@@ -27,12 +41,28 @@ class World {
             spawnTimer = random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
         }
 
+        obstacleTimer -= deltaTime;
+
+        if (obstacleTimer <= 0) { //Пора сгенерировать новую стену
+            spawnObstacle();
+
+            obstacleTimer = random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
+        }
+
         for (Entity e : entities) {
             e.update(deltaTime); //Обновляем каждую сущность с фиксированным шагом
         }
 
         for (int i = entities.size() - 1; i >= 0; i--) { //Удаляем мёртвых с конца списка
             if (entities.get(i).isDead()) entities.remove(i);
+        }
+
+        for (Obstacle o : obstacles) {
+            o.update(deltaTime); //Стены едут влево вместе с миром
+        }
+
+        for (int i = obstacles.size() - 1; i >= 0; i--) { //Удаляем уехавшие стены
+            if (obstacles.get(i).isOffScreen()) obstacles.remove(i);
         }
     }
 
@@ -43,17 +73,62 @@ class World {
         entities.add(new Drone(x, y));
     }
 
-    boolean shootAt(float x, float y) { //Костыль для проверки взаимодействия, убивает первого задетого
+    void spawnObstacle() { //Процедурная генерация стены: приклеена к полу или потолку
+        float h = random(1) < 0.5 //Половина стен перепрыгивается, половина нет
+            ? random(OBSTACLE_JUMPABLE_MIN_H, OBSTACLE_JUMPABLE_MAX_H)
+            : random(OBSTACLE_TALL_MIN_H, OBSTACLE_TALL_MAX_H);
+
+        boolean tall = h >= OBSTACLE_TALL_MIN_H; //Неперепрыгиваемая стена
+        boolean toFloor = random(1) < 0.5; //Крепим стену к полу или к потолку
+
+        float y = toFloor
+            ? FLOOR_Y - h / 2 //Стена стоит на полу
+            : CEILING_Y + h / 2; //Стена свисает с потолка
+
+        float x = width + SPAWN_OFFSET_X;
+
+        obstacles.add(new Obstacle(x, y, OBSTACLE_WIDTH, h));
+
+        if (tall) { //С неперепрыгиваемой стеной всегда идёт гравитационная сфера
+            float sx = x + random(-SPHERE_X_RADIUS, SPHERE_X_RADIUS); //Разброс сферы только по X
+            float sy = toFloor ? CEILING_Y - SPHERE_OFFSET : FLOOR_Y + SPHERE_OFFSET; //Сфера строго под полом или над потолком, вне поля забега
+
+            entities.add(new GravitySphere(sx, sy));
+        }
+    }
+
+    boolean shootAt(float x, float y) { //Костыль для проверки взаимодействия, убивает первого задетого дрона
         for (Entity e : entities) {
-            if (e.isDead()) continue;
+            if (e.isDead() || e instanceof GravitySphere) continue; //Сферы выстрелом не разрушаются
 
             if (dist(x, y, e.x, e.y) <= e.radius + 8) {
                 e.takeDamage(e.hp);
+                if (!e.alive) {
+                    entities.add(new Explosion(e.x, e.y));
+                }
                 return true;
             }
         }
-
         return false;
+    }
+    
+
+    Obstacle obstacleAt(float x, float y) { //Поиск стены под точкой, для кликов
+        for (Obstacle o : obstacles) {
+            if (abs(x - o.x) <= o.w / 2 && abs(y - o.y) <= o.h / 2) {
+                return o;
+            }
+        }
+
+        return null;
+    }
+
+    ArrayList<Entity> getEntities() { //Список сущностей для проверки кликов
+        return entities;
+    }
+
+    ArrayList<Obstacle> getObstacles() { //Список стен для проверки столкновений
+        return obstacles;
     }
 
     void draw() { //Отрисовка геометрии мира
@@ -62,6 +137,10 @@ class World {
 
         rect(width / 2, CEILING_Y / 2, width, CEILING_Y);
         rect(width / 2, (FLOOR_Y + height) / 2, width, height - FLOOR_Y);
+
+        for (Obstacle o : obstacles) {
+            o.render(); //Стены рисуются между фоном и сущностями
+        }
 
         stroke(100, 180, 220);
         strokeWeight(4);
