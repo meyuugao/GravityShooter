@@ -74,6 +74,8 @@ class World {
 
     void renderEntities() { //Отдельный слой сущностей, рисуется поверх всего остального
         for (Entity e : entities) {
+            if (e.isDead()) continue;
+
             e.render();
         }
     }

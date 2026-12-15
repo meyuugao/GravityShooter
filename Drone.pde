@@ -6,13 +6,14 @@ class Drone extends Entity {
     final float MAX_ANCHOR_RADIUS = 180;
     final float SCREEN_LEFT_LIMIT = 80;
 
-    float driftSpeed;
-    float anchorRadius;
-    float baseY;
-    float bobAmplitude;
-    float bobSpeed;
-    float bobPhase;
-    float turnTimer;
+    float driftSpeed; //Скорость подлёта вместе с миром
+    float anchorRadius; //Персональный горизонтальный радиус кружения
+    float baseY; //Средняя высота, вокруг неё покачивание
+    float bobAmplitude; //Амплитуда покачивания по вертикали
+    float bobSpeed; //Скорость фазы покачивания
+    float bobPhase; //Текущая фаза покачивания
+
+    float turnTimer; //Таймер до перегенерации параметров движения
 
     Animator animator;
     Animator deathAnimator;
@@ -28,6 +29,7 @@ class Drone extends Entity {
         bobPhase = random(TWO_PI);
 
         randomizeMovement();
+        
         turnTimer = random(0.8, 2.5);
         if (droneFrames != null) {
             animator = new Animator(droneFrames, 100);
@@ -57,14 +59,13 @@ class Drone extends Entity {
         return false; // Пока isDying == false, он не удаляется
     }
 
-    void randomizeMovement() {
+    void randomizeMovement() { //Разовая перегенерация параметров движения
         vx = random(-WOBBLE_MAX, WOBBLE_MAX);
         bobAmplitude = random(10, 24);
         bobSpeed = random(2.5, 6.0);
     }
 
     void update(float deltaTime) {
-        // <--- ДОБАВЛЕНО: Обновление анимации
         if (animator != null) {
             animator.update();
         }
@@ -74,11 +75,11 @@ class Drone extends Entity {
         }
 
         turnTimer -= deltaTime;
-        if (turnTimer <= 0) {
+        if (turnTimer <= 0) { //Периодически освежаем характер движения
             randomizeMovement();
             turnTimer = random(0.8, 2.5);
         }
-
+        
         float leftBound = max(player.x - anchorRadius, SCREEN_LEFT_LIMIT);
         float rightBound = player.x + anchorRadius;
 
