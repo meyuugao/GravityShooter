@@ -6,10 +6,7 @@ class Player {
     final float MOVE_SPEED = 260; //Скорость горизонтального перемещения
     final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
     final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
-
-    final float MOVE_SPEED = 260; //Скорость горизонтального перемещения
-    final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
-    final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
+    final float DAMAGE_COOLDOWN = 1.0f; //Пауза между получениями урона, сек
 
     float x;
     float y;
@@ -20,6 +17,7 @@ class Player {
 
     boolean crouching = false;
     boolean grounded = true;
+
     Animator currentAnimator;
     Animator idleAnimator;
     Animator jumpAnimator;
@@ -28,20 +26,22 @@ class Player {
     float trailSpawnTimer = 0;
     final float TRAIL_SPAWN_INTERVAL = 0.05;
 
-    boolean moveLeft = false; //Зажата ли клавиша движения влево
-    boolean moveRight = false; //Зажата ли клавиша движения вправо
+    boolean footstepsActive = false; //Играет ли сейчас звук шагов
 
     boolean moveLeft = false; //Зажата ли клавиша движения влево
     boolean moveRight = false; //Зажата ли клавиша движения вправо
 
+    float immunityTimer = 0; //Оставшееся время неуязвимости после врезания
+    float damageTimer = 0; //Кулдаун получения урона от дронов
 
     Player(float x, float y) {
         this.x = x;
         this.y = y;
-        idleAnimator = new Animator(idleFrames, 150); // Смена кадра каждые 150 мс
+
+        idleAnimator = new Animator(idleFrames, 150); //Смена кадра каждые 150 мс
         jumpAnimator = new Animator(jumpFrames, 100);
-        crouchAnimator = new Animator(crouchFrames, 150);
-        
+        crouchAnimator = new Animator(crouchFrames, 40, false);
+
         currentAnimator = idleAnimator;
     }
     void updateTrail(float dt) {
@@ -93,6 +93,18 @@ void renderTrail() {
 
         x = constrain(x, LEFT_MARGIN, width / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
 
+        if (immunityTimer > 0) {
+            immunityTimer -= deltaTime; //Иммунитет после врезания в стену
+
+            if (immunityTimer < 0) immunityTimer = 0;
+        }
+
+        if (damageTimer > 0) {
+            damageTimer -= deltaTime; //Кулдаун получения урона от дронов
+
+            if (damageTimer < 0) damageTimer = 0;
+        }
+
         velocityY += GRAVITY * gravityDirection.value * deltaTime;
         y += velocityY * deltaTime;
 
@@ -118,30 +130,38 @@ void renderTrail() {
 
             if (gravityDirection == Direction.DOWN) grounded = true;
         }
-         if (crouching && grounded) {
-    if (currentAnimator != crouchAnimator) {
-        currentAnimator = crouchAnimator;
-        currentAnimator.reset();
-    }
-    stopFootsteps();                              // присед — тихо
-} else if (!grounded) {
-    if (currentAnimator != jumpAnimator) {
-        currentAnimator = jumpAnimator;
-        currentAnimator.reset();
-    }
-    stopFootsteps();                              // в воздухе — тихо
-} else {
-    if (currentAnimator != idleAnimator) {
-        currentAnimator = idleAnimator;
-        currentAnimator.reset();
-    }
-    startFootsteps();                             // на земле в покое/беге — звук
-}
 
-if (currentAnimator != null) {
-    currentAnimator.update();
-}
-updateTrail(deltaTime);
+        updateAnimation(); //Смена анимации и звука по состоянию игрока
+    }
+
+    void updateAnimation() { //Выбор анимации и звука шагов по состоянию игрока
+        if (crouching && grounded) {
+            if (currentAnimator != crouchAnimator) {
+                currentAnimator = crouchAnimator;
+                currentAnimator.reset();
+            }
+
+            stopFootsteps(); //В приседе тихо
+        } else if (!grounded) {
+            if (currentAnimator != jumpAnimator) {
+                currentAnimator = jumpAnimator;
+                currentAnimator.reset();
+            }
+
+            stopFootsteps(); //В воздухе тихо
+        } else {
+            if (currentAnimator != idleAnimator) {
+                currentAnimator = idleAnimator;
+                currentAnimator.reset();
+            }
+
+            startFootsteps(); //На земле играет звук шагов
+        }
+
+        if (currentAnimator != null) {
+            currentAnimator.update();
+        }
+        updateTrail(deltaTime);
     }
 
     void jump() {
@@ -151,6 +171,21 @@ updateTrail(deltaTime);
 
         velocityY = -gravityDirection.value * JUMP_SPEED;
         grounded = false;
+    }
+
+    void hitObstacle() { //Врезание в стену, полсекунды иммунитета и проход насквозь
+        immunityTimer = OBSTACLE_IMMUNITY_TIME;
+    }
+
+    boolean isImmune() { //Проверка неуязвимости
+        return immunityTimer > 0;
+    }
+
+    void takeDamage(int amount) { //Получение урона, снижает жизни с кулдауном
+        if (damageTimer > 0 || isImmune()) return;
+
+        lives -= amount; //Уменьшаем жизни
+        damageTimer = DAMAGE_COOLDOWN; //Кулдаун между получения урона
     }
 
     void flipGravity() {
@@ -177,33 +212,41 @@ updateTrail(deltaTime);
         }
     }
 
-    void render() {
-    noStroke();
-    if (currentAnimator != null && currentAnimator.getCurrentFrame() != null) {
-        pushMatrix();
-        translate(x, y);
-        if (gravityDirection == Direction.UP) {
-            scale(1, -1); // переворачиваем по вертикали
-        }
-        imageMode(CENTER);
-        image(currentAnimator.getCurrentFrame(), 0, 0, BODY_WIDTH, bodyHeight());
-        popMatrix();
-    } else {
-        fill(gravityDirection == Direction.DOWN ? color(75, 185, 240) : color(255, 170, 80));
-        rect(x, y, BODY_WIDTH, bodyHeight(), 8);
-    }
-}
- boolean footstepsActive = false;
-
     void startFootsteps() {
         if (footstepsActive || footstepSound == null) return;
-        footstepSound.loop();          
+
+        footstepSound.loop();
         footstepsActive = true;
     }
 
     void stopFootsteps() {
         if (!footstepsActive || footstepSound == null) return;
+
         footstepSound.stop();
         footstepsActive = false;
+    }
+
+    void render() {
+        noStroke();
+
+        if (currentAnimator != null && currentAnimator.getCurrentFrame() != null) {
+            pushMatrix();
+            translate(x, y);
+
+            if (gravityDirection == Direction.UP) {
+                scale(1, -1); //Переворачиваем спрайт по вертикали
+            }
+
+            imageMode(CENTER);
+            image(currentAnimator.getCurrentFrame(), 0, 0, BODY_WIDTH, bodyHeight());
+            popMatrix();
+        } else {
+            fill(gravityDirection == Direction.DOWN ? color(75, 185, 240) : color(255, 170, 80));
+            rect(x, y, BODY_WIDTH, bodyHeight(), 8);
+        }
+
+        if (isImmune()) {
+            // TODO(contract): blink-animation
+        }
     }
 }
