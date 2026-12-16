@@ -54,9 +54,9 @@ void settings() {
 }
 
 void setup() {
-    explosionSound = new SoundFile(this, "hit.wav");   
+    explosionSound = new SoundFile(this, "explosion.wav");   // ← новое
     if (explosionSound == null) {
-    println("Не удалось загрузить hit.mp3");
+    println("Не удалось загрузить explosion.wav");
 }
     footstepSound = new SoundFile(this, "footsteps.MP3");
     if (footstepSound == null) {
@@ -166,6 +166,17 @@ void resetGame() {
     gameOver = false;
     paused = false;
 
+    worldSpeed = WORLD_BASE_SPEED; //Скорость скролла мира
+    distance = 0; //Сброс дистанции забега
+    score = 0;
+    combo = 1;
+    comboTimer = 0;
+    hitSlowTimer = 0; //Сброс слоу-мо
+    lives = 3; //Сброс жизней
+
+    gameOver = false;
+    paused = false;
+
     previousFrameMillis = millis(); //Запись времени начала отрисовки первого кадра
 }
 
@@ -248,20 +259,56 @@ void draw() {
     
     hud.draw(); //Отрисовка худа
     world.renderEntities(); //Сущности рисуются поверх всех слоёв
+    applyBrightness();    // Вызов изменения Яркости
     
     // --- Маршрутизация по экранам ---
-    if (screen.equals("menu"))     { drawMenu(); return; }
-    if (screen.equals("settings")) { drawSettingsScreen(); return; }
-    if (screen.equals("modes"))    { drawModesScreen(); return; }
-    if (screen.equals("training")) { drawTrainingScreen(); return; }
-    if (screen.equals("shop"))     { drawShopScreen(); return; }
+    if (screen.equals("menu"))     { drawMenu();  applyBrightness(); return; }
+    if (screen.equals("settings")) { drawSettingsScreen(); applyBrightness(); return; }
+    if (screen.equals("modes"))    { drawModesScreen(); applyBrightness(); return; }
+    if (screen.equals("training")) { drawTrainingScreen(); applyBrightness(); return; }
+    if (screen.equals("shop"))     { drawShopScreen(); applyBrightness(); return; }
 
     score += (int)(worldSpeed * 0.02); // Начисление очков за дистанцию
     
     // ---- Комбо-таймер ----
     if (comboTimer > 0) { comboTimer--; }
     else { combo = 1; }
-    
+}
+
+void drawCurrentScreen() {    //Маршрутизация меню-экранов, физика игры в них не выполняется
+    background(12, 16, 24);    //Заливаем бекграунд
+
+    if (screen.equals("menu"))     { drawMenu(); return; }
+    if (screen.equals("settings")) { drawSettingsScreen(); return; }
+    if (screen.equals("modes"))    { drawModesScreen(); return; }
+    if (screen.equals("training")) { drawTrainingScreen(); return; }
+    if (screen.equals("shop"))     { drawShopScreen(); return; }
+}
+
+void checkObstacleCollisions() { //Врезание в стену: урон, иммунитет, проход насквозь и слоу-мо
+    if (player.isImmune()) return;
+
+    for (Obstacle o : world.getObstacles()) {
+        if (o.overlaps(player)) {
+            player.hitObstacle(); //Полсекунды иммунитета и проход насквозь
+            hitSlowTimer = HIT_SLOWDOWN_TIME; //Полсекунды замедления всей игры
+            lives -= 1; //Врезание в стену отнимает жизнь
+            break;
+        }
+    }
+}
+
+void checkDroneCollisions() { //Столкновение с дроном: урон по жизням игрока
+    if (player.isImmune()) return;
+
+    for (Entity e : world.getEntities()) {
+        if (e.isDead() || !(e instanceof Drone)) continue;
+
+        if (dist(player.x, player.y, e.x, e.y) <= e.radius + DRONE_CONTACT_RADIUS) {
+            player.takeDamage(DRONE_CONTACT_DAMAGE); //Уменьшение жизней с кулдауном
+            break;
+        }
+    }
 }
 
 void drawCurrentScreen() { //Маршрутизация меню-экранов, физика игры в них не выполняется
@@ -301,6 +348,23 @@ void checkDroneCollisions() { //Столкновение с дроном: уро
 }
 
 void keyPressed() {
+    if (key == ESC) {
+        key = 0;   // Отключаем стандартное поведение Processing (выход по Esc)
+        if (!confirmAction.equals("")) {
+        confirmAction = "";      // закрыть диалог
+        return;
+    }
+    if (screen.equals("game")) {
+        settingsReturnScreen = "game";
+        paused = true;
+        screen = "settings";
+    } else if (screen.equals("settings") && settingsReturnScreen.equals("game")) {
+        paused = false;
+        screen = "game";
+    }
+    return;
+}
+    
     if (isJumpKey() && !jumpKeyHeld) {
         player.jump();
         jumpKeyHeld = true;
@@ -370,7 +434,7 @@ void mousePressed() {
 
         for (Entity e : world.getEntities()) { //Ищем сферу под курсором
             if (e instanceof GravitySphere && !e.isDead()
-                    && dist(mouseX, mouseY, e.x, e.y) <= e.radius * 1.4) {
+                && dist(mouseX, mouseY, e.x, e.y) <= e.radius + 8) {
                 sphere = (GravitySphere) e;
                 break;
             }

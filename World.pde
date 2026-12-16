@@ -196,6 +196,10 @@ for (int i = props.size() - 1; i >= 0; i--) {
             o.render(); //Стены рисуются между фоном и сущностями
         }
 
+        for (Obstacle o : obstacles) {
+            o.render(); //Стены рисуются между фоном и сущностями
+        }
+
         stroke(100, 180, 220);
         strokeWeight(4);
 
