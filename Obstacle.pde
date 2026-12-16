@@ -3,6 +3,7 @@ class Obstacle {
     float y; //Центр стены по Y
     float w; //Толщина стены
     float h; //Высота стены
+    Animator animator;
 
 
     Obstacle(float x, float y, float w, float h) {
@@ -10,10 +11,17 @@ class Obstacle {
         this.y = y;
         this.w = w;
         this.h = h;
+    if (obstacleFrames != null) {
+            animator = new Animator(obstacleFrames, 60);
+        }
     }
+
 
     void update(float deltaTime) {
         x -= worldSpeed * deltaTime; //Стена едет влево вместе с миром
+        if (animator != null) {
+            animator.update();   // крутим кадры
+        }
     }
 
     boolean overlaps(Player p) { //Наложение прямоугольника стены и прямоугольника игрока
@@ -29,9 +37,17 @@ class Obstacle {
     }
 
     void render() {
-        noStroke();
-        fill(110, 85, 60); //Ржаво-коричневый силуэт стены на фоне пола
+        if (animator != null && animator.getCurrentFrame() != null) {
+            noStroke();
+            fill(100, 200, 255, 60);
+            rect(x, y, w + 8, h + 8, 6);
+            imageMode(CENTER);
+            image(animator.getCurrentFrame(), x, y, w, h);
+            return;
+        }
 
+        noStroke();
+        fill(110, 85, 60);
         rect(x, y, w, h);
     }
 }

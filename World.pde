@@ -1,4 +1,38 @@
 class World {
+    void spawnProp() {
+    if (propSprites == null || propSprites.length == 0) return;
+
+    PImage sprite = propSprites[(int) random(propSprites.length)];
+    if (sprite == null || sprite.width == 0) return;   // ← защита от NPE
+
+    float baseSize = 70;
+    float scale = random(0.80, 1.15);
+
+    // ▶ Сначала решаем эшелон, потом считаем размеры
+    boolean isFar = random(1) < 0.5;
+    float sizeMul = isFar ? 0.6 : 1.1;
+    float parallax = isFar ? random(0.25, 0.4) : random(0.55, 0.75);
+
+    float w = baseSize * scale * sizeMul;
+    float h = w * ((float) sprite.height / sprite.width);   // ← h от финального w
+
+    // ▶ y считаем ПОСЛЕ финальных w,h
+    boolean toFloor = random(1) < 0.5;
+    float y = toFloor
+        ? FLOOR_Y - h / 2
+        : CEILING_Y + h / 2;
+
+    float x = width + w;
+
+    // ▶ flipY = true для потолка
+    props.add(new Prop(x, y, sprite, w, h, parallax, !toFloor, isFar));
+}
+    ArrayList<Prop> props = new ArrayList<>();
+    float propTimer;
+
+    final float PROP_MIN_INTERVAL = 0.7;   // пауза между декорациями
+    final float PROP_MAX_INTERVAL = 2.8;
+    
     final float SPAWN_MIN_INTERVAL = 5; //Минимальная пауза между спавнами
     final float SPAWN_MAX_INTERVAL = 8; //Максимальная пауза между спавнами
 
@@ -24,12 +58,16 @@ class World {
 
     World() {
         entities = new ArrayList<Entity>();
-        obstacles = new ArrayList<Obstacle>();
+    obstacles = new ArrayList<Obstacle>();
+    props = new ArrayList<Prop>();
 
-        spawnTimer = random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
-        obstacleTimer = random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
+    spawnTimer = random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
+    obstacleTimer = random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
+    propTimer = random(PROP_MIN_INTERVAL, PROP_MAX_INTERVAL);
 
-        spawnDrone(); //Первый дрон сразу, для проверки взаимодействия
+    spawnDrone();
+    spawnProp();   // одна декорация сразу
+    spawnProp();   // и ещё одну — чтобы сцена не была пустой на старте
     }
 
     void update(float deltaTime) { //Логика мира: спавн, обновление и очистка сущностей
@@ -64,6 +102,18 @@ class World {
         for (int i = obstacles.size() - 1; i >= 0; i--) { //Удаляем уехавшие стены
             if (obstacles.get(i).isOffScreen()) obstacles.remove(i);
         }
+        propTimer -= deltaTime;
+        if (propTimer <= 0) {
+        spawnProp();
+        propTimer = random(PROP_MIN_INTERVAL, PROP_MAX_INTERVAL);
+}
+
+for (Prop p : props) {
+    p.update(deltaTime);
+}
+for (int i = props.size() - 1; i >= 0; i--) {
+    if (props.get(i).isOffScreen()) props.remove(i);
+}
     }
 
     void spawnDrone() { //Создание дрона за правым краем экрана
@@ -137,6 +187,14 @@ class World {
 
         rect(width / 2, CEILING_Y / 2, width, CEILING_Y);
         rect(width / 2, (FLOOR_Y + height) / 2, width, height - FLOOR_Y);
+        
+        for (Prop p : props) {
+        p.render();
+    }
+
+        for (Obstacle o : obstacles) {
+            o.render(); //Стены рисуются между фоном и сущностями
+        }
 
         for (Obstacle o : obstacles) {
             o.render(); //Стены рисуются между фоном и сущностями
