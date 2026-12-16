@@ -45,9 +45,9 @@ class Player {
         currentAnimator = idleAnimator;
     }
     void updateTrail(float dt) {
-    // 1. Спавн новой частицы, если пришло время
-    trailSpawnTimer -= dt;
-    if (trailSpawnTimer <= 0) {
+        // 1. Спавн новой частицы, если пришло время
+        trailSpawnTimer -= dt;
+        if (trailSpawnTimer <= 0) {
             // Цвет как у игрока (зависит от гравитации)
             color trailColor = gravityDirection == Direction.DOWN
                 ? color(75, 185, 240)
@@ -64,16 +64,16 @@ class Player {
             float size = random(8, 14);
 
             trailParticles.add(new TrailParticle(x + offsetX, y + offsetY, size, trailColor));
-        trailSpawnTimer = TRAIL_SPAWN_INTERVAL;
-    }
+            trailSpawnTimer = TRAIL_SPAWN_INTERVAL;
+        }
 
-    // 2. Обновляем существующие, удаляем умершие
-    for (int i = trailParticles.size() - 1; i >= 0; i--) {
-        TrailParticle p = trailParticles.get(i);
-        p.update(dt);
-        if (p.isDead()) trailParticles.remove(i);
+        // 2. Обновляем существующие, удаляем умершие
+        for (int i = trailParticles.size() - 1; i >= 0; i--) {
+            TrailParticle p = trailParticles.get(i);
+            p.update(dt);
+            if (p.isDead()) trailParticles.remove(i);
+        }
     }
-}
 
     void renderTrail() {
         for (TrailParticle p : trailParticles) {
@@ -183,11 +183,8 @@ class Player {
 
     void takeDamage(int amount) { //Получение урона, снижает жизни с кулдауном
         if (damageTimer > 0 || isImmune()) return;
-        
-         if (hitSound != null) {
-        hitSound.rate(random(0.95, 1.05));  // лёгкая вариативность высоты
-        hitSound.play();
-    }
+
+        if (audio != null) audio.playHit(); //Единая точка звука (класс Audio)
 
         lives -= amount; //Уменьшаем жизни
         damageTimer = DAMAGE_COOLDOWN; //Кулдаун между получения урона
@@ -220,47 +217,47 @@ class Player {
     }
 
     void startFootsteps() {
-        if (footstepsActive || footstepSound == null) return;
+        if (footstepsActive || audio == null) return;
 
-        footstepSound.loop();
+        audio.startFootsteps();
         footstepsActive = true;
     }
 
     void stopFootsteps() {
-        if (!footstepsActive || footstepSound == null) return;
+        if (!footstepsActive || audio == null) return;
 
-        footstepSound.stop();
+        audio.stopFootsteps();
         footstepsActive = false;
     }
 
     void render() {
-    noStroke();
+        noStroke();
 
-    // Если активна неуязвимость — включаем мигание
-    if (isImmune()) {
-        // Частота мигания: ~10 раз в секунду (период 0.1 с)
-        // Используем синус для плавного «дыхания» прозрачности
-        float blink = 0.5 + 0.5 * sin(millis() * 0.03);
-        float alpha = 80 + 175 * blink;
-        tint(255, alpha);
-    }
-
-    if (currentAnimator != null && currentAnimator.getCurrentFrame() != null) {
-        pushMatrix();
-        translate(x, y);
-
-        if (gravityDirection == Direction.UP) {
-            scale(1, -1);
+        // Если активна неуязвимость — включаем мигание
+        if (isImmune()) {
+            // Частота мигания: ~10 раз в секунду (период 0.1 с)
+            // Используем синус для плавного «дыхания» прозрачности
+            float blink = 0.5 + 0.5 * sin(millis() * 0.03);
+            float alpha = 80 + 175 * blink;
+            tint(255, alpha);
         }
 
-        imageMode(CENTER);
-        image(currentAnimator.getCurrentFrame(), 0, 0, BODY_WIDTH, bodyHeight());
-        popMatrix();
-    } else {
-        fill(gravityDirection == Direction.DOWN ? color(75, 185, 240) : color(255, 170, 80));
-        rect(x, y, BODY_WIDTH, bodyHeight(), 8);
-    }
+        if (currentAnimator != null && currentAnimator.getCurrentFrame() != null) {
+            pushMatrix();
+            translate(x, y);
 
-    noTint();     //сбрасываем прозрачность
+            if (gravityDirection == Direction.UP) {
+                scale(1, -1);
+            }
+
+            imageMode(CENTER);
+            image(currentAnimator.getCurrentFrame(), 0, 0, BODY_WIDTH, bodyHeight());
+            popMatrix();
+        } else {
+            fill(gravityDirection == Direction.DOWN ? color(75, 185, 240) : color(255, 170, 80));
+            rect(x, y, BODY_WIDTH, bodyHeight(), 8);
+        }
+
+        noTint();     //сбрасываем прозрачность
     }
 }

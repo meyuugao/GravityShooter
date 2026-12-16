@@ -9,7 +9,14 @@ final float OBSTACLE_IMMUNITY_TIME = 0.5; //Время иммунитета по
 final float HIT_SLOWDOWN_TIME = 0.5; //Время замедления игры после врезания, сек
 final float HIT_SLOWDOWN_FACTOR = 0.55; //Во сколько раз замедляется игра при врезании
 final int DRONE_CONTACT_DAMAGE = 1; //Урон от столкновения с дроном
-final float DRONE_CONTACT_RADIUS = 20.0f; //Радиус попадания дрона вокруг его центра
+final float DRONE_CONTACT_RADIUS = 24.0f; //Радиус касания дрона: 12 + 24 = 36 px от центра ≈ визуальное касание спрайтов
+
+// ---- Сложность и прогрессия ----
+final float DIFFICULTY_RAMP_START = 150; //Дистанция, с которой сложность начинает расти (м)
+final float DIFFICULTY_RAMP_END = 1500; //Дистанция полной «зрелости» сложности (м)
+final float MAX_WORLD_SPEED = 480; //Верхняя граница скорости мира, px/сек
+final float PLAYER_BULLET_SPEED = 900; //Скорость пуль игрока, px/сек
+final float ENEMY_BULLET_BASE_SPEED = 260; //Базовая скорость пуль врагов, px/сек
 
 Player player;
 World world;
@@ -30,13 +37,15 @@ PImage[] propSprites;
 
 float worldSpeed;         // Скорость скролла мира (пикс/кадр)
 float distance;           // Пройденная дистанция в "метрах"
-int score = 0;
+float score = 0; //Накопитель очков (float — начисление по времени, в HUD выводится целым)
 int combo = 1;
 int lives = 3;
 float comboTimer = 0;
 
 float hitSlowTimer = 0; //Оставшееся время слоу-мо после врезания в стену
 float gravityFlash = 0;
+
+float difficulty = 1.0f; //Множитель сложности: 1 = база, растёт с дистанцией (см. updateDifficulty)
 
 boolean gameOver = false;
 boolean paused = false;
@@ -54,94 +63,86 @@ void settings() {
 }
 
 void setup() {
-    explosionSound = new SoundFile(this, "explosion.wav");   // ← новое
-    if (explosionSound == null) {
-    println("Не удалось загрузить explosion.wav");
-}
-    footstepSound = new SoundFile(this, "footsteps.MP3");
-    if (footstepSound == null) {
-        println("Не удалось загрузить footsteps.mp3");
-}
-    hitSound = new SoundFile(this, "explosion.wav");
-if (hitSound == null) {
-    println("Не удалось загрузить explosion.mp3");
-}
-gravitySphereSprite = loadImage("gravity_sphere.png");
-if (gravitySphereSprite == null) {
-    println("Не удалось загрузить gravity_sphere.png");
-}
-healthSprite = loadImage("health.png");
-if (healthSprite == null) {
-    println("Не удалось загрузить health.png");
-}
-if (hitSound != null) hitSound.amp(0.9);
-  characterSheet = loadImage("AnimationSheet_Character.png"); //загрузка спрайт листа
-  idleFrames = new PImage[]{ //анимация бега
-     characterSheet.get(0, 100, 25, 30), // кадр 1
-     characterSheet.get(32, 100, 25, 30), // кадр 2
-     characterSheet.get(64, 100, 25, 30), // кадр 3
-     characterSheet.get(96, 100, 25, 30), // кадр 4
-     characterSheet.get(128, 100, 25, 30), // кадр 5
-     characterSheet.get(160, 100, 25, 30), // кадр 6
-     characterSheet.get(192, 100, 25, 30), // кадр 7
-     characterSheet.get(224, 100, 25, 30), // кадр 8
-  };
-   jumpFrames = new PImage[]{ //анимация прыжка
-     characterSheet.get(0, 162, 25, 30), // кадр 1
-     characterSheet.get(32, 162, 25, 30), // кадр 2
-     characterSheet.get(64, 162, 25, 30), // кадр 3
-     characterSheet.get(96, 162, 25, 30), // кадр 4
-     characterSheet.get(128, 162, 25, 30), // кадр 5
-     characterSheet.get(160, 162, 25, 30), // кадр 6
-     characterSheet.get(192, 162, 25, 30), // кадр 7
-     characterSheet.get(224, 162, 25, 30), // кадр 8
-  };
-  crouchFrames = new PImage[]{ //анимация присяда
-     characterSheet.get(32, 131, 25, 30), // кадр 1
-     characterSheet.get(64, 131, 25, 30), // кадр 2
-     characterSheet.get(96, 131, 25, 30), // кадр 3
-     characterSheet.get(128, 131, 25, 30), // кадр 4
-  };
-  propSprites = new PImage[8];
-    for (int i = 0; i < 8; i++) {
-    propSprites[i] = loadImage("decor_" + (i + 1) + ".png");
+    audio = new Audio(this); //Единая точка звука (класс Audio вместо globals)
+    if (audio == null) {
+        println("Не удалось инициализировать аудио");
     }
-  obstacleFrames = new PImage[6];
-    for (int i = 0; i < 6; i++) {
-    obstacleFrames[i] = loadImage("Lightning_cycle" + (i + 1) + ".png");
-    }
-  droneSheet = loadImage("Walk_scan.png"); 
-  explosionFrames = new PImage[10];
-for (int i = 0; i < 10; i++) {
-    explosionFrames[i] = loadImage("Circle_explosion" + (i + 1) + ".png");
-}
 
-if (droneSheet != null) {
-    int totalFrames = 8;
-    int frameW = droneSheet.width / totalFrames; 
-    int frameH = droneSheet.height; 
-    
-    droneFrames = new PImage[totalFrames];
-    for (int i = 0; i < totalFrames; i++) {
-        droneFrames[i] = droneSheet.get(i * frameW, 0, frameW, frameH);
+    gravitySphereSprite = loadImage("gravity_sphere.png");
+    if (gravitySphereSprite == null) {
+        println("Не удалось загрузить gravity_sphere.png");
     }
-} else {
-    println("ОШИБКА: Не удалось загрузить drone_sheet.png");
-}
-droneDeathSheet = loadImage("Death.png"); 
-if (droneDeathSheet != null) {
-    int totalDeathFrames = 6;
-    int frameW = droneDeathSheet.width / totalDeathFrames;
-    int frameH = droneDeathSheet.height;
-    
-    droneDeathFrames = new PImage[totalDeathFrames];
-    for (int i = 0; i < totalDeathFrames; i++) {
-        droneDeathFrames[i] = droneDeathSheet.get(i * frameW, 0, frameW, frameH);
+    healthSprite = loadImage("health.png");
+    if (healthSprite == null) {
+        println("Не удалось загрузить health.png");
     }
-}
+
+    characterSheet = loadImage("AnimationSheet_Character.png"); //загрузка спрайт листа
+    idleFrames = new PImage[]{ //анимация бега
+        characterSheet.get(0, 100, 25, 30), // кадр 1
+        characterSheet.get(32, 100, 25, 30), // кадр 2
+        characterSheet.get(64, 100, 25, 30), // кадр 3
+        characterSheet.get(96, 100, 25, 30), // кадр 4
+        characterSheet.get(128, 100, 25, 30), // кадр 5
+        characterSheet.get(160, 100, 25, 30), // кадр 6
+        characterSheet.get(192, 100, 25, 30), // кадр 7
+        characterSheet.get(224, 100, 25, 30), // кадр 8
+    };
+    jumpFrames = new PImage[]{ //анимация прыжка
+        characterSheet.get(0, 162, 25, 30), // кадр 1
+        characterSheet.get(32, 162, 25, 30), // кадр 2
+        characterSheet.get(64, 162, 25, 30), // кадр 3
+        characterSheet.get(96, 162, 25, 30), // кадр 4
+        characterSheet.get(128, 162, 25, 30), // кадр 5
+        characterSheet.get(160, 162, 25, 30), // кадр 6
+        characterSheet.get(192, 162, 25, 30), // кадр 7
+        characterSheet.get(224, 162, 25, 30), // кадр 8
+    };
+    crouchFrames = new PImage[]{ //анимация присяда
+        characterSheet.get(32, 131, 25, 30), // кадр 1
+        characterSheet.get(64, 131, 25, 30), // кадр 2
+        characterSheet.get(96, 131, 25, 30), // кадр 3
+        characterSheet.get(128, 131, 25, 30), // кадр 4
+    };
+    propSprites = new PImage[8];
+    for (int i = 0; i < 8; i++) {
+        propSprites[i] = loadImage("decor_" + (i + 1) + ".png");
+    }
+    obstacleFrames = new PImage[6];
+    for (int i = 0; i < 6; i++) {
+        obstacleFrames[i] = loadImage("Lightning_cycle" + (i + 1) + ".png");
+    }
+    droneSheet = loadImage("Walk_scan.png");
+    explosionFrames = new PImage[10];
+    for (int i = 0; i < 10; i++) {
+        explosionFrames[i] = loadImage("Circle_explosion" + (i + 1) + ".png");
+    }
+
+    if (droneSheet != null) {
+        int totalFrames = 8;
+        int frameW = droneSheet.width / totalFrames;
+        int frameH = droneSheet.height;
+
+        droneFrames = new PImage[totalFrames];
+        for (int i = 0; i < totalFrames; i++) {
+            droneFrames[i] = droneSheet.get(i * frameW, 0, frameW, frameH);
+        }
+    } else {
+        println("ОШИБКА: Не удалось загрузить drone_sheet.png");
+    }
+    droneDeathSheet = loadImage("Death.png");
+    if (droneDeathSheet != null) {
+        int totalDeathFrames = 6;
+        int frameW = droneDeathSheet.width / totalDeathFrames;
+        int frameH = droneDeathSheet.height;
+
+        droneDeathFrames = new PImage[totalDeathFrames];
+        for (int i = 0; i < totalDeathFrames; i++) {
+            droneDeathFrames[i] = droneDeathSheet.get(i * frameW, 0, frameW, frameH);
+        }
+    }
 
     frameRate(180); //Установка максимальной частоты кадров
-    
     rectMode(CENTER); //Координаты RECT (точка отсчёта) - центр, а не угол
     textAlign(CENTER, CENTER);
 
@@ -162,17 +163,7 @@ void resetGame() {
     comboTimer = 0;
     hitSlowTimer = 0; //Сброс слоу-мо
     lives = 3; //Сброс жизней
-
-    gameOver = false;
-    paused = false;
-
-    worldSpeed = WORLD_BASE_SPEED; //Скорость скролла мира
-    distance = 0; //Сброс дистанции забега
-    score = 0;
-    combo = 1;
-    comboTimer = 0;
-    hitSlowTimer = 0; //Сброс слоу-мо
-    lives = 3; //Сброс жизней
+    difficulty = 1.0f; //Сброс сложности
 
     gameOver = false;
     paused = false;
@@ -180,7 +171,32 @@ void resetGame() {
     previousFrameMillis = millis(); //Запись времени начала отрисовки первого кадра
 }
 
-void draw() {    
+void updateDifficulty() { //Прогрессия сложности по Ivan: плавный рост с дистанцией, верхняя граница скорости
+    float t = constrain(
+        (distance - DIFFICULTY_RAMP_START) / (DIFFICULTY_RAMP_END - DIFFICULTY_RAMP_START),
+        0.0f, 1.0f
+    );
+
+    difficulty = 1.0f + 2.0f * t; //1.0 -> 3.0 к дистанции DIFFICULTY_RAMP_END
+
+    worldSpeed = min(WORLD_BASE_SPEED * (1.0f + t), MAX_WORLD_SPEED); //Плавное ускорение мира с потолком
+}
+
+void onPlayerDamaged() { //Контракт урона: любое повреждение игрока включает слоу-мо
+    hitSlowTimer = HIT_SLOWDOWN_TIME;
+}
+
+void draw() {
+    //Время кадра считается на каждом экране (меню, пауза, игра) — иначе после возврата из паузы/меню
+    //первый игровой кадр получает гигантский frameTime и телепортирует мир/дистанцию
+    int currentTime = millis(); //Сохраняем текущее время начала отрисовки кадра для рассчёта frameTime
+    float frameTime = (currentTime - previousFrameMillis) / 1000.0f;
+
+    previousFrameMillis = currentTime; //Обновляем в конце расчёта на каждом экране без исключений
+
+    final float MAX_FRAMETIME = 0.1f; //Предохранитель: кадр дольше 100 мс — лаг/пауза, время не копится
+    if (frameTime > MAX_FRAMETIME) frameTime = MAX_FRAMETIME;
+
     if (!screen.equals("game")) { //В меню физика и рендер игры не выполняются
         drawCurrentScreen();
         return;
@@ -194,11 +210,6 @@ void draw() {
         drawGameOver(); //Экран конца забега поверх
         return;
     }
-
-    int currentTime = millis(); //Сохраняем текущее время начала отрисовки кадра для рассчёта frameTime
-    float frameTime = (currentTime - previousFrameMillis) / 1000.0f; //Рассчёт времени на кадр
-
-    previousFrameMillis = currentTime; //Обновляем время начала отрисовки предыдущего кадра на текущий
 
     if (hitSlowTimer > 0) { //Полсекунды после врезания вся игра замедляется
         hitSlowTimer -= frameTime;
@@ -215,8 +226,10 @@ void draw() {
 
     float scaledFrameTime = frameTime * slowFactor; //Время кадра с учётом слоу-мо
 
-    worldSpeed = WORLD_BASE_SPEED; //Мир едет с базовой скоростью
+    worldSpeed = WORLD_BASE_SPEED; //Мир едет с базовой скоростью (обновляется в updateDifficulty)
     distance += worldSpeed * scaledFrameTime * 0.02; //Набираем дистанцию забега
+
+    updateDifficulty(); //Прогрессия: сложность и скорость мира растут с дистанцией
 
     accumulator = min(
         accumulator + scaledFrameTime, //Добавляем прошедшее время в аккумулятор
@@ -248,31 +261,24 @@ void draw() {
     player.render(); //Рендер игрока   
     
    if (gravityFlash > 0) {
-    noStroke();
-    color flashColor = (player.gravityDirection == Direction.UP)
-        ? color(255, 220, 140)   // оранжевая — теперь летим вверх
-        : color(140, 220, 255);  // голубая — теперь летим вниз
-    fill(red(flashColor), green(flashColor), blue(flashColor), gravityFlash);
-    rect(width / 2, height / 2, width, height);
-    gravityFlash = max(0, gravityFlash - 400 * frameTime);
+        noStroke();
+        color flashColor = (player.gravityDirection == Direction.UP)
+            ? color(255, 220, 140)   // оранжевая — теперь летим вверх
+            : color(140, 220, 255);  // голубая — теперь летим вниз
+        fill(red(flashColor), green(flashColor), blue(flashColor), gravityFlash);
+        rect(width / 2, height / 2, width, height);
+        gravityFlash = max(0, gravityFlash - 400 * frameTime);
     }
     
     hud.draw(); //Отрисовка худа
     world.renderEntities(); //Сущности рисуются поверх всех слоёв
     applyBrightness();    // Вызов изменения Яркости
-    
-    // --- Маршрутизация по экранам ---
-    if (screen.equals("menu"))     { drawMenu();  applyBrightness(); return; }
-    if (screen.equals("settings")) { drawSettingsScreen(); applyBrightness(); return; }
-    if (screen.equals("modes"))    { drawModesScreen(); applyBrightness(); return; }
-    if (screen.equals("training")) { drawTrainingScreen(); applyBrightness(); return; }
-    if (screen.equals("shop"))     { drawShopScreen(); applyBrightness(); return; }
 
-    score += (int)(worldSpeed * 0.02); // Начисление очков за дистанцию
-    
-    // ---- Комбо-таймер ----
-    if (comboTimer > 0) { comboTimer--; }
-    else { combo = 1; }
+    score += worldSpeed * scaledFrameTime * 0.02; //Очки по времени (сек), а не по кадрам — независимы от frameRate
+
+    // ---- Комбо ----
+    //comboTimer без реализации: мёртвый декремент удалён, заглушка addCombo() в Hud.pde
+    //Точка расширения: вызывать hud.addCombo() при убийстве дрона (см. TODO в mousePressed)
 }
 
 void drawCurrentScreen() {    //Маршрутизация меню-экранов, физика игры в них не выполняется
@@ -290,9 +296,9 @@ void checkObstacleCollisions() { //Врезание в стену: урон, и�
 
     for (Obstacle o : world.getObstacles()) {
         if (o.overlaps(player)) {
-            player.hitObstacle(); //Полсекунды иммунитета и проход насквозь
-            hitSlowTimer = HIT_SLOWDOWN_TIME; //Полсекунды замедления всей игры
-            lives -= 1; //Врезание в стену отнимает жизнь
+            player.takeDamage(1); //Урон ДО включения иммунитета: иммунитет не блокирует сам удар
+            onPlayerDamaged(); //Контракт: замедление времени от любого урона
+            player.hitObstacle(); //Полсекунды иммунитета и проход насквозь — после урона
             break;
         }
     }
@@ -302,50 +308,56 @@ void checkDroneCollisions() { //Столкновение с дроном: уро
     if (player.isImmune()) return;
 
     for (Entity e : world.getEntities()) {
-        if (e.isDead() || !(e instanceof Drone)) continue;
+        if (e.isDead() || e.isDying || !(e instanceof Drone)) continue; //isDying: труп с анимацией безвреден
 
         if (dist(player.x, player.y, e.x, e.y) <= e.radius + DRONE_CONTACT_RADIUS) {
+            onPlayerDamaged(); //Контракт: замедление времени от любого урона
             player.takeDamage(DRONE_CONTACT_DAMAGE); //Уменьшение жизней с кулдауном
             break;
         }
     }
 }
 
-
 void keyPressed() {
     if (key == ESC) {
         key = 0;   // Отключаем стандартное поведение Processing (выход по Esc)
         if (!confirmAction.equals("")) {
-        confirmAction = "";      // закрыть диалог
+            confirmAction = "";      // закрыть диалог
+            return;
+        }
+        if (screen.equals("game")) {
+            settingsReturnScreen = "game";
+            paused = true;
+            screen = "settings";
+        } else if (screen.equals("settings") && settingsReturnScreen.equals("game")) {
+            paused = false;
+            screen = "game";
+        }
         return;
     }
-    if (screen.equals("game")) {
-        settingsReturnScreen = "game";
-        paused = true;
-        screen = "settings";
-    } else if (screen.equals("settings") && settingsReturnScreen.equals("game")) {
-        paused = false;
-        screen = "game";
+
+    if (gameActive()) { //Игровой ввод только в живом забеге (не в пауза/меню/gameOver)
+        if (isJumpKey() && !jumpKeyHeld) {
+            player.jump();
+            jumpKeyHeld = true;
+        }
+
+        if (isCrouchKey()) {
+            player.crouchKeyPressed();
+        }
+
+        if (isLeftKey()) {
+            player.moveLeft = true; //Зажали движение влево
+        }
+
+        if (isRightKey()) {
+            player.moveRight = true; //Зажали движение вправо
+        }
     }
-    return;
 }
-    
-    if (isJumpKey() && !jumpKeyHeld) {
-        player.jump();
-        jumpKeyHeld = true;
-    }
 
-    if (isCrouchKey()) {
-        player.crouchKeyPressed();
-    }
-
-    if (isLeftKey()) {
-        player.moveLeft = true; //Зажали движение влево
-    }
-
-    if (isRightKey()) {
-        player.moveRight = true; //Зажали движение вправо
-    }
+boolean gameActive() { //Живой забег: игровой ввод и апдейты разрешены
+    return screen.equals("game") && !paused && !gameOver;
 }
 
 void keyReleased() {
@@ -353,6 +365,7 @@ void keyReleased() {
         jumpKeyHeld = false;
     }
 
+    //Без гейта: отпускание только сбрасывает флаги; гейт залип бы, если клавишу отпустили в паузе
     if (isLeftKey()) {
         player.moveLeft = false; //Отпустили движение влево
     }
@@ -363,11 +376,11 @@ void keyReleased() {
 }
 
 boolean isJumpKey() {
-    return key == 'w' || key == 'W' || key == 'ц' || key == 'Ц' || key == ' ';
+    return key == 'w' || key == 'W' || key == 'ц' || key == 'Ц' || key == ' ' || (key == CODED && keyCode == UP);
 }
 
 boolean isCrouchKey() {
-    return key == 's' || key == 'S' || key == 'ы' || key == 'Ы';
+    return key == 's' || key == 'S' || key == 'ы' || key == 'Ы' || (key == CODED && keyCode == DOWN);
 }
 
 boolean isLeftKey() {
@@ -412,6 +425,6 @@ void mousePressed() {
     }
 
     if (mouseButton == LEFT) {
-        if (world.shootAt(mouseX, mouseY)) hud.addKill(); //Костыль для проверки взаимодействия
+        world.firePlayerBullet(mouseX, mouseY); //Пуля игрока: ЛКМ запускает быструю пулю в сторону клика
     }
 }

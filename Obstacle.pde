@@ -11,11 +11,10 @@ class Obstacle {
         this.y = y;
         this.w = w;
         this.h = h;
-    if (obstacleFrames != null) {
+        if (obstacleFrames != null) {
             animator = new Animator(obstacleFrames, 60);
         }
     }
-
 
     void update(float deltaTime) {
         x -= worldSpeed * deltaTime; //Стена едет влево вместе с миром

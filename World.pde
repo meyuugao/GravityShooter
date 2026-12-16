@@ -1,35 +1,35 @@
 class World {
     void spawnProp() {
-    if (propSprites == null || propSprites.length == 0) return;
+        if (propSprites == null || propSprites.length == 0) return;
 
-    PImage sprite = propSprites[(int) random(propSprites.length)];
-    if (sprite == null || sprite.width == 0) return;   // ← защита от NPE
+        PImage sprite = propSprites[(int) random(propSprites.length)];
+        if (sprite == null || sprite.width == 0) return;   // ← защита от NPE
 
-    float baseSize = 70;
-    float scale = random(0.80, 1.15);
+        float baseSize = 70;
+        float scale = random(0.80, 1.15);
 
-    // ▶ Сначала решаем эшелон, потом считаем размеры
-    boolean isFar = random(1) < 0.5;
-    float sizeMul = isFar ? 0.6 : 1.1;
-    float parallax = isFar ? random(0.25, 0.4) : random(0.55, 0.75);
+        // ▶ Сначала решаем эшелон, потом считаем размеры
+        boolean isFar = random(1) < 0.5;
+        float sizeMul = isFar ? 0.6 : 1.1;
+        float parallax = isFar ? random(0.25, 0.4) : random(0.55, 0.75);
 
-    float w = baseSize * scale * sizeMul;
-    float h = w * ((float) sprite.height / sprite.width);   // ← h от финального w
+        float w = baseSize * scale * sizeMul;
+        float h = w * ((float) sprite.height / sprite.width);   // ← h от финального w
 
-    // ▶ y считаем ПОСЛЕ финальных w,h
-    boolean toFloor = random(1) < 0.5;
-    float y = toFloor
-        ? FLOOR_Y - h / 2
-        : CEILING_Y + h / 2;
+        // ▶ y считаем ПОСЛЕ финальных w,h
+        boolean toFloor = random(1) < 0.5;
+        float y = toFloor
+            ? FLOOR_Y - h / 2
+            : CEILING_Y + h / 2;
 
-    float x = width + w;
+        float x = width + w;
 
-    // ▶ flipY = true для потолка
-    props.add(new Prop(x, y, sprite, w, h, parallax, !toFloor, isFar));
-}
+        // ▶ flipY = true для потолка
+        props.add(new Prop(x, y, sprite, w, h, parallax, !toFloor, isFar));
+    }
+
     ArrayList<Prop> props = new ArrayList<>();
     float propTimer;
-
     final float PROP_MIN_INTERVAL = 0.7;   // пауза между декорациями
     final float PROP_MAX_INTERVAL = 2.8;
     
@@ -50,6 +50,7 @@ class World {
     final float SPHERE_OFFSET = 45; //Отступ сферы от линии пола или потолка, вне поля забега
 
     ArrayList<Entity> entities; //Все живые сущности мира
+    ArrayList<Entity> pendingEntities; //Сущности (пули, взрывы), созданные во время обхода entities: добавляются только после обхода (иначе ConcurrentModificationException)
     ArrayList<Obstacle> obstacles; //Все активные стены
 
     float spawnTimer; //Таймер до следующего спавна
@@ -58,16 +59,17 @@ class World {
 
     World() {
         entities = new ArrayList<Entity>();
-    obstacles = new ArrayList<Obstacle>();
-    props = new ArrayList<Prop>();
+        pendingEntities = new ArrayList<Entity>();
+        obstacles = new ArrayList<Obstacle>();
+        props = new ArrayList<Prop>();
 
-    spawnTimer = random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
-    obstacleTimer = random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
-    propTimer = random(PROP_MIN_INTERVAL, PROP_MAX_INTERVAL);
+        spawnTimer = random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
+        obstacleTimer = random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
+        propTimer = random(PROP_MIN_INTERVAL, PROP_MAX_INTERVAL);
 
-    spawnDrone();
-    spawnProp();   // одна декорация сразу
-    spawnProp();   // и ещё одну — чтобы сцена не была пустой на старте
+        spawnDrone();
+        spawnProp();   // одна декорация сразу
+        spawnProp();   // и ещё одну — чтобы сцена не была пустой на старте
     }
 
     void update(float deltaTime) { //Логика мира: спавн, обновление и очистка сущностей
@@ -91,6 +93,12 @@ class World {
             e.update(deltaTime); //Обновляем каждую сущность с фиксированным шагом
         }
 
+        flushPendingEntities(); //Пули и взрывы, созданные при update, добавляются после обхода (CME-защита)
+
+        updateBullets(deltaTime); //Пули: движение, попадания, очистка
+
+        flushPendingEntities(); //Взрывы из updateBullets попадают в entities в этом же кадре
+
         for (int i = entities.size() - 1; i >= 0; i--) { //Удаляем мёртвых с конца списка
             if (entities.get(i).isDead()) entities.remove(i);
         }
@@ -104,16 +112,16 @@ class World {
         }
         propTimer -= deltaTime;
         if (propTimer <= 0) {
-        spawnProp();
-        propTimer = random(PROP_MIN_INTERVAL, PROP_MAX_INTERVAL);
-}
+            spawnProp();
+            propTimer = random(PROP_MIN_INTERVAL, PROP_MAX_INTERVAL);
+        }
 
-for (Prop p : props) {
-    p.update(deltaTime);
-}
-for (int i = props.size() - 1; i >= 0; i--) {
-    if (props.get(i).isOffScreen()) props.remove(i);
-}
+        for (Prop p : props) {
+            p.update(deltaTime);
+        }
+        for (int i = props.size() - 1; i >= 0; i--) {
+            if (props.get(i).isOffScreen()) props.remove(i);
+        }
     }
 
     void spawnDrone() { //Создание дрона за правым краем экрана
@@ -147,19 +155,72 @@ for (int i = props.size() - 1; i >= 0; i--) {
         }
     }
 
-    boolean shootAt(float x, float y) { //Костыль для проверки взаимодействия, убивает первого задетого дрона
-        for (Entity e : entities) {
-            if (e.isDead() || e instanceof GravitySphere) continue; //Сферы выстрелом не разрушаются
+    void firePlayerBullet(float x, float y) { //Пуля игрока: летит от игрока в сторону клика
+        float dx = x - player.x;
+        float dy = y - player.y;
+        float len = max(dist(x, y, player.x, player.y), 1.0f);
 
-            if (dist(x, y, e.x, e.y) <= e.radius + 8) {
-                e.takeDamage(e.hp);
-                if (!e.alive) {
-                    entities.add(new Explosion(e.x, e.y));
+        float speed = PLAYER_BULLET_SPEED;
+        addBullet(new Bullet(player.x, player.y, dx / len * speed, dy / len * speed, true)); //Через очередь: единая точка добавления сущностей
+    }
+
+    void addBullet(Bullet b) { //Безопасное добавление: сущность копится в очереди и попадает в entities после обхода (CME-защита)
+        pendingEntities.add(b);
+    }
+
+    void addExplosion(Explosion e) { //То же для взрывов, созданных при обработке попаданий
+        pendingEntities.add(e);
+    }
+
+    void flushPendingEntities() { //Перенос отложенных сущностей в общий список — вызывается вне циклов обхода entities
+        if (pendingEntities.isEmpty()) return;
+
+        entities.addAll(pendingEntities);
+        pendingEntities.clear();
+    }
+
+    void onEnemyKilled(Entity e) { //Единый контракт убийства врага: взрыв + звук + счёт. Вызывать после takeDamage при !alive
+        addExplosion(new Explosion(e.x, e.y)); //Взрыв через очередь: entities нельзя менять во время обхода
+        audio.playExplosion();
+        hud.addKill();
+    }
+
+    void updateBullets(float deltaTime) { //Движение пуль и проверка попаданий
+        for (int i = entities.size() - 1; i >= 0; i--) {
+            Entity e = entities.get(i);
+
+            if (!(e instanceof Bullet)) continue;
+
+            Bullet b = (Bullet) e;
+
+            if (b.isOffScreen()) { //Улетевшие пули удаляются
+                entities.remove(i);
+                continue;
+            }
+
+            if (b.fromPlayer) { //Пуля игрока: первый задетый дрон (труп не считается)
+                for (Entity t : entities) {
+                    if (t.isDead() || t.isDying || !(t instanceof Drone)) continue;
+
+                    if (dist(b.x, b.y, t.x, t.y) <= t.radius + b.radius) {
+                        t.takeDamage(1);
+
+                        if (!t.alive) { //Дрон убит пулей: единый контракт (взрыв + килл). Пуля удаляется ниже — повторный счёт исключён
+                            onEnemyKilled(t);
+                        }
+
+                        entities.remove(i); //Пуля исчезает при попадании
+                        break;
+                    }
                 }
-                return true;
+            } else { //Пуля врага: попадание по игроку
+                if (gameActive() && !player.isImmune() && dist(b.x, b.y, player.x, player.y) <= b.radius + 14) {
+                    onPlayerDamaged(); //Контракт: слоу-мо от любого урона
+                    player.takeDamage(1);
+                    entities.remove(i);
+                }
             }
         }
-        return false;
     }
     
 
@@ -189,11 +250,7 @@ for (int i = props.size() - 1; i >= 0; i--) {
         rect(width / 2, (FLOOR_Y + height) / 2, width, height - FLOOR_Y);
         
         for (Prop p : props) {
-        p.render();
-    }
-
-        for (Obstacle o : obstacles) {
-            o.render(); //Стены рисуются между фоном и сущностями
+            p.render();
         }
 
         for (Obstacle o : obstacles) {
