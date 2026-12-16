@@ -263,28 +263,4 @@ class Player {
 
     noTint();     //сбрасываем прозрачность
     }
-
-    void render() {
-        noStroke();
-
-        if (currentAnimator != null && currentAnimator.getCurrentFrame() != null) {
-            pushMatrix();
-            translate(x, y);
-
-            if (gravityDirection == Direction.UP) {
-                scale(1, -1); //Переворачиваем спрайт по вертикали
-            }
-
-            imageMode(CENTER);
-            image(currentAnimator.getCurrentFrame(), 0, 0, BODY_WIDTH, bodyHeight());
-            popMatrix();
-        } else {
-            fill(gravityDirection == Direction.DOWN ? color(75, 185, 240) : color(255, 170, 80));
-            rect(x, y, BODY_WIDTH, bodyHeight(), 8);
-        }
-
-        if (isImmune()) {
-            // TODO(contract): blink-animation
-        }
-    }
 }
