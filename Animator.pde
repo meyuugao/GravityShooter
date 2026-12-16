@@ -1,10 +1,11 @@
 class Animator {
-    PImage[] frames;
+    final PImage[] frames;
+    final int frameDelay;
+    final boolean loop;
+    
     int frameIndex = 0;
     int animationTimer = 0;
-    int frameDelay;
     boolean isPlaying = true;
-    boolean loop = true;           
 
     Animator(PImage[] frames, int frameDelay) {
         this(frames, frameDelay, true);
@@ -40,6 +41,7 @@ class Animator {
         frameIndex = 0;
         animationTimer = millis();
     }
+    
     boolean isFinished() {
         if (frames == null || frames.length == 0) return true;
         return !loop && frameIndex == frames.length - 1;
