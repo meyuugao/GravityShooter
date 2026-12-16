@@ -211,20 +211,20 @@ void draw() {
     player.render(); //Рендер игрока
     hud.draw(); //Отрисовка худа
     world.renderEntities(); //Сущности рисуются поверх всех слоёв
+    applyBrightness();    // Вызов изменения Яркости
     
     // --- Маршрутизация по экранам ---
-    if (screen.equals("menu"))     { drawMenu(); return; }
-    if (screen.equals("settings")) { drawSettingsScreen(); return; }
-    if (screen.equals("modes"))    { drawModesScreen(); return; }
-    if (screen.equals("training")) { drawTrainingScreen(); return; }
-    if (screen.equals("shop"))     { drawShopScreen(); return; }
+    if (screen.equals("menu"))     { drawMenu();  applyBrightness(); return; }
+    if (screen.equals("settings")) { drawSettingsScreen(); applyBrightness(); return; }
+    if (screen.equals("modes"))    { drawModesScreen(); applyBrightness(); return; }
+    if (screen.equals("training")) { drawTrainingScreen(); applyBrightness(); return; }
+    if (screen.equals("shop"))     { drawShopScreen(); applyBrightness(); return; }
 
     score += (int)(worldSpeed * 0.02); // Начисление очков за дистанцию
     
     // ---- Комбо-таймер ----
     if (comboTimer > 0) { comboTimer--; }
     else { combo = 1; }
-    
 }
 
 void drawCurrentScreen() {    //Маршрутизация меню-экранов, физика игры в них не выполняется
@@ -266,22 +266,17 @@ void checkDroneCollisions() { //Столкновение с дроном: уро
 void keyPressed() {
     if (key == ESC) {
         key = 0;   // Отключаем стандартное поведение Processing (выход по Esc)
-
-        if (screen.equals("game")) {
-            
-            // Из игры открываем настройки как паузу
-            settingsReturnScreen = "game";
-            paused = true;
-            screen = "settings";
-        } else if (screen.equals("settings") && settingsReturnScreen.equals("game")) {
-            
-            // Повторный Esc на паузе возвращаемся в игру
-            paused = false;
-            screen = "game";
-        } else if (screen.equals("settings")) {
-            screen = "menu";    // Из Настройки в Главное меню
-        } else if (screen.equals("modes") || screen.equals("shop") || screen.equals("training")) {
-            screen = "menu";    // Из Режимов, Магазина и Тренировка в Главное меню
+        if (!confirmAction.equals("")) {
+        confirmAction = "";      // закрыть диалог
+        return;
+    }
+    if (screen.equals("game")) {
+        settingsReturnScreen = "game";
+        paused = true;
+        screen = "settings";
+    } else if (screen.equals("settings") && settingsReturnScreen.equals("game")) {
+        paused = false;
+        screen = "game";
     }
     return;
 }
