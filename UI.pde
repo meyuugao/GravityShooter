@@ -24,36 +24,36 @@ class Button {    // Универсальная кнопка
     boolean isHover() {
         return mouseX > x() - w()/2 && mouseX < x() + w()/2
             && mouseY > y() - h()/2 && mouseY < y() + h()/2;
-}
-
-void display() {
-    hover = isHover();
-    
-    // Подсветка при наведении
-    if (hover) {
-        fill(0, 255, 200, 40);
-        noStroke();
-        rect(x(), y(), w() + 8, h() + 8, 12);
     }
-    
-    // Фон
-    noStroke();
-    fill(hover ? color(0, 200, 170) : color(30, 40, 60));
-    rect(x(), y(), w(), h(), 10);
-    
-    // Рамка
-    stroke(0, 255, 200, hover ? 255 : 160);
-    strokeWeight(2);
-    noFill();
-    rect(x(), y(), w(), h(), 10);
-    
-    // Текст
-    noStroke();
-    fill(hover ? 255 : 200);
-    textSize(h() * 0.4);    // Шрифт = 40% высоты кнопки
-    textAlign(CENTER, CENTER);
-    text(label, x(), y());
-  }
+
+    void display() {
+        hover = isHover();
+
+        // Подсветка при наведении
+        if (hover) {
+            fill(0, 255, 200, 40);
+            noStroke();
+            rect(x(), y(), w() + 8, h() + 8, 12);
+        }
+
+        // Фон
+        noStroke();
+        fill(hover ? color(0, 200, 170) : color(30, 40, 60));
+        rect(x(), y(), w(), h(), 10);
+
+        // Рамка
+        stroke(0, 255, 200, hover ? 255 : 160);
+        strokeWeight(2);
+        noFill();
+        rect(x(), y(), w(), h(), 10);
+
+        // Текст
+        noStroke();
+        fill(hover ? 255 : 200);
+        textSize(h() * 0.4);    // Шрифт = 40% высоты кнопки
+        textAlign(CENTER, CENTER);
+        text(label, x(), y());
+    }
 
     boolean clicked() { return isHover(); }
 }
@@ -188,7 +188,7 @@ void handleModesClick() {
     if (btnEndless.clicked()) {
         resetGame();
         screen = "game";
-  }
+    }
     if (btnTraining.clicked()) { screen = "training"; }
     if (btnBackToMenu.clicked()) { screen = "menu"; }
 }
@@ -222,9 +222,8 @@ void drawGearIcon(float cx, float cy, float r, boolean hover) {
     // --- Рисуем зубцы (выпуклые трапеции) ---
     fill(mainColor);
     stroke(0, 255, 200, 120);
-    strokeWeight(r * 0.20); 
-     strokeJoin(ROUND);
-     
+    strokeWeight(r * 0.20);
+    strokeJoin(ROUND);
     for (int i = 0; i < teeth; i++) {
         float angle = TWO_PI / teeth * i - HALF_PI;    // -HALF_PI чтобы первый зубец смотрел вверх
         
@@ -464,12 +463,6 @@ void applyBrightness() {
         rect(width/2, height/2, width, height);
     }
 }
-
-// ---- Настройка звука ----
-/*void applyVolume() {
-    footstepSound.amp(volumeLevel);
-    explosionSound.amp(volumeLevel);
-}*/
 
 // Расположение иконки Настроек на экране
 float gearX() { return width * 0.5; }

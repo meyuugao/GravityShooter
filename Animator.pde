@@ -40,7 +40,7 @@ class Animator {
         frameIndex = 0;
         animationTimer = millis();
     }
-       boolean isFinished() {
+    boolean isFinished() {
         if (frames == null || frames.length == 0) return true;
         return !loop && frameIndex == frames.length - 1;
     }

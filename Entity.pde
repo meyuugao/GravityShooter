@@ -10,6 +10,8 @@ abstract class Entity {
 
     boolean alive = true; //Жива ли сущность
 
+    boolean isDying = false; //Умирает с анимацией (переопределяется в Drone): труп безвреден и не убивается повторно
+
 
     Entity(float x, float y, float radius, int hp) { //Общая инициализация для всех врагов
         this.x = x;
