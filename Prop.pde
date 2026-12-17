@@ -11,7 +11,7 @@ class Prop {
 
     public float x;
 
-    public Prop(float x, float y, PImage sprite, float w, float h,
+    public Prop(PApplet app, float x, float y, PImage sprite, float w, float h,
          float parallax, boolean flipY, boolean isFar, RunState runState) {
         this.runState = runState;
         this.x = x; this.y = y;
