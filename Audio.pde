@@ -20,6 +20,12 @@ class Audio {
         hit = new SoundFile(app, "explosion.wav");
     }
 
+    public void applyVolume() {
+        footsteps.amp(settings.getVolume());
+        applyVolume();
+        applyVolume();
+    }
+
     public void playExplosion() {
         explosion.rate(app.random(EXPLOSION_RATE_MIN, EXPLOSION_RATE_MAX));
         explosion.amp(EXPLOSION_VOLUME * settings.getVolume());
@@ -33,7 +39,7 @@ class Audio {
     }
 
     public void startFootsteps() {
-        footsteps.amp(settings.getVolume());
+        applyVolume();
         footsteps.loop();
     }
 
