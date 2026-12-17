@@ -1,5 +1,5 @@
 /** Состояние и симуляция игрового мира: сущности, препятствия, декорации и отложенное добавление объектов. */
-class World {
+class World implements BulletSink {
     private final PApplet app;
     private final Player player;
     private final RunState runState;
@@ -8,7 +8,6 @@ class World {
     public static final int DRONE_CONTACT_DAMAGE = 1;
     public static final float DRONE_CONTACT_RADIUS = 24.0f;
     public static final float PLAYER_BULLET_SPEED = 900;
-    public static final float ENEMY_BULLET_BASE_SPEED = 260;
 
     public static final float PROP_MIN_INTERVAL = 0.7; // Пауза между декорациями
     public static final float PROP_MAX_INTERVAL = 2.8;
