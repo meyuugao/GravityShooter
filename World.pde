@@ -13,17 +13,17 @@ class World {
     public static final float OBSTACLE_MAX_INTERVAL = 4;
     public static final float OBSTACLE_WIDTH = 30; // Единая толщина всех стен
     public static final float OBSTACLE_JUMPABLE_MIN_H = 60; // Минимальная высота перепрыгиваемой стены
-    public static final float OBSTACLE_JUMPABLE_MAX_H = 100;
+    public static final float OBSTACLE_JUMPABLE_MAX_H = 80;
     public static final float OBSTACLE_TALL_MIN_H = 150; // Минимальная высота неперепрыгиваемой стены
     public static final float OBSTACLE_TALL_MAX_H = 280;
     public static final float SPHERE_X_RADIUS = 120; // Разброс сферы по X от стены
     public static final float SPHERE_OFFSET = 45; // Отступ сферы от линии пола или потолка
 
-    public final ArrayList<Prop> props = new ArrayList<>();
-    public final ArrayList<Entity> entities; // Все живые сущности мира
+    private final ArrayList<Prop> props = new ArrayList<>();
+    private final ArrayList<Entity> entities; // Все живые сущности мира
     /** Очередь добавления сущностей после обхода основного списка, предотвращающая его изменение во время итерации. */
-    public final ArrayList<Entity> pendingEntities;
-    public final ArrayList<Obstacle> obstacles; // Все активные стены
+    private final ArrayList<Entity> pendingEntities;
+    private final ArrayList<Obstacle> obstacles; // Все активные стены
 
     public float propTimer;
     public float spawnTimer;
@@ -239,11 +239,11 @@ class World {
     }
 
     public ArrayList<Entity> getEntities() { //Список сущностей для проверки кликов
-        return entities;
+        return new ArrayList<Entity>(entities);
     }
 
     public ArrayList<Obstacle> getObstacles() { //Список стен для проверки столкновений
-        return obstacles;
+        return new ArrayList<Obstacle>(obstacles);
     }
 
     public void draw() { //Отрисовка геометрии мира
