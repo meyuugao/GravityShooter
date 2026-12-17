@@ -395,9 +395,9 @@ public void mouseDragged() {
     float cx = width/2;
 
     if (activeSlider == SettingsSlider.BRIGHTNESS) {
-        gameSettings.getBrightness() = sliderValueAt(cx);
+        gameSettings.setBrightness(sliderValueAt(cx));
     } else if (activeSlider == SettingsSlider.VOLUME) {
-        gameSettings.getVolume() = sliderValueAt(cx);
+        gameSettings.setVolume(sliderValueAt(cx));
     }
 }
 
