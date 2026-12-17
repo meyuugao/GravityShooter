@@ -12,10 +12,8 @@ class Audio {
     }
 
     void playExplosion() {
-        {
-            explosion.rate(random(0.8, 1));
-            explosion.play();
-        }
+        explosion.rate(random(0.8, 1));
+        explosion.play();
     }
 
     void playHit() {
@@ -28,8 +26,6 @@ class Audio {
     }
 
     void stopFootsteps() {
-        if (footsteps == null) return;
-
         footsteps.stop();
     }
 }
