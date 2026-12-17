@@ -40,27 +40,27 @@ class World {
         PImage[] sprites = assets.getPropSprites();
         if (sprites == null || sprites.length == 0) return;
 
-        PImage sprite = sprites[(int) random(sprites.length)];
-        if (sprite == null || sprite.width == 0) return;   // ← защита от NPE
+        PImage sprite = sprites[(int) app.random(sprites.length)];
+        if (sprite == null || sprite.app.width == 0) return;   // ← защита от NPE
 
         float baseSize = 70;
-        float scale = random(0.80, 1.15);
+        float scale = app.random(0.80, 1.15);
 
         // ▶ Сначала решаем эшелон, потом считаем размеры
-        boolean isFar = random(1) < 0.5;
+        boolean isFar = app.random(1) < 0.5;
         float sizeMul = isFar ? 0.6 : 1.1;
-        float parallax = isFar ? random(0.25, 0.4) : random(0.55, 0.75);
+        float parallax = isFar ? app.random(0.25, 0.4) : app.random(0.55, 0.75);
 
         float w = baseSize * scale * sizeMul;
-        float h = w * ((float) sprite.height / sprite.width);   // ← h от финального w
+        float h = w * ((float) sprite.app.height / sprite.app.width);   // ← h от финального w
 
         // ▶ y считаем ПОСЛЕ финальных w,h
-        boolean toFloor = random(1) < 0.5;
+        boolean toFloor = app.random(1) < 0.5;
         float y = toFloor
             ? FLOOR_Y - h / 2
             : CEILING_Y + h / 2;
 
-        float x = width + w;
+        float x = app.width + w;
 
         // ▶ flipY = true для потолка
         props.add(new Prop(app, x, y, sprite, w, h, parallax, !toFloor, isFar, runState));
@@ -76,9 +76,9 @@ class World {
         pendingEntities = new ArrayList<Entity>();
         obstacles = new ArrayList<Obstacle>();
 
-        spawnTimer = random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
-        obstacleTimer = random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
-        propTimer = random(PROP_MIN_INTERVAL, PROP_MAX_INTERVAL);
+        spawnTimer = app.random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
+        obstacleTimer = app.random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
+        propTimer = app.random(PROP_MIN_INTERVAL, PROP_MAX_INTERVAL);
 
         spawnDrone();
         spawnProp();   // одна декорация сразу
@@ -91,7 +91,7 @@ class World {
         if (spawnTimer <= 0) { //Пора заспавнить нового дрона
             spawnDrone();
 
-            spawnTimer = random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
+            spawnTimer = app.random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
         }
 
         obstacleTimer -= deltaTime;
@@ -99,7 +99,7 @@ class World {
         if (obstacleTimer <= 0) { //Пора сгенерировать новую стену
             spawnObstacle();
 
-            obstacleTimer = random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
+            obstacleTimer = app.random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
         }
 
         for (Entity e : entities) {
@@ -126,7 +126,7 @@ class World {
         propTimer -= deltaTime;
         if (propTimer <= 0) {
             spawnProp();
-            propTimer = random(PROP_MIN_INTERVAL, PROP_MAX_INTERVAL);
+            propTimer = app.random(PROP_MIN_INTERVAL, PROP_MAX_INTERVAL);
         }
 
         for (Prop p : props) {
@@ -138,30 +138,30 @@ class World {
     }
 
     public void spawnDrone() { //Создание дрона за правым краем экрана
-        float x = width + SPAWN_OFFSET_X;
-        float y = random(CEILING_Y + SPAWN_MARGIN_Y, FLOOR_Y - SPAWN_MARGIN_Y);
+        float x = app.width + SPAWN_OFFSET_X;
+        float y = app.random(CEILING_Y + SPAWN_MARGIN_Y, FLOOR_Y - SPAWN_MARGIN_Y);
 
         entities.add(new Drone(app, x, y, player, runState, this, assets.getDroneFrames(), assets.getDroneDeathFrames()));
     }
 
     public void spawnObstacle() { //Процедурная генерация стены: приклеена к полу или потолку
-        float h = random(1) < 0.5 //Половина стен перепрыгивается, половина нет
-            ? random(OBSTACLE_JUMPABLE_MIN_H, OBSTACLE_JUMPABLE_MAX_H)
-            : random(OBSTACLE_TALL_MIN_H, OBSTACLE_TALL_MAX_H);
+        float h = app.random(1) < 0.5 //Половина стен перепрыгивается, половина нет
+            ? app.random(OBSTACLE_JUMPABLE_MIN_H, OBSTACLE_JUMPABLE_MAX_H)
+            : app.random(OBSTACLE_TALL_MIN_H, OBSTACLE_TALL_MAX_H);
 
         boolean tall = h >= OBSTACLE_TALL_MIN_H; //Неперепрыгиваемая стена
-        boolean toFloor = random(1) < 0.5; //Крепим стену к полу или к потолку
+        boolean toFloor = app.random(1) < 0.5; //Крепим стену к полу или к потолку
 
         float y = toFloor
             ? FLOOR_Y - h / 2 //Стена стоит на полу
             : CEILING_Y + h / 2; //Стена свисает с потолка
 
-        float x = width + SPAWN_OFFSET_X;
+        float x = app.width + SPAWN_OFFSET_X;
 
         obstacles.add(new Obstacle(app, x, y, OBSTACLE_WIDTH, h, runState, assets.getObstacleFrames()));
 
         if (tall) { //С неперепрыгиваемой стеной всегда идёт гравитационная сфера
-            float sx = x + random(-SPHERE_X_RADIUS, SPHERE_X_RADIUS); //Разброс сферы только по X
+            float sx = x + app.random(-SPHERE_X_RADIUS, SPHERE_X_RADIUS); //Разброс сферы только по X
             float sy = toFloor ? CEILING_Y - SPHERE_OFFSET : FLOOR_Y + SPHERE_OFFSET; //Сфера строго под полом или над потолком, вне поля забега
 
             entities.add(new GravitySphere(app, sx, sy, runState, assets.getGravitySphereSprite()));
@@ -171,7 +171,7 @@ class World {
     public void firePlayerBullet(float x, float y) { //Пуля игрока: летит от игрока в сторону клика
         float dx = x - player.getX();
         float dy = y - player.getY();
-        float len = max(dist(x, y, player.getX(), player.getY()), 1.0f);
+        float len = app.max(app.dist(x, y, player.getX(), player.getY()), 1.0f);
 
         float speed = World.PLAYER_BULLET_SPEED;
         addBullet(new Bullet(app, player.getX(), player.getY(), dx / len * speed, dy / len * speed, BulletOwner.PLAYER)); //Через очередь: единая точка добавления сущностей
@@ -217,7 +217,7 @@ class World {
                 for (Entity t : entities) {
                     if (!(t instanceof Drone) || t.state != EntityState.ALIVE) continue;
 
-                    if (dist(b.x, b.y, t.x, t.y) <= t.radius + b.radius) {
+                    if (app.dist(b.x, b.y, t.x, t.y) <= t.radius + b.radius) {
                         t.takeDamage(1);
 
                         if (t.state == EntityState.DYING) { // Переход в DYING обрабатывается один раз; повторный счёт исключён
@@ -229,7 +229,7 @@ class World {
                     }
                 }
             } else { //Пуля врага: попадание по игроку
-                if (gameActive && !player.isImmune() && dist(b.x, b.y, player.getX(), player.getY()) <= b.radius + 14) {
+                if (gameActive && !player.isImmune() && app.dist(b.x, b.y, player.getX(), player.getY()) <= b.radius + 14) {
                     runState.onPlayerDamaged(); //Контракт: слоу-мо от любого урона
                     player.takeDamage(1);
                     entities.remove(i);
@@ -254,7 +254,7 @@ class World {
         for (Entity entity : entities) {
             if (!(entity instanceof Drone) || entity.state != EntityState.ALIVE) continue;
 
-            if (dist(player.getX(), player.getY(), entity.x, entity.y)
+            if (app.dist(player.getX(), player.getY(), entity.x, entity.y)
                 <= entity.radius + World.DRONE_CONTACT_RADIUS) {
                 runState.onPlayerDamaged();
                 player.takeDamage(DRONE_CONTACT_DAMAGE);
@@ -267,7 +267,7 @@ class World {
     public boolean useGravitySphereAt(float x, float y) {
         for (Entity entity : entities) {
             if (!(entity instanceof GravitySphere) || entity.isDead()) continue;
-            if (dist(x, y, entity.x, entity.y) > entity.radius + 8) continue;
+            if (app.dist(x, y, entity.x, entity.y) > entity.radius + 8) continue;
 
             ((GravitySphere) entity).use();
             player.flipGravity();
@@ -279,8 +279,8 @@ class World {
 
     public Obstacle obstacleAt(float x, float y) {
         for (Obstacle obstacle : obstacles) {
-            if (abs(x - obstacle.x) <= obstacle.w / 2
-                && abs(y - obstacle.y) <= obstacle.h / 2) {
+            if (app.abs(x - obstacle.x) <= obstacle.w / 2
+                && app.abs(y - obstacle.y) <= obstacle.h / 2) {
                 return obstacle;
             }
         }
@@ -289,11 +289,11 @@ class World {
     }
 
     public void draw() { //Отрисовка геометрии мира
-        noStroke();
-        fill(35, 43, 55);
+        app.noStroke();
+        app.fill(35, 43, 55);
 
-        rect(width / 2, CEILING_Y / 2, width, CEILING_Y);
-        rect(width / 2, (FLOOR_Y + height) / 2, width, height - FLOOR_Y);
+        app.rect(app.width / 2, CEILING_Y / 2, app.width, CEILING_Y);
+        app.rect(app.width / 2, (FLOOR_Y + app.height) / 2, app.width, app.height - FLOOR_Y);
 
         for (Prop p : props) {
             p.render();
@@ -303,11 +303,11 @@ class World {
             o.render(); //Стены рисуются между фоном и сущностями
         }
 
-        stroke(100, 180, 220);
-        strokeWeight(4);
+        app.stroke(100, 180, 220);
+        app.strokeWeight(4);
 
-        line(0, CEILING_Y, width, CEILING_Y);
-        line(0, FLOOR_Y, width, FLOOR_Y);
+        app.line(0, CEILING_Y, app.width, CEILING_Y);
+        app.line(0, FLOOR_Y, app.width, FLOOR_Y);
     }
 
     public void renderEntities() { //Отдельный слой сущностей, рисуется поверх всего остального
