@@ -14,6 +14,9 @@ class Drone extends Entity {
     public final float anchorRadius; // Персональный горизонтальный радиус кружения
     public final float hoverGap; // На сколько дрон держится выше игрока относительно гравитации
     public final Animator deathAnimator;
+    private final Player player;
+    private final RunState runState;
+    private final World world;
 
     public Animator animator;
 
@@ -24,7 +27,10 @@ class Drone extends Entity {
     public float turnTimer; // Таймер до перегенерации параметров движения
     public float fireTimer; // Таймер до следующего выстрела
 
-    public Drone(float x, float y) {
+    public Drone(float x, float y, Player player, RunState runState, World world, PImage[] droneFrames, PImage[] droneDeathFrames) {
+        this.player = player;
+        this.runState = runState;
+        this.world = world;
         super(x, y, 12, 1);
 
         driftSpeed = random(MIN_DRIFT_SPEED, MAX_DRIFT_SPEED);
@@ -84,8 +90,8 @@ class Drone extends Entity {
             turnTimer = random(0.8, 2.5);
         }
 
-        float leftBound = max(player.x - anchorRadius, SCREEN_LEFT_LIMIT);
-        float rightBound = player.x + anchorRadius;
+        float leftBound = max(player.getX() - anchorRadius, SCREEN_LEFT_LIMIT);
+        float rightBound = player.getX() + anchorRadius;
 
         if (x > rightBound) {
             x -= driftSpeed * deltaTime;
@@ -100,27 +106,27 @@ class Drone extends Entity {
 
         fireTimer -= deltaTime;
         if (fireTimer <= 0) { //Дрон стреляет в игрока
-            fireTimer = random(FIRE_MIN_INTERVAL, FIRE_MAX_INTERVAL) / difficulty; //Частота выстрелов растёт со сложностью
+            fireTimer = random(FIRE_MIN_INTERVAL, FIRE_MAX_INTERVAL) / runState.getDifficulty(); //Частота выстрелов растёт со сложностью
 
             fireAtPlayer();
         }
 
-        float targetY = player.y - gravityDirectionSide() * hoverGap; //Цель по вертикали: над или под игроком относительно гравитации
+        float targetY = player.getY() - gravityDirectionSide() * hoverGap; //Цель по вертикали: над или под игроком относительно гравитации
         baseY += (targetY - baseY) * min(HOVER_FOLLOW_SPEED * deltaTime, 1.0f); //Плавно тянем высоту дрона к игроку
 
         baseY = constrain(baseY, CEILING_Y + 30, FLOOR_Y - 30); //Дрон не прижимается к линиям пола и потолка
     }
 
     public float gravityDirectionSide() { //Знак стороны зависания: при обычной гравитации дрон сверху, при перевёрнутой снизу
-        return player.gravityDirection == Direction.DOWN ? 1 : -1;
+        return player.getGravityDirection() == Direction.DOWN ? 1 : -1;
     }
 
     public void fireAtPlayer() { //Выстрел по игроку: скорость растёт со сложностью
-        float dx = player.x - x;
-        float dy = player.y - y;
-        float len = max(dist(x, y, player.x, player.y), 1.0f); //Защита от нулевой дистанции
+        float dx = player.getX() - x;
+        float dy = player.getY() - y;
+        float len = max(dist(x, y, player.getX(), player.getY()), 1.0f); //Защита от нулевой дистанции
 
-        float speed = ENEMY_BULLET_BASE_SPEED * difficulty; //Скорость пули врага растёт со сложностью
+        float speed = ENEMY_BULLET_BASE_SPEED * runState.getDifficulty(); //Скорость пули врага растёт со сложностью
         world.addBullet(new Bullet(x, y, dx / len * speed, dy / len * speed, BulletOwner.ENEMY));
     }
 
