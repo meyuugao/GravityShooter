@@ -20,6 +20,8 @@ final float ENEMY_BULLET_BASE_SPEED = 260;
 final float PHYSICS_DT = 1.0f / 60.0f;
 final int MAX_PHYSICS_STEPS_PER_FRAME = 5;
 final float MAX_FRAMETIME = 0.1f;
+final float DISTANCE_SCORE_SCALE = 0.02f;
+final float GRAVITY_FLASH_FADE_SPEED = 400.0f;
 
 Player player;
 World world;
@@ -236,7 +238,7 @@ void draw() {
     float scaledFrameTime = frameTime * slowFactor;
 
     worldSpeed = WORLD_BASE_SPEED;
-    distance += worldSpeed * scaledFrameTime * 0.02;
+    distance += worldSpeed * scaledFrameTime * DISTANCE_SCORE_SCALE;
 
     updateDifficulty();
 
@@ -272,7 +274,7 @@ void draw() {
             : color(140, 220, 255);
         fill(red(flashColor), green(flashColor), blue(flashColor), gravityFlash);
         rect(width / 2, height / 2, width, height);
-        gravityFlash = max(0, gravityFlash - 400 * frameTime);
+        gravityFlash = max(0, gravityFlash - GRAVITY_FLASH_FADE_SPEED * frameTime);
     }
 
     hud.draw();
