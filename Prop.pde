@@ -30,17 +30,17 @@ class Prop {
         return x + w / 2 < 0;
     }
 
-    /** Отражает потолочные элементы и приглушает дальний план, сбрасывая tint после отрисовки. */
+    /** Отражает потолочные элементы и приглушает дальний план, сбрасывая app.tint после отрисовки. */
     public void render() {
         if (sprite == null) return;
 
-        pushMatrix();
-        translate(x, y);
-        if (flipY) scale(1, -1);       // свисает с потолка вниз
-        if (isFar) tint(150);          // приглушённый дальний план
-        imageMode(CENTER);
-        image(sprite, 0, 0, w, h);
-        noTint();                       // обязательно сбросить
-        popMatrix();
+        app.pushMatrix();
+        app.translate(x, y);
+        if (flipY) app.scale(1, -1);       // свисает с потолка вниз
+        if (isFar) app.tint(150);          // приглушённый дальний план
+        app.imageMode(PConstants.CENTER);
+        app.image(sprite, 0, 0, w, h);
+        app.noTint();                       // обязательно сбросить
+        app.popMatrix();
     }
 }
