@@ -2,14 +2,18 @@
 class GravitySphere extends Entity {
     public static final float ROTATION_SPEED = 2.2f;
     public float spin;
+    private final RunState runState;
+    private final PImage sprite;
 
-    public GravitySphere(float x, float y) {
+    public GravitySphere(float x, float y, RunState runState, PImage sprite) {
         super(x, y, 16, 1);
+        this.runState = runState;
+        this.sprite = sprite;
         spin = random(TWO_PI);
     }
 
     public void update(float deltaTime) {
-        x -= worldSpeed * deltaTime;
+        x -= runState.getWorldSpeed() * deltaTime;
         spin += ROTATION_SPEED * deltaTime;
     }
 
@@ -19,7 +23,7 @@ class GravitySphere extends Entity {
     }
 
     public void render() {
-        if (gravitySphereSprite != null) {
+        if (sprite != null) {
             noStroke();
             fill(120, 180, 255, 70);
             circle(x, y, radius * 3.2f);
@@ -29,7 +33,7 @@ class GravitySphere extends Entity {
             translate(x, y);
             rotate(spin);
             imageMode(CENTER);
-            image(gravitySphereSprite, 0, 0, size, size);
+            image(sprite, 0, 0, size, size);
             popMatrix();
             return;
         }
