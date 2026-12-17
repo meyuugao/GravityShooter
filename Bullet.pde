@@ -22,8 +22,8 @@ class Bullet extends Entity {
     }
 
     public void render() {
-        noStroke();
-        fill(owner == BulletOwner.PLAYER ? color(120, 220, 255) : color(255, 110, 80));
-        circle(x, y, radius * 2);
+        app.noStroke();
+        app.fill(owner == BulletOwner.PLAYER ? app.color(120, 220, 255) : app.color(255, 110, 80));
+        app.circle(x, y, radius * 2);
     }
 }
