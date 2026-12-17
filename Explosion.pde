@@ -4,10 +4,10 @@ class Explosion extends Entity {
     public static final float RENDER_SIZE = 100;
     public final Animator animator;
 
-    public Explosion(float x, float y, PImage[] explosionFrames) {
-        super(x, y, 0, 0);
+    public Explosion(PApplet app, float x, float y, PImage[] explosionFrames) {
+        super(app, x, y, 0, 0);
         state = EntityState.DYING;
-        animator = explosionFrames == null ? null : new Animator(explosionFrames, ANIMATION_FRAME_DELAY, false);
+        animator = explosionFrames == null ? null : new Animator(app, explosionFrames, ANIMATION_FRAME_DELAY, false);
     }
 
     @Override
