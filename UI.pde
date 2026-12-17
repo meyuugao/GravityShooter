@@ -15,7 +15,7 @@ public ConfirmAction confirmAction = ConfirmAction.NONE;
 
 public float brightnessLevel = 1.0;
 public float volumeLevel = 0.7;
-public String activeSlider = "";
+public SettingsSlider activeSlider = SettingsSlider.NONE;
 public int currentPreset = 0;
 
 /** Кнопка интерфейса с координатами и размерами, заданными долями окна. */
@@ -349,13 +349,13 @@ public void handleSettingsClick() {
     float rowH = height * 0.09;
 
     if (sliderClicked(cx, y)) {
-        activeSlider = "bright";
+        activeSlider = SettingsSlider.BRIGHTNESS;
         brightnessLevel = sliderValueAt(cx);
     }
     y += rowH;
 
     if (sliderClicked(cx, y)) {
-        activeSlider = "volume";
+        activeSlider = SettingsSlider.VOLUME;
         volumeLevel = sliderValueAt(cx);
     }
     y += rowH * 1.2;
@@ -396,15 +396,15 @@ public void mouseDragged() {
 
     float cx = width/2;
 
-    if (activeSlider.equals("bright")) {
+    if (activeSlider == SettingsSlider.BRIGHTNESS) {
         brightnessLevel = sliderValueAt(cx);
-    } else if (activeSlider.equals("volume")) {
+    } else if (activeSlider == SettingsSlider.VOLUME) {
         volumeLevel = sliderValueAt(cx);
     }
 }
 
 public void mouseReleased() {
-    activeSlider = "";
+    activeSlider = SettingsSlider.NONE;
 }
 
 /** Применяет нелинейное затемнение: низкие значения яркости влияют сильнее. */

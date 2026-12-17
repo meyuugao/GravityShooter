@@ -6,14 +6,20 @@ class Explosion extends Entity {
 
     public Explosion(float x, float y) {
         super(x, y, 0, 0);
-        this.alive = false;
+        state = EntityState.DYING;
         animator = explosionFrames == null ? null : new Animator(explosionFrames, ANIMATION_FRAME_DELAY, false);
     }
 
     @Override
     public void update(float deltaTime) {
-        if (animator != null) {
-            animator.update();
+        if (animator == null) {
+            state = EntityState.DEAD;
+            return;
+        }
+
+        animator.update();
+        if (animator.isFinished()) {
+            state = EntityState.DEAD;
         }
     }
 
@@ -39,7 +45,7 @@ class Explosion extends Entity {
 
     @Override
     public boolean isDead() {
-        return animator == null || animator.isFinished();
+        return state == EntityState.DEAD;
     }
 
     @Override

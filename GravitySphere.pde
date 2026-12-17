@@ -15,7 +15,7 @@ class GravitySphere extends Entity {
 
     /** Помечает сферу использованной, чтобы мир удалил её при очистке сущностей. */
     public void use() {
-        alive = false;
+        state = EntityState.DEAD;
     }
 
     public void render() {

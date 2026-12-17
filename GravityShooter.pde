@@ -316,7 +316,7 @@ public void checkDroneCollisions() {
     if (player.isImmune()) return;
 
     for (Entity e : world.getEntities()) {
-        if (e.isDead() || e.isDying || !(e instanceof Drone)) continue;
+        if (!(e instanceof Drone) || e.state != EntityState.ALIVE) continue;
 
         if (dist(player.x, player.y, e.x, e.y) <= e.radius + DRONE_CONTACT_RADIUS) {
             onPlayerDamaged();

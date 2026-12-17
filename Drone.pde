@@ -23,7 +23,6 @@ class Drone extends Entity {
     public float bobPhase; // Текущая фаза покачивания
     public float turnTimer; // Таймер до перегенерации параметров движения
     public float fireTimer; // Таймер до следующего выстрела
-    //isDying наследуется от Entity — затенённое поле здесь давало двойной килл: фильтры читали Entity.isDying, а Drone писал в своё
 
     public Drone(float x, float y) {
         super(x, y, 12, 1);
@@ -49,21 +48,19 @@ class Drone extends Entity {
         super.takeDamage(amount); // Вызываем базовый метод (уменьшает hp)
 
         // Если здоровье упало до 0 и мы еще не в процессе смерти
-        if (!alive && !isDying) {
-            isDying = true;
+        if (state == EntityState.DEAD) {
+            state = EntityState.DYING;
             if (deathAnimator != null) {
-                animator = deathAnimator; // Переключаем аниматор
-                animator.reset();         // Начинаем с 1-го кадра
+                animator = deathAnimator;
+                animator.reset();
             }
         }
     }
 
     @Override
     public boolean isDead() {
-        if (isDying) {
-            return animator == null || animator.isFinished();
-        }
-        return false; // Пока isDying == false, он не удаляется
+        return state == EntityState.DEAD
+            || (state == EntityState.DYING && (deathAnimator == null || deathAnimator.isFinished()));
     }
 
     public void randomizeMovement() { //Разовая перегенерация параметров движения
@@ -76,7 +73,7 @@ class Drone extends Entity {
         if (animator != null) {
             animator.update();
         }
-        if (isDying) {
+        if (state == EntityState.DYING) {
             y += 150 * deltaTime;
             return;
         }
@@ -139,8 +136,8 @@ class Drone extends Entity {
             if (isDying) {
                 float progress = 0;
                 // Вычисляем прогресс от 0.0 (начало) до 1.0 (конец)
-                if (animator.frames != null && animator.frames.length > 1) {
-                    progress = (float) animator.frameIndex / (animator.frames.length - 1);
+                if (deathAnimator != null && deathAnimator.frames != null && deathAnimator.frames.length > 1) {
+                    progress = (float) deathAnimator.frameIndex / (deathAnimator.frames.length - 1);
                 } else {
                     progress = 1.0; // Если кадр всего один, сразу исчезает
                 }

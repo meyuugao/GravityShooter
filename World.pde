@@ -177,7 +177,7 @@ class World {
         pendingEntities.clear();
     }
 
-    public void onEnemyKilled(Entity e) { //Единый контракт убийства врага: взрыв + звук + счёт. Вызывать после takeDamage при !alive
+    public void onEnemyKilled(Entity e) { //Единый контракт убийства врага: взрыв + звук + счёт. Вызывать после takeDamage при переходе в DYING
         addExplosion(new Explosion(e.x, e.y)); //Взрыв через очередь: entities нельзя менять во время обхода
         audio.playExplosion();
         hud.addKill();
@@ -199,12 +199,12 @@ class World {
 
             if (b.owner == BulletOwner.PLAYER) { //Пуля игрока: первый задетый дрон (труп не считается)
                 for (Entity t : entities) {
-                    if (t.isDead() || t.isDying || !(t instanceof Drone)) continue;
+                    if (!(t instanceof Drone) || t.state != EntityState.ALIVE) continue;
 
                     if (dist(b.x, b.y, t.x, t.y) <= t.radius + b.radius) {
                         t.takeDamage(1);
 
-                        if (!t.alive) { //Дрон убит пулей: единый контракт (взрыв + килл). Пуля удаляется ниже — повторный счёт исключён
+                        if (t.state == EntityState.DYING) { // Переход в DYING обрабатывается один раз; повторный счёт исключён
                             onEnemyKilled(t);
                         }
 

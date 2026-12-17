@@ -11,10 +11,8 @@ abstract class Entity {
     public float vy = 0;
 
     public int hp;
-    /** Становится false после исчерпания здоровья; сущность может ещё завершать анимацию смерти. */
-    public boolean alive = true;
-    /** Промежуточная фаза смерти, используемая сущностями с отдельной анимацией гибели. */
-    public boolean isDying = false;
+    /** Текущее состояние жизненного цикла сущности. */
+    public EntityState state = EntityState.ALIVE;
 
     public Entity(float x, float y, float radius, int hp) {
         this.x = x;
@@ -30,11 +28,11 @@ abstract class Entity {
     /** Уменьшает здоровье и переводит сущность в состояние смерти при его исчерпании. */
     public void takeDamage(int amount) {
         hp -= amount;
-        if (hp <= 0) alive = false;
+        if (hp <= 0) state = EntityState.DEAD;
     }
 
     /** Проверяет, завершён ли жизненный цикл сущности. */
     public boolean isDead() {
-        return !alive;
+        return state == EntityState.DEAD;
     }
 }
