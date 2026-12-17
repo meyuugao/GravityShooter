@@ -126,7 +126,7 @@ class Drone extends Entity {
         float dy = player.getY() - y;
         float len = max(dist(x, y, player.getX(), player.getY()), 1.0f); //Защита от нулевой дистанции
 
-        float speed = ENEMY_BULLET_BASE_SPEED * runState.getDifficulty(); //Скорость пули врага растёт со сложностью
+        float speed = World.ENEMY_BULLET_BASE_SPEED * runState.getDifficulty(); //Скорость пули врага растёт со сложностью
         world.addBullet(new Bullet(x, y, dx / len * speed, dy / len * speed, BulletOwner.ENEMY));
     }
 
