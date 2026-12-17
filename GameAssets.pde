@@ -17,9 +17,9 @@ class GameAssets {
         healthSprite = loadImageLogged(app, "health.png");
 
         PImage characterSheet = loadImageLogged(app, "AnimationSheet_Character.png");
-        idleFrames = sliceCharacterFrames(characterSheet, 100, 8);
-        jumpFrames = sliceCharacterFrames(characterSheet, 162, 8);
-        crouchFrames = sliceCharacterFrames(characterSheet, 131, 4);
+        idleFrames = sliceCharacterFrames(characterSheet, 0, 100, 8);
+        jumpFrames = sliceCharacterFrames(characterSheet, 0, 162, 8);
+        crouchFrames = sliceCharacterFrames(characterSheet, 32, 131, 4);
 
         propSprites = loadSequence(app, "decor_", 1, 8, ".png");
         obstacleFrames = loadSequence(app, "Lightning_cycle", 1, 6, ".png");
@@ -48,12 +48,12 @@ class GameAssets {
         return frames;
     }
 
-    private PImage[] sliceCharacterFrames(PImage sheet, int y, int count) {
+    private PImage[] sliceCharacterFrames(PImage sheet, int startX, int y, int count) {
         if (sheet == null) return null;
 
         int[] xOffsets = new int[count];
         for (int i = 0; i < count; i++) {
-            xOffsets[i] = i * 32;
+            xOffsets[i] = startX + i * 32;
         }
 
         PImage[] frames = new PImage[count];
