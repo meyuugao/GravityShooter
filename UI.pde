@@ -18,6 +18,7 @@ public float volumeLevel = 0.7;
 public String activeSlider = "";
 public int currentPreset = 0;
 
+/** Кнопка интерфейса с координатами и размерами, заданными долями окна. */
 class Button {
     public final float rx, ry;
     public final float rw, rh;

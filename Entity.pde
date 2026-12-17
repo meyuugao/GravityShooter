@@ -11,7 +11,9 @@ abstract class Entity {
     public float vy = 0;
 
     public int hp;
+    /** Становится false после исчерпания здоровья; сущность может ещё завершать анимацию смерти. */
     public boolean alive = true;
+    /** Промежуточная фаза смерти, используемая сущностями с отдельной анимацией гибели. */
     public boolean isDying = false;
 
     public Entity(float x, float y, float radius, int hp) {

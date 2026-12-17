@@ -18,7 +18,8 @@ class World {
 
     public final ArrayList<Prop> props = new ArrayList<>();
     public final ArrayList<Entity> entities; // Все живые сущности мира
-    public final ArrayList<Entity> pendingEntities; // Отложенное добавление во время обхода entities
+    /** Очередь добавления сущностей после обхода основного списка, предотвращающая его изменение во время итерации. */
+    public final ArrayList<Entity> pendingEntities;
     public final ArrayList<Obstacle> obstacles; // Все активные стены
 
     public float propTimer;

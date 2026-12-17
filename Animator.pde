@@ -3,7 +3,9 @@ class Animator {
     public final int frameDelay;
     public final boolean loop;
 
+    /** Индекс кадра, который сейчас должен отображаться. */
     public int frameIndex = 0;
+    /** Значение millis() в момент последнего переключения кадра. */
     public int animationTimer = 0;
 
     public Animator(PImage[] frames, int frameDelay) {
