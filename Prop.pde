@@ -7,11 +7,13 @@ class Prop {
     public final PImage sprite;
     public final boolean flipY;
     public final boolean isFar;
+    private final RunState runState;
 
     public float x;
 
     public Prop(float x, float y, PImage sprite, float w, float h,
-         float parallax, boolean flipY, boolean isFar) {
+         float parallax, boolean flipY, boolean isFar, RunState runState) {
+        this.runState = runState;
         this.x = x; this.y = y;
         this.sprite = sprite;
         this.w = w; this.h = h;
@@ -21,7 +23,7 @@ class Prop {
     }
 
     public void update(float deltaTime) {
-        x -= worldSpeed * parallax * deltaTime;
+        x -= runState.getWorldSpeed() * parallax * deltaTime;
     }
 
     public boolean isOffScreen() {
