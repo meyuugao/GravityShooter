@@ -2,27 +2,15 @@
 public final float CEILING_Y = 100;
 public final float FLOOR_Y = 500;
 
-public final float GRAVITY = 1800;
-public final float JUMP_SPEED = 650;
-
-public final float WORLD_BASE_SPEED = 220;
-public final float OBSTACLE_IMMUNITY_TIME = 0.5;
-public final float HIT_SLOWDOWN_TIME = 0.5;
-public final float HIT_SLOWDOWN_FACTOR = 0.55;
 public final int DRONE_CONTACT_DAMAGE = 1;
 public final float DRONE_CONTACT_RADIUS = 24.0f;
 
-public final float DIFFICULTY_RAMP_START = 150;
-public final float DIFFICULTY_RAMP_END = 1500;
-public final float MAX_WORLD_SPEED = 480;
 public final float PLAYER_BULLET_SPEED = 900;
 public final float ENEMY_BULLET_BASE_SPEED = 260;
 
 public final float PHYSICS_DT = 1.0f / 60.0f;
 public final int MAX_PHYSICS_STEPS_PER_FRAME = 5;
 public final float MAX_FRAMETIME = 0.1f;
-public final float DISTANCE_SCORE_SCALE = 0.02f;
-public final float GRAVITY_FLASH_FADE_SPEED = 400.0f;
 
 public Player player;
 public World world;
@@ -165,14 +153,6 @@ public void resetGame() {
 }
 
 /**
- * Плавно увеличивает сложность и скорость мира в заданном диапазоне дистанции.
- * Ограничение прогресса не позволяет параметрам выйти за пределы после разгона.
- */
-public void onPlayerDamaged() {
-    runState.onPlayerDamaged();
-}
-
-/**
  * Обновляет игру с фиксированным шагом физики независимо от частоты отрисовки.
  * Аккумулятор накапливает прошедшее время, а лимит шагов ограничивает догоняющие
  * обновления после долгой задержки кадра.
@@ -259,7 +239,7 @@ public void checkObstacleCollisions() {
     for (Obstacle o : world.getObstacles()) {
         if (o.overlaps(player)) {
             player.takeDamage(1);
-            onPlayerDamaged();
+            runState.onPlayerDamaged();
             player.hitObstacle();
             break;
         }
