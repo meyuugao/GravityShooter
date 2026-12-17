@@ -51,7 +51,7 @@ class Animator {
 
     public void reset() {
         frameIndex = 0;
-        animationTimer = millis();
+        animationTimer = app.millis();
     }
 
     public boolean isFinished() {
