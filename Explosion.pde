@@ -1,14 +1,10 @@
 class Explosion extends Entity {
-    Animator animator;
+    final Animator animator;
 
     Explosion(float x, float y) {
         super(x, y, 0, 0);
-        this.alive = false; // Пули не могут попасть во взрыв
-        
-        if (explosionFrames != null) {
-            // 50 мс задержка, false = без цикла
-            animator = new Animator(explosionFrames, 50, false); 
-        }
+        this.alive = false;
+        animator = explosionFrames == null ? null : new Animator(explosionFrames, 50, false);
     }
 
     @Override
@@ -20,30 +16,21 @@ class Explosion extends Entity {
 
     @Override
     void render() {
-        if (animator != null && animator.getCurrentFrame() != null) {
-            pushMatrix();
-            translate(x, y);
-            imageMode(CENTER);
+        if (animator == null) return;
 
-            float progress = 0;
-            if (animator.frames != null && animator.frames.length > 1) {
+        pushMatrix();
+        translate(x, y);
+        imageMode(CENTER);
 
-                progress = (float) animator.frameIndex / (animator.frames.length - 1);
-            } else {
-                progress = 1.0;
-            }
-            
-            float alpha = 255 * (1.0 - progress);
-            
+        float progress = animator.frames.length > 1
+            ? (float) animator.frameIndex / (animator.frames.length - 1)
+            : 1.0f;
+        float alpha = 255 * (1.0f - progress);
 
-            tint(255, alpha); 
-
-            image(animator.getCurrentFrame(), 0, 0, 100, 100); 
-            
-            noTint(); 
-            
-            popMatrix();
-        }
+        tint(255, alpha);
+        image(animator.getCurrentFrame(), 0, 0, 100, 100);
+        noTint();
+        popMatrix();
     }
 
     @Override
