@@ -64,7 +64,7 @@ class Player {
     public void setMovingLeft(boolean moving) { moveLeft = moving; }
     public void setMovingRight(boolean moving) { moveRight = moving; }
     public void updateGravityFlash(float deltaTime) {
-        gravityFlash = app.max(0, gravityFlash - GRAVITY_FLASH_FADE_SPEED * deltaTime);
+        gravityFlash = Math.max(0, gravityFlash - GRAVITY_FLASH_FADE_SPEED * deltaTime);
     }
     /** Создаёт частицы с заданным интервалом и удаляет частицы, исчерпавшие время жизни. */
     public void updateTrail(float dt) {
@@ -114,7 +114,7 @@ class Player {
         if (moveLeft) x -= MOVE_SPEED * deltaTime; //Перемещение влево при зажатой клавише
         if (moveRight) x += MOVE_SPEED * deltaTime; //Перемещение вправо при зажатой клавише
 
-        x = app.constrain(x, LEFT_MARGIN, app.width / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
+        x = constrain(x, LEFT_MARGIN, app.width / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
 
         if (immunityTimer > 0) {
             immunityTimer -= deltaTime; //Иммунитет после врезания в стену
@@ -207,7 +207,7 @@ class Player {
 
         if (audio != null) audio.playHit(); //Единая точка звука (класс Audio)
 
-        lives = app.max(0, lives - amount); //Уменьшаем жизни
+        lives = Math.max(0, lives - amount); //Уменьшаем жизни
         damageTimer = DAMAGE_COOLDOWN; //Кулдаун между получения урона
     }
 
@@ -258,7 +258,7 @@ class Player {
         if (isImmune()) {
             // Частота мигания: ~10 раз в секунду (период 0.1 с)
             // Используем синус для плавного «дыхания» прозрачности
-            float blink = 0.5 + 0.5 * app.sin(app.millis() * 0.03);
+            float blink = 0.5 + 0.5 * (float) Math.sin(app.millis() * 0.03);
             float alpha = 80 + 175 * blink;
             app.tint(255, alpha);
         }

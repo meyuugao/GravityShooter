@@ -98,7 +98,7 @@ class World {
 
         flushPendingEntities(); //Пули и взрывы, созданные при update, добавляются после обхода (CME-защита)
 
-        updateBullets(deltaTime); //Пули: движение, попадания, очистка
+        updateBullets(); //Пули: движение, попадания, очистка
 
         flushPendingEntities(); //Взрывы из updateBullets попадают в entities в этом же кадре
 
@@ -190,7 +190,7 @@ class World {
     }
 
     /** Обновляет снаряды отдельно от общего цикла сущностей, чтобы безопасно удалять попадания. */
-    public void updateBullets(float deltaTime) { //Движение пуль и проверка попаданий
+    public void updateBullets() { //Движение пуль и проверка попаданий
         for (int i = entities.size() - 1; i >= 0; i--) {
             Entity e = entities.get(i);
 

@@ -36,7 +36,7 @@ public RunState runState;
 public float accumulator = 0;
 
 public int frameRateSetting = 60;
-public int previousFrameMillis;
+public int previousFrameMillis; //<>//
 
 public boolean gameOver = false;
 public boolean paused = false;
@@ -254,7 +254,7 @@ public void checkDroneCollisions() {
         if (!(e instanceof Drone) || e.state != EntityState.ALIVE) continue;
 
         if (dist(player.getX(), player.getY(), e.x, e.y) <= e.radius + DRONE_CONTACT_RADIUS) {
-            onPlayerDamaged();
+            runState.onPlayerDamaged();
             player.takeDamage(DRONE_CONTACT_DAMAGE);
             break;
         }

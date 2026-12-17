@@ -28,10 +28,10 @@ class Drone extends Entity {
     public float fireTimer; // Таймер до следующего выстрела
 
     public Drone(float x, float y, Player player, RunState runState, World world, PImage[] droneFrames, PImage[] droneDeathFrames) {
+        super(x, y, 12, 1);
         this.player = player;
         this.runState = runState;
         this.world = world;
-        super(x, y, 12, 1);
 
         driftSpeed = random(MIN_DRIFT_SPEED, MAX_DRIFT_SPEED);
         anchorRadius = random(MIN_ANCHOR_RADIUS, MAX_ANCHOR_RADIUS);
