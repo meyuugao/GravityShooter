@@ -29,10 +29,13 @@ public void settings() {
 
 /** Загружает ресурсы и инициализирует начальное состояние приложения. */
 public void setup() {
-    audio = new Audio(this);
+    gameSettings = GameSettings.INSTANCE;
+    gameSettings.load(this);
+    audio = new Audio(this, gameSettings);
     assets = new GameAssets(this);
 
     frameRate(frameRateSetting);
+    surface.setSize(windowPresets[gameSettings.getWindowPreset()][0], windowPresets[gameSettings.getWindowPreset()][1]);
     rectMode(CENTER);
     textAlign(CENTER, CENTER);
 
@@ -45,7 +48,7 @@ public void resetGame() {
     player = new Player(this, audio, 180, FLOOR_Y - 32, CEILING_Y, FLOOR_Y,
         assets.getIdleFrames(), assets.getJumpFrames(), assets.getCrouchFrames());
     inputController = new InputController(player);
-    world = new World(player, runState, audio, assets);
+    world = new World(this, player, runState, audio, assets);
     hud = new Hud(runState, player, assets.getHealthSprite());
 
     gameOver = false;
