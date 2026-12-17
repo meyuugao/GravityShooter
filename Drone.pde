@@ -27,8 +27,8 @@ class Drone extends Entity {
     public float turnTimer; // Таймер до перегенерации параметров движения
     public float fireTimer; // Таймер до следующего выстрела
 
-    public Drone(float x, float y, Player player, RunState runState, World world, PImage[] droneFrames, PImage[] droneDeathFrames) {
-        super(x, y, 12, 1);
+    public Drone(PApplet app, float x, float y, Player player, RunState runState, World world, PImage[] droneFrames, PImage[] droneDeathFrames) {
+        super(app, x, y, 12, 1);
         this.player = player;
         this.runState = runState;
         this.world = world;
@@ -45,9 +45,9 @@ class Drone extends Entity {
 
         turnTimer = random(0.8, 2.5);
         if (droneFrames != null) {
-            animator = new Animator(droneFrames, 100);
+            animator = new Animator(app, droneFrames, 100);
         }
-        deathAnimator = droneDeathFrames == null ? null : new Animator(droneDeathFrames, 80, false);
+        deathAnimator = droneDeathFrames == null ? null : new Animator(app, droneDeathFrames, 80, false);
     }
     @Override
     public void takeDamage(int amount) {
@@ -127,7 +127,7 @@ class Drone extends Entity {
         float len = max(dist(x, y, player.getX(), player.getY()), 1.0f); //Защита от нулевой дистанции
 
         float speed = World.ENEMY_BULLET_BASE_SPEED * runState.getDifficulty(); //Скорость пули врага растёт со сложностью
-        world.addBullet(new Bullet(x, y, dx / len * speed, dy / len * speed, BulletOwner.ENEMY));
+        world.addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, BulletOwner.ENEMY));
     }
 
     public void render() {
