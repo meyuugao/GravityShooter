@@ -354,6 +354,7 @@ public void handleSettingsClick() {
     if (sliderClicked(cx, y)) {
         activeSlider = SettingsSlider.VOLUME;
         gameSettings.setVolume(sliderValueAt(cx));
+        audio.applyVolume();
     }
     y += rowH * 1.2;
 
