@@ -10,18 +10,6 @@ class Hud {
         this.healthSprite = healthSprite;
     }
 
-    // ---- Combo (заглушка для расширения) ----
-    // Механика не реализована: combo всегда 1, строка в HUD зарезервирована.
-    // План: addCombo() поднимает combo и сбрасывает таймер окна; updateCombo(deltaTime)
-    // вызывается из draw() и возвращает combo к 1 по истечении окна.
-    public void addCombo() {
-        // combo = min(combo + 1, MAX_COMBO); comboWindow = COMBO_WINDOW_SECONDS;
-    }
-
-    public void updateCombo(float deltaTime) {
-        // if (comboWindow > 0) { comboWindow -= deltaTime; if (comboWindow <= 0) combo = 1; }
-    }
-
     public void draw() {
         fill(255);
         textSize(20);
