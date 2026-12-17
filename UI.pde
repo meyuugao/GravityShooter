@@ -1,5 +1,3 @@
-import processing.sound.*;
-
 public final int[][] windowPresets = {
     {1280, 720},
     {1920, 1080},

@@ -1,7 +1,7 @@
 /** Подбираемый объект, позволяющий игроку изменить направление гравитации. */
 class GravitySphere extends Entity {
-    public static final float ROTATION_SPEED = 2.2f;
-    public float spin;
+    private static final float ROTATION_SPEED = 2.2f;
+    private float spin;
     private final RunState runState;
     private final PImage sprite;
 

@@ -11,22 +11,22 @@ class Drone extends Entity {
     public static final float FIRE_MAX_INTERVAL = 3.6; //Максимальная пауза между выстрелами дрона, сек
     public static final float ENEMY_BULLET_BASE_SPEED = 320.0f;
 
-    public final float driftSpeed; // Скорость подлёта вместе с миром
-    public final float anchorRadius; // Персональный горизонтальный радиус кружения
-    public final float hoverGap; // На сколько дрон держится выше игрока относительно гравитации
-    public final Animator deathAnimator;
+    private final float driftSpeed; // Скорость подлёта вместе с миром
+    private final float anchorRadius; // Персональный горизонтальный радиус кружения
+    private final float hoverGap; // На сколько дрон держится выше игрока относительно гравитации
+    private final Animator deathAnimator;
     private final Player player;
     private final RunState runState;
     private final BulletSink bulletSink;
 
-    public Animator animator;
+    private Animator animator;
 
-    public float baseY; // Средняя высота, вокруг неё покачивание
-    public float bobAmplitude; // Амплитуда покачивания по вертикали
-    public float bobSpeed; // Скорость фазы покачивания
-    public float bobPhase; // Текущая фаза покачивания
-    public float turnTimer; // Таймер до перегенерации параметров движения
-    public float fireTimer; // Таймер до следующего выстрела
+    private float baseY; // Средняя высота, вокруг неё покачивание
+    private float bobAmplitude; // Амплитуда покачивания по вертикали
+    private float bobSpeed; // Скорость фазы покачивания
+    private float bobPhase; // Текущая фаза покачивания
+    private float turnTimer; // Таймер до перегенерации параметров движения
+    private float fireTimer; // Таймер до следующего выстрела
 
     public Drone(PApplet app, float x, float y, Player player, RunState runState, BulletSink bulletSink, PImage[] droneFrames, PImage[] droneDeathFrames) {
         super(app, x, y, 12, 1);
@@ -70,7 +70,7 @@ class Drone extends Entity {
             || (state == EntityState.DYING && (deathAnimator == null || deathAnimator.isFinished()));
     }
 
-    public void randomizeMovement() { //Разовая перегенерация параметров движения
+    private void randomizeMovement() { //Разовая перегенерация параметров движения
         vx = app.random(-WOBBLE_MAX, WOBBLE_MAX);
         bobAmplitude = app.random(10, 24);
         bobSpeed = app.random(2.5, 6.0);
@@ -115,14 +115,14 @@ class Drone extends Entity {
         float targetY = player.getY() - gravityDirectionSide() * hoverGap; //Цель по вертикали: над или под игроком относительно гравитации
         baseY += (targetY - baseY) * app.min(HOVER_FOLLOW_SPEED * deltaTime, 1.0f); //Плавно тянем высоту дрона к игроку
 
-        baseY = app.constrain(baseY, CEILING_Y + 30, FLOOR_Y - 30); //Дрон не прижимается к линиям пола и потолка
+        baseY = app.constrain(baseY, World.CEILING_Y + 30, World.FLOOR_Y - 30); //Дрон не прижимается к линиям пола и потолка
     }
 
-    public float gravityDirectionSide() { //Знак стороны зависания: при обычной гравитации дрон сверху, при перевёрнутой снизу
+    private float gravityDirectionSide() { //Знак стороны зависания: при обычной гравитации дрон сверху, при перевёрнутой снизу
         return player.getGravityDirection() == Direction.DOWN ? 1 : -1;
     }
 
-    public void fireAtPlayer() { //Выстрел по игроку: скорость растёт со сложностью
+    private void fireAtPlayer() { //Выстрел по игроку: скорость растёт со сложностью
         float dx = player.getX() - x;
         float dy = player.getY() - y;
         float len = app.max(app.dist(x, y, player.getX(), player.getY()), 1.0f); //Защита от нулевой дистанции

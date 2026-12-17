@@ -67,21 +67,21 @@ class InputController {
 
     private boolean isJumpKey(char key, int keyCode, boolean coded) {
         return key == 'w' || key == 'W' || key == 'ц' || key == 'Ц'
-            || key == ' ' || (coded && keyCode == UP);
+            || key == ' ' || (coded && keyCode == PConstants.UP);
     }
 
     private boolean isCrouchKey(char key, int keyCode, boolean coded) {
         return key == 's' || key == 'S' || key == 'ы' || key == 'Ы'
-            || (coded && keyCode == DOWN);
+            || (coded && keyCode == PConstants.DOWN);
     }
 
     private boolean isLeftKey(char key, int keyCode, boolean coded) {
         return key == 'a' || key == 'A' || key == 'ф' || key == 'Ф'
-            || (coded && keyCode == LEFT);
+            || (coded && keyCode == PConstants.LEFT);
     }
 
     private boolean isRightKey(char key, int keyCode, boolean coded) {
         return key == 'd' || key == 'D' || key == 'в' || key == 'В'
-            || (coded && keyCode == RIGHT);
+            || (coded && keyCode == PConstants.RIGHT);
     }
 }

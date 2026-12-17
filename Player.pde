@@ -86,7 +86,7 @@ class Player {
             float offsetY = app.random(-BODY_WIDTH * 0.4, BODY_WIDTH * 0.4);
             float size = app.random(8, 14);
 
-            trailParticles.add(new TrailParticle(x + offsetX, y + offsetY, size, trailColor));
+            trailParticles.add(new TrailParticle(app, x + offsetX, y + offsetY, size, trailColor));
             trailSpawnTimer = TRAIL_SPAWN_INTERVAL;
         }
 
@@ -114,7 +114,7 @@ class Player {
         if (moveLeft) x -= MOVE_SPEED * deltaTime; //Перемещение влево при зажатой клавише
         if (moveRight) x += MOVE_SPEED * deltaTime; //Перемещение вправо при зажатой клавише
 
-        x = constrain(x, LEFT_MARGIN, app.width / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
+        x = app.constrain(x, LEFT_MARGIN, app.width / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
 
         if (immunityTimer > 0) {
             immunityTimer -= deltaTime; //Иммунитет после врезания в стену

@@ -1,25 +1,34 @@
 /** Единственный экземпляр настроек приложения с JSON-персистентностью. */
-class GameSettings {
-    private static final String FILE_NAME = "settings.json";
+public enum GameSettings {
+    INSTANCE;
+
+    private static final String FILE_NAME = "data/settings.json";
     private static final float DEFAULT_BRIGHTNESS = 1.0f;
     private static final float DEFAULT_VOLUME = 0.7f;
     private static final int DEFAULT_WINDOW_PRESET = 0;
     private static final int DEFAULT_FRAME_RATE = 60;
 
-    private final PApplet app;
+    private PApplet app;
     private float brightness = DEFAULT_BRIGHTNESS;
     private float volume = DEFAULT_VOLUME;
     private int windowPreset = DEFAULT_WINDOW_PRESET;
     private int frameRate = DEFAULT_FRAME_RATE;
 
-    public GameSettings(PApplet app) {
+    public void initialize(PApplet app) {
         if (app == null) throw new IllegalArgumentException("PApplet must not be null");
+        if (this.app != null && this.app != app) {
+            throw new IllegalStateException("GameSettings is already initialized");
+        }
         this.app = app;
     }
 
     public void load() {
+        ensureInitialized();
         JSONObject data = app.loadJSONObject(FILE_NAME);
-        if (data == null) return;
+        if (data == null) {
+            save();
+            return;
+        }
 
         setBrightness(data.getFloat("brightness", DEFAULT_BRIGHTNESS));
         setVolume(data.getFloat("volume", DEFAULT_VOLUME));
@@ -28,6 +37,7 @@ class GameSettings {
     }
 
     public void save() {
+        ensureInitialized();
         JSONObject data = new JSONObject();
         data.setFloat("brightness", brightness);
         data.setFloat("volume", volume);
@@ -36,24 +46,33 @@ class GameSettings {
         app.saveJSONObject(data, FILE_NAME);
     }
 
+    private void ensureInitialized() {
+        if (app == null) throw new IllegalStateException("GameSettings must be initialized first");
+    }
+
+    private float clamp(float value, float min, float max, float fallback) {
+        if (Float.isNaN(value) || Float.isInfinite(value)) return fallback;
+        return Math.max(min, Math.min(max, value));
+    }
+
     public float getBrightness() { return brightness; }
     public float getVolume() { return volume; }
     public int getWindowPreset() { return windowPreset; }
     public int getFrameRate() { return frameRate; }
 
     public void setBrightness(float value) {
-        brightness = constrain(value, 0, 1);
+        brightness = clamp(value, 0, 1, DEFAULT_BRIGHTNESS);
     }
 
     public void setVolume(float value) {
-        volume = constrain(value, 0, 1);
+        volume = clamp(value, 0, 1, DEFAULT_VOLUME);
     }
 
     public void setWindowPreset(int value) {
-        windowPreset = constrain(value, 0, 4);
+        windowPreset = Math.max(0, Math.min(4, value));
     }
 
     public void setFrameRate(int value) {
-        frameRate = constrain(value, 30, 240);
+        frameRate = Math.max(30, Math.min(240, value));
     }
 }

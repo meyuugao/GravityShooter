@@ -1,7 +1,4 @@
 /** Главный скетч: ресурсы, состояние забега, игровой цикл и обработка ввода. */
-public final float CEILING_Y = 100;
-public final float FLOOR_Y = 500;
-
 public final float PHYSICS_DT = 1.0f / 60.0f;
 public final int MAX_PHYSICS_STEPS_PER_FRAME = 5;
 public final float MAX_FRAMETIME = 0.1f;
@@ -28,7 +25,8 @@ public void settings() {
 
 /** Загружает ресурсы и инициализирует начальное состояние приложения. */
 public void setup() {
-    gameSettings = new GameSettings(this);
+    gameSettings = GameSettings.INSTANCE;
+    gameSettings.initialize(this);
     gameSettings.load();
     audio = new Audio(this, gameSettings);
     assets = new GameAssets(this);
@@ -44,11 +42,11 @@ public void setup() {
 
 public void resetGame() {
     runState = new RunState();
-    player = new Player(this, audio, 180, FLOOR_Y - 32, CEILING_Y, FLOOR_Y,
+    player = new Player(this, audio, 180, World.FLOOR_Y - 32, World.CEILING_Y, World.FLOOR_Y,
         assets.getIdleFrames(), assets.getJumpFrames(), assets.getCrouchFrames());
     inputController = new InputController(player);
     world = new World(this, player, runState, audio, assets);
-    hud = new Hud(runState, player, assets.getHealthSprite());
+    hud = new Hud(this, runState, player, assets.getHealthSprite());
 
     gamePhase = GamePhase.RUNNING;
     accumulator = 0;
@@ -71,11 +69,13 @@ public void draw() {
 
     if (screen != Screen.GAME) {
         drawCurrentScreen();
+        if (screen != Screen.SETTINGS) applyBrightness();
         return;
     }
 
     if (gamePhase == GamePhase.GAME_OVER) {
         drawGameOver(runState);
+        applyBrightness();
         return;
     }
 
@@ -93,7 +93,7 @@ public void draw() {
 
         if (player.getLives() <= 0) {
             gamePhase = GamePhase.GAME_OVER;
-            runState.resetCombo();
+            player.stopFootsteps();
             accumulator = 0;
             break;
         }
@@ -106,6 +106,7 @@ public void draw() {
     world.draw();
     player.renderTrail();
     player.render();
+    world.renderEntities();
 
    if (player.getGravityFlash() > 0) {
         noStroke();
@@ -118,8 +119,6 @@ public void draw() {
 
     hud.draw();
     applyBrightness();
-
-
 }
 
 /** Отрисовывает текущий экран вне игрового процесса. */
@@ -143,6 +142,7 @@ public void keyPressed() {
         if (screen == Screen.GAME) {
             settingsReturnScreen = Screen.GAME;
             inputController.reset();
+            player.stopFootsteps();
             screen = Screen.SETTINGS;
         } else if (screen == Screen.SETTINGS && settingsReturnScreen == Screen.GAME) {
             screen = Screen.GAME;

@@ -4,7 +4,7 @@ class Obstacle {
     public final float y; // Центр стены по Y
     public final float w; // Толщина стены
     public final float h; // Высота стены
-    public final Animator animator;
+    private final Animator animator;
     private final RunState runState;
 
     public float x; // Центр стены по X

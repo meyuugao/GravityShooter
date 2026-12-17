@@ -33,6 +33,8 @@ class RunState {
 
     /** Обновляет таймеры и прогрессию, возвращая игровое время с учётом замедления. */
     public float update(float frameTime) {
+        if (frameTime <= 0 || Float.isNaN(frameTime) || Float.isInfinite(frameTime)) return 0;
+
         hitSlowTimer = Math.max(0, hitSlowTimer - frameTime);
         comboTimer = Math.max(0, comboTimer - frameTime);
         if (comboTimer == 0) combo = 0;
@@ -58,8 +60,8 @@ class RunState {
     private void updateDifficulty() {
         float progress = Math.max(0.0f, Math.min(1.0f,
             (distance - DIFFICULTY_RAMP_START) / (DIFFICULTY_RAMP_END - DIFFICULTY_RAMP_START)));
-        difficulty = 1.0f + 4.0f * progress;
-        worldSpeed = Math.min(BASE_WORLD_SPEED * (1.0f + progress), MAX_WORLD_SPEED);
+        difficulty = 1.0f + 2.0f * progress;
+        worldSpeed = BASE_WORLD_SPEED + (MAX_WORLD_SPEED - BASE_WORLD_SPEED) * progress;
     }
 
     public void onPlayerDamaged() { hitSlowTimer = HIT_SLOWDOWN_TIME; }

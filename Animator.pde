@@ -1,13 +1,13 @@
 class Animator {
     private final PApplet app;
     private final PImage[] frames;
-    public final int frameDelay;
-    public final boolean loop;
+    private final int frameDelay;
+    private final boolean loop;
 
     /** Индекс кадра, который сейчас должен отображаться. */
-    public int frameIndex = 0;
+    private int frameIndex = 0;
     /** Значение millis() в момент последнего переключения кадра. */
-    public int animationTimer = 0;
+    private int animationTimer = 0;
 
     public Animator(PApplet app, PImage[] frames, int frameDelay) {
         this(app, frames, frameDelay, true);
@@ -20,6 +20,7 @@ class Animator {
      * @param loop true для циклического воспроизведения
      */
     public Animator(PApplet app, PImage[] frames, int frameDelay, boolean loop) {
+        if (app == null) throw new IllegalArgumentException("PApplet must not be null");
         this.app = app;
         if (frames == null || frames.length == 0) {
             throw new IllegalArgumentException("Animation frames must not be empty");

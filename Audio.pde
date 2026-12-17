@@ -6,9 +6,9 @@ class Audio {
     public static final float EXPLOSION_RATE_MAX = 1.0f;
     public static final float HIT_RATE_MIN = 0.9f;
     public static final float HIT_RATE_MAX = 1.0f;
-    public final SoundFile footsteps;
-    public final SoundFile explosion;
-    public final SoundFile hit;
+    private final SoundFile footsteps;
+    private final SoundFile explosion;
+    private final SoundFile hit;
     private final PApplet app;
     private final GameSettings settings;
 
