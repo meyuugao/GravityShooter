@@ -21,6 +21,7 @@ class TrailParticle {
         return age >= lifetime;
     }
 
+    /** Уменьшает размер и прозрачность частицы пропорционально прошедшей доле её жизни. */
     void render() {
         float progress = age / lifetime;
         float alpha = 255 * (1.0f - progress);
