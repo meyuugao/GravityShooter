@@ -151,7 +151,7 @@ public void setup() {
 }
 
 public PImage loadImageLogged(String identifier) {
-    public PImage image = loadImage(identifier);
+    PImage image = loadImage(identifier);
     if (image == null) {
         println("Не удалось загрузить изображение: " + identifier);
     }
@@ -185,7 +185,7 @@ public void resetGame() {
  * Ограничение прогресса не позволяет параметрам выйти за пределы после разгона.
  */
 public void updateDifficulty() {
-    public float t = constrain(
+    float t = constrain(
         (distance - DIFFICULTY_RAMP_START) / (DIFFICULTY_RAMP_END - DIFFICULTY_RAMP_START),
         0.0f, 1.0f
     );
@@ -206,8 +206,8 @@ public void onPlayerDamaged() {
  */
 public void draw() {
 
-    public int currentTime = millis();
-    public float frameTime = (currentTime - previousFrameMillis) / 1000.0f;
+    int currentTime = millis();
+    float frameTime = (currentTime - previousFrameMillis) / 1000.0f;
 
     previousFrameMillis = currentTime;
 
@@ -229,14 +229,14 @@ public void draw() {
         if (hitSlowTimer < 0) hitSlowTimer = 0;
     }
 
-    public float slowFactor = 1.0f;
+    float slowFactor = 1.0f;
 
     if (hitSlowTimer > 0) {
         float t = hitSlowTimer / HIT_SLOWDOWN_TIME;
         slowFactor = 1.0f - (1.0f - HIT_SLOWDOWN_FACTOR) * sin(t * HALF_PI);
     }
 
-    public float scaledFrameTime = frameTime * slowFactor;
+    float scaledFrameTime = frameTime * slowFactor;
 
     worldSpeed = WORLD_BASE_SPEED;
     distance += worldSpeed * scaledFrameTime * DISTANCE_SCORE_SCALE;

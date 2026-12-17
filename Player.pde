@@ -9,31 +9,28 @@ class Player {
     public static final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
     public static final float DAMAGE_COOLDOWN = 1.0f; //Пауза между получениями урона, сек
 
-    public float x;
-    public float y;
+    public static final float TRAIL_SPAWN_INTERVAL = 0.05;
 
-    public float velocityY = 0;
-
-    public Direction gravityDirection = Direction.DOWN;
-
-    public boolean crouching = false;
-    public boolean grounded = true;
-
-    public Animator currentAnimator;
     public final Animator idleAnimator;
     public final Animator jumpAnimator;
     public final Animator crouchAnimator;
-    public final ArrayList<TrailParticle> trailParticles = new ArrayList<>;
+    public final ArrayList<TrailParticle> trailParticles = new ArrayList<>();
+
+    public float x;
+    public float y;
+    public float velocityY = 0;
     public float trailSpawnTimer = 0;
-    public static final float TRAIL_SPAWN_INTERVAL = 0.05;
+    public float immunityTimer = 0; // Оставшееся время неуязвимости после врезания
+    public float damageTimer = 0; // Кулдаун получения урона от дронов
 
-    public boolean footstepsActive = false; //Играет ли сейчас звук шагов
+    public Direction gravityDirection = Direction.DOWN;
+    public Animator currentAnimator;
 
-    public boolean moveLeft = false; //Зажата ли клавиша движения влево
-    public boolean moveRight = false; //Зажата ли клавиша движения вправо
-
-    public float immunityTimer = 0; //Оставшееся время неуязвимости после врезания
-    public float damageTimer = 0; //Кулдаун получения урона от дронов
+    public boolean crouching = false;
+    public boolean grounded = true;
+    public boolean footstepsActive = false; // Играет ли сейчас звук шагов
+    public boolean moveLeft = false; // Зажата ли клавиша движения влево
+    public boolean moveRight = false; // Зажата ли клавиша движения вправо
 
     public Player(float x, float y) {
         this.x = x;

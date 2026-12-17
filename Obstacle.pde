@@ -1,10 +1,11 @@
 /** Препятствие фиксированного размера, перемещающееся вместе с игровым миром. */
 class Obstacle {
-    public float x; //Центр стены по X
     public final float y; // Центр стены по Y
     public final float w; // Толщина стены
     public final float h; // Высота стены
     public final Animator animator;
+
+    public float x; // Центр стены по X
 
     public Obstacle(float x, float y, float w, float h) {
         this.x = x;

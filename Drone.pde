@@ -13,16 +13,16 @@ class Drone extends Entity {
     public final float driftSpeed; // Скорость подлёта вместе с миром
     public final float anchorRadius; // Персональный горизонтальный радиус кружения
     public final float hoverGap; // На сколько дрон держится выше игрока относительно гравитации
-    public float baseY; //Средняя высота, вокруг неё покачивание
-    public float bobAmplitude; //Амплитуда покачивания по вертикали
-    public float bobSpeed; //Скорость фазы покачивания
-    public float bobPhase; //Текущая фаза покачивания
-
-    public float turnTimer; //Таймер до перегенерации параметров движения
-    public float fireTimer; //Таймер до следующего выстрела
+    public final Animator deathAnimator;
 
     public Animator animator;
-    public final Animator deathAnimator;
+
+    public float baseY; // Средняя высота, вокруг неё покачивание
+    public float bobAmplitude; // Амплитуда покачивания по вертикали
+    public float bobSpeed; // Скорость фазы покачивания
+    public float bobPhase; // Текущая фаза покачивания
+    public float turnTimer; // Таймер до перегенерации параметров движения
+    public float fireTimer; // Таймер до следующего выстрела
     //isDying наследуется от Entity — затенённое поле здесь давало двойной килл: фильтры читали Entity.isDying, а Drone писал в своё
 
     public Drone(float x, float y) {

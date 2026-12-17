@@ -1,13 +1,14 @@
 /** Декоративный элемент фона с независимой скоростью параллаксного перемещения. */
 class Prop {
-    public float x;
     public final float y;
     public final float w;
     public final float h;
-    public final PImage sprite;
     public final float parallax;
+    public final PImage sprite;
     public final boolean flipY;
     public final boolean isFar;
+
+    public float x;
 
     public Prop(float x, float y, PImage sprite, float w, float h,
          float parallax, boolean flipY, boolean isFar) {

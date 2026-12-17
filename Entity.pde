@@ -3,11 +3,13 @@
  * Конкретные сущности определяют обновление и отрисовку.
  */
 abstract class Entity {
+    public final float radius;
+
     public float x;
     public float y;
     public float vx = 0;
     public float vy = 0;
-    public final float radius;
+
     public int hp;
     public boolean alive = true;
     public boolean isDying = false;

@@ -109,9 +109,9 @@ public void drawSettingsScreen() {
     background(12, 14, 22);
     drawTitle("НАСТРОЙКИ", 0.15);
 
-    public float cx   = width/2;
-    public float y    = height * 0.32;
-    public float rowH = height * 0.09;
+    float cx   = width/2;
+    float y    = height * 0.32;
+    float rowH = height * 0.09;
 
     drawSliderRow("Яркость", brightnessLevel, cx, y);
     y += rowH;
@@ -148,8 +148,8 @@ public void drawTitle(String t, float yFrac) {
 
     stroke(0, 255, 200, 120);
     strokeWeight(2);
-    public float halfW = width * 0.25;
-    public float yLine = height * yFrac + height * 0.055;
+    float halfW = width * 0.25;
+    float yLine = height * yFrac + height * 0.055;
     line(width/2 - halfW, yLine, width/2 + halfW, yLine);
     noStroke();
 }
@@ -191,14 +191,14 @@ public void drawGearIcon(float cx, float cy, float r, boolean hover) {
     rectMode(CENTER);
     translate(cx, cy);
 
-    public int teeth = 8;
-    public float outerR = r;
-    public float innerR = r * 0.75;
-    public float toothWidthOuter = r * 0.3;
-    public float toothWidthInner = r * 0.45;
+    int teeth = 8;
+    float outerR = r;
+    float innerR = r * 0.75;
+    float toothWidthOuter = r * 0.3;
+    float toothWidthInner = r * 0.45;
 
-    public color mainColor = hover ? color(0, 255, 200) : color(200);
-    public color darkColor = color(15, 20, 30);
+    color mainColor = hover ? color(0, 255, 200) : color(200);
+    color darkColor = color(15, 20, 30);
 
     fill(mainColor);
     stroke(0, 255, 200, 120);
@@ -267,8 +267,8 @@ public void drawSliderRow(String label, float value, float cx, float y) {
     textSize(height * 0.028);
     text(label, cx, y - height * 0.035);
 
-    public float sw = sliderW();
-    public float sh = sliderH();
+    float sw = sliderW();
+    float sh = sliderH();
     noStroke();
     fill(40, 50, 70);
     rect(cx, y, sw, sh, sh/2);
@@ -276,7 +276,7 @@ public void drawSliderRow(String label, float value, float cx, float y) {
     fill(0, 200, 170);
     rect(cx - sw/2 + sw * value / 2, y, sw * value, sh, sh/2);
 
-    public float knobX = cx - sw/2 + sw * value;
+    float knobX = cx - sw/2 + sw * value;
     fill(0, 255, 200);
     circle(knobX, y, sh * 2.2);
 
@@ -286,25 +286,25 @@ public void drawSliderRow(String label, float value, float cx, float y) {
 }
 
 public boolean sliderClicked(float cx, float y) {
-    public float sw = sliderW();
-    public float sh = sliderH();
+    float sw = sliderW();
+    float sh = sliderH();
 
     return mouseX > cx - sw/2 && mouseX < cx + sw/2
         && mouseY > y - sh && mouseY < y + sh;
 }
 
 public float sliderValueAt(float cx) {
-    public float sw = sliderW();
+    float sw = sliderW();
     return constrain((mouseX - (cx - sw/2)) / sw, 0, 1);
 }
 
 public void drawPresetButtons(float cx, float y) {
-    public int n = windowPresets.length;
-    public float bw = width * 0.16;
-    public float bh = height * 0.06;
-    public float gap = width * 0.01;
-    public float totalW = n * bw + (n - 1) * gap;
-    public float startX = cx - totalW/2 + bw/2;
+    int n = windowPresets.length;
+    float bw = width * 0.16;
+    float bh = height * 0.06;
+    float gap = width * 0.01;
+    float totalW = n * bw + (n - 1) * gap;
+    float startX = cx - totalW/2 + bw/2;
 
     for (int i = 0; i < n; i++) {
         float bx = startX + i * (bw + gap);
@@ -346,9 +346,9 @@ public void handleSettingsClick() {
         return;
     }
 
-    public float cx = width/2;
-    public float y  = height * 0.32;
-    public float rowH = height * 0.09;
+    float cx = width/2;
+    float y  = height * 0.32;
+    float rowH = height * 0.09;
 
     if (sliderClicked(cx, y)) {
         activeSlider = "bright";
@@ -363,12 +363,12 @@ public void handleSettingsClick() {
     y += rowH * 1.2;
 
     y += rowH * 0.7;
-    public int n = windowPresets.length;
-    public float bw = width * 0.16;
-    public float bh = height * 0.06;
-    public float gap = width * 0.01;
-    public float totalW = n * bw + (n - 1) * gap;
-    public float startX = cx - totalW/2 + bw/2;
+    int n = windowPresets.length;
+    float bw = width * 0.16;
+    float bh = height * 0.06;
+    float gap = width * 0.01;
+    float totalW = n * bw + (n - 1) * gap;
+    float startX = cx - totalW/2 + bw/2;
     for (int i = 0; i < n; i++) {
         float bx = startX + i * (bw + gap);
         if (mouseX > bx - bw/2 && mouseX < bx + bw/2
@@ -396,7 +396,7 @@ public void mouseDragged() {
     if (screen != Screen.SETTINGS) return;
     if (!confirmAction.equals("")) return;
 
-    public float cx = width/2;
+    float cx = width/2;
 
     if (activeSlider.equals("bright")) {
         brightnessLevel = sliderValueAt(cx);
@@ -411,7 +411,7 @@ public void mouseReleased() {
 
 /** Применяет нелинейное затемнение: низкие значения яркости влияют сильнее. */
 public void applyBrightness() {
-    public float b = constrain(brightnessLevel, 0.25, 1.0);
+    float b = constrain(brightnessLevel, 0.25, 1.0);
     if (b < 1.0) {
         float darkness = pow(1 - b, 0.6);
         noStroke();
@@ -435,8 +435,8 @@ public void drawConfirmDialog() {
     fill(0, 0, 0, 160);
     rect(width/2, height/2, width, height);
 
-    public float pw = width * 0.5;
-    public float ph = height * 0.32;
+    float pw = width * 0.5;
+    float ph = height * 0.32;
     fill(20, 26, 40, 245);
     rect(width/2, height/2, pw, ph, 16);
     stroke(0, 255, 200, 200);
@@ -448,7 +448,7 @@ public void drawConfirmDialog() {
     fill(230);
     textAlign(CENTER, CENTER);
     textSize(height * 0.035);
-    public String question = confirmAction.equals("exit")
+    String question = confirmAction.equals("exit")
         ? "Выйти из игры?"
         : "Выйти в главное меню?\nПрогресс забега будет потерян.";
     text(question, width/2, height/2 - height * 0.05);

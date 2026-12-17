@@ -1,5 +1,30 @@
 /** Состояние и симуляция игрового мира: сущности, препятствия, декорации и отложенное добавление объектов. */
 class World {
+    public static final float PROP_MIN_INTERVAL = 0.7; // Пауза между декорациями
+    public static final float PROP_MAX_INTERVAL = 2.8;
+    public static final float SPAWN_MIN_INTERVAL = 5; // Минимальная пауза между спавнами
+    public static final float SPAWN_MAX_INTERVAL = 8;
+    public static final float SPAWN_OFFSET_X = 40; // Спавн за правым краем экрана
+    public static final float SPAWN_MARGIN_Y = 60; // Отступ спавна от пола и потолка
+    public static final float OBSTACLE_MIN_INTERVAL = 2; // Минимальная пауза между препятствиями
+    public static final float OBSTACLE_MAX_INTERVAL = 4;
+    public static final float OBSTACLE_WIDTH = 30; // Единая толщина всех стен
+    public static final float OBSTACLE_JUMPABLE_MIN_H = 60; // Минимальная высота перепрыгиваемой стены
+    public static final float OBSTACLE_JUMPABLE_MAX_H = 100;
+    public static final float OBSTACLE_TALL_MIN_H = 150; // Минимальная высота неперепрыгиваемой стены
+    public static final float OBSTACLE_TALL_MAX_H = 280;
+    public static final float SPHERE_X_RADIUS = 120; // Разброс сферы по X от стены
+    public static final float SPHERE_OFFSET = 45; // Отступ сферы от линии пола или потолка
+
+    public final ArrayList<Prop> props = new ArrayList<>();
+    public final ArrayList<Entity> entities; // Все живые сущности мира
+    public final ArrayList<Entity> pendingEntities; // Отложенное добавление во время обхода entities
+    public final ArrayList<Obstacle> obstacles; // Все активные стены
+
+    public float propTimer;
+    public float spawnTimer;
+    public float obstacleTimer;
+
     public void spawnProp() {
         if (propSprites == null || propSprites.length == 0) return;
 
@@ -28,34 +53,6 @@ class World {
         // ▶ flipY = true для потолка
         props.add(new Prop(x, y, sprite, w, h, parallax, !toFloor, isFar));
     }
-
-    public final ArrayList<Prop> props = new ArrayList<>();
-    public float propTimer;
-    public static final float PROP_MIN_INTERVAL = 0.7;   // пауза между декорациями
-    public static final float PROP_MAX_INTERVAL = 2.8;
-
-    public static final float SPAWN_MIN_INTERVAL = 5; //Минимальная пауза между спавнами
-    public static final float SPAWN_MAX_INTERVAL = 8; //Максимальная пауза между спавнами
-
-    public static final float SPAWN_OFFSET_X = 40; //Спавн за правым краем экрана
-    public static final float SPAWN_MARGIN_Y = 60; //Отступ спавна от пола и потолка
-
-    public static final float OBSTACLE_MIN_INTERVAL = 2; //Минимальная пауза между препятствиями
-    public static final float OBSTACLE_MAX_INTERVAL = 4; //Максимальная пауза между препятствиями
-    public static final float OBSTACLE_WIDTH = 30; //Единая толщина всех стен
-    public static final float OBSTACLE_JUMPABLE_MIN_H = 60; //Минимальная высота перепрыгиваемой стены
-    public static final float OBSTACLE_JUMPABLE_MAX_H = 100; //Максимальная высота перепрыгиваемой стены
-    public static final float OBSTACLE_TALL_MIN_H = 150; //Минимальная высота неперепрыгиваемой стены
-    public static final float OBSTACLE_TALL_MAX_H = 280; //Максимальная высота неперепрыгиваемой стены
-    public static final float SPHERE_X_RADIUS = 120; //Разброс сферы по X от стены
-    public static final float SPHERE_OFFSET = 45; //Отступ сферы от линии пола или потолка, вне поля забега
-
-    public final ArrayList<Entity> entities; //Все живые сущности мира
-    public final ArrayList<Entity> pendingEntities; //Сущности (пули, взрывы), созданные во время обхода entities: добавляются только после обхода (иначе ConcurrentModificationException)
-    public final ArrayList<Obstacle> obstacles; //Все активные стены
-
-    public float spawnTimer; //Таймер до следующего спавна
-    public float obstacleTimer; //Таймер до следующего препятствия
 
     public World() {
         entities = new ArrayList<Entity>();
