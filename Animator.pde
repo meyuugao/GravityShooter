@@ -1,4 +1,5 @@
 class Animator {
+    private final PApplet app;
     public final PImage[] frames;
     public final int frameDelay;
     public final boolean loop;
@@ -8,8 +9,8 @@ class Animator {
     /** Значение millis() в момент последнего переключения кадра. */
     public int animationTimer = 0;
 
-    public Animator(PImage[] frames, int frameDelay) {
-        this(frames, frameDelay, true);
+    public Animator(PApplet app, PImage[] frames, int frameDelay) {
+        this(app, frames, frameDelay, true);
     }
 
     /**
@@ -18,11 +19,12 @@ class Animator {
      * @param frameDelay задержка между кадрами в миллисекундах
      * @param loop true для циклического воспроизведения
      */
-    public Animator(PImage[] frames, int frameDelay, boolean loop) {
+    public Animator(PApplet app, PImage[] frames, int frameDelay, boolean loop) {
+        this.app = app;
         this.frames = frames;
         this.frameDelay = frameDelay;
         this.loop = loop;
-        this.animationTimer = millis();
+        this.animationTimer = app.millis();
     }
 
     /**
@@ -33,13 +35,13 @@ class Animator {
     public void update() {
         if (!loop && frameIndex == frames.length - 1) return;
 
-        if (millis() - animationTimer >= frameDelay) {
+        if (app.millis() - animationTimer >= frameDelay) {
             if (loop) {
                 frameIndex = (frameIndex + 1) % frames.length;
             } else {
-                frameIndex = min(frameIndex + 1, frames.length - 1);
+                frameIndex = app.min(frameIndex + 1, frames.length - 1);
             }
-            animationTimer = millis();
+            animationTimer = app.millis();
         }
     }
 
