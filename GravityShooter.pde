@@ -17,21 +17,7 @@ public InputController inputController;
 public World world;
 public Hud hud;
 public Audio audio;
-
-public PImage characterSheet;
-public PImage droneSheet;
-public PImage droneDeathSheet;
-public PImage gravitySphereSprite;
-public PImage healthSprite;
-
-public PImage[] idleFrames;
-public PImage[] jumpFrames;
-public PImage[] crouchFrames;
-public PImage[] droneFrames;
-public PImage[] droneDeathFrames;
-public PImage[] explosionFrames;
-public PImage[] obstacleFrames;
-public PImage[] propSprites;
+public GameAssets assets;
 
 public RunState runState;
 public float accumulator = 0;
@@ -50,77 +36,7 @@ public void settings() {
 /** Загружает ресурсы и инициализирует начальное состояние приложения. */
 public void setup() {
     audio = new Audio(this);
-
-    gravitySphereSprite = loadImageLogged("gravity_sphere.png");
-    healthSprite = loadImageLogged("health.png");
-    characterSheet = loadImageLogged("AnimationSheet_Character.png");
-    if (characterSheet != null) {
-        idleFrames = new PImage[]{
-            characterSheet.get(0, 100, 25, 30),
-            characterSheet.get(32, 100, 25, 30),
-            characterSheet.get(64, 100, 25, 30),
-            characterSheet.get(96, 100, 25, 30),
-            characterSheet.get(128, 100, 25, 30),
-            characterSheet.get(160, 100, 25, 30),
-            characterSheet.get(192, 100, 25, 30),
-            characterSheet.get(224, 100, 25, 30),
-        };
-        jumpFrames = new PImage[]{
-            characterSheet.get(0, 162, 25, 30),
-            characterSheet.get(32, 162, 25, 30),
-            characterSheet.get(64, 162, 25, 30),
-            characterSheet.get(96, 162, 25, 30),
-            characterSheet.get(128, 162, 25, 30),
-            characterSheet.get(160, 162, 25, 30),
-            characterSheet.get(192, 162, 25, 30),
-            characterSheet.get(224, 162, 25, 30),
-        };
-        crouchFrames = new PImage[]{
-            characterSheet.get(32, 131, 25, 30),
-            characterSheet.get(64, 131, 25, 30),
-            characterSheet.get(96, 131, 25, 30),
-            characterSheet.get(128, 131, 25, 30),
-        };
-    }
-
-    propSprites = new PImage[8];
-    for (int i = 0; i < 8; i++) {
-        propSprites[i] = loadImageLogged("decor_" + (i + 1) + ".png");
-    }
-
-    obstacleFrames = new PImage[6];
-    for (int i = 0; i < 6; i++) {
-        obstacleFrames[i] = loadImageLogged("Lightning_cycle" + (i + 1) + ".png");
-    }
-
-    explosionFrames = new PImage[10];
-    for (int i = 0; i < 10; i++) {
-        explosionFrames[i] = loadImageLogged("Circle_explosion" + (i + 1) + ".png");
-    }
-
-    droneSheet = loadImageLogged("Walk_scan.png");
-    if (droneSheet != null) {
-        int totalFrames = 8;
-        int frameW = droneSheet.width / totalFrames;
-        int frameH = droneSheet.height;
-
-        droneFrames = new PImage[totalFrames];
-        for (int i = 0; i < totalFrames; i++) {
-            droneFrames[i] = droneSheet.get(i * frameW, 0, frameW, frameH);
-        }
-    }
-
-    droneDeathSheet = loadImage("Death.png");
-    if (droneDeathSheet != null) {
-        int totalDeathFrames = 6;
-        int frameW = droneDeathSheet.width / totalDeathFrames;
-        int frameH = droneDeathSheet.height;
-
-        droneDeathFrames = new PImage[totalDeathFrames];
-        for (int i = 0; i < totalDeathFrames; i++) {
-            droneDeathFrames[i] = droneDeathSheet.get(i * frameW, 0, frameW, frameH);
-        }
-    }
+    assets = new GameAssets(this);
 
     frameRate(frameRateSetting);
     rectMode(CENTER);
@@ -130,22 +46,13 @@ public void setup() {
     resetGame();
 }
 
-public PImage loadImageLogged(String identifier) {
-    PImage image = loadImage(identifier);
-    if (image == null) {
-        println("Не удалось загрузить изображение: " + identifier);
-    }
-
-    return image;
-}
-
 public void resetGame() {
     runState = new RunState();
     player = new Player(this, audio, 180, FLOOR_Y - 32, CEILING_Y, FLOOR_Y,
-        idleFrames, jumpFrames, crouchFrames);
+        assets.idleFrames, assets.jumpFrames, assets.crouchFrames);
     inputController = new InputController(player);
-    world = new World(player, runState, audio);
-    hud = new Hud(runState, player, healthSprite);
+    world = new World(player, runState, audio, assets);
+    hud = new Hud(runState, player, assets.healthSprite);
 
     gameOver = false;
     paused = false;
