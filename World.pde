@@ -1,5 +1,8 @@
 /** Состояние и симуляция игрового мира: сущности, препятствия, декорации и отложенное добавление объектов. */
 class World {
+    private final Player player;
+    private final RunState runState;
+    private final Audio audio;
     public static final float PROP_MIN_INTERVAL = 0.7; // Пауза между декорациями
     public static final float PROP_MAX_INTERVAL = 2.8;
     public static final float SPAWN_MIN_INTERVAL = 5; // Минимальная пауза между спавнами
@@ -52,10 +55,13 @@ class World {
         float x = width + w;
 
         // ▶ flipY = true для потолка
-        props.add(new Prop(x, y, sprite, w, h, parallax, !toFloor, isFar));
+        props.add(new Prop(x, y, sprite, w, h, parallax, !toFloor, isFar, runState));
     }
 
-    public World() {
+    public World(Player player, RunState runState, Audio audio) {
+        this.player = player;
+        this.runState = runState;
+        this.audio = audio;
         entities = new ArrayList<Entity>();
         pendingEntities = new ArrayList<Entity>();
         obstacles = new ArrayList<Obstacle>();
@@ -125,7 +131,7 @@ class World {
         float x = width + SPAWN_OFFSET_X;
         float y = random(CEILING_Y + SPAWN_MARGIN_Y, FLOOR_Y - SPAWN_MARGIN_Y);
 
-        entities.add(new Drone(x, y));
+        entities.add(new Drone(x, y, player, runState, this, droneFrames, droneDeathFrames));
     }
 
     public void spawnObstacle() { //Процедурная генерация стены: приклеена к полу или потолку
@@ -142,23 +148,23 @@ class World {
 
         float x = width + SPAWN_OFFSET_X;
 
-        obstacles.add(new Obstacle(x, y, OBSTACLE_WIDTH, h));
+        obstacles.add(new Obstacle(x, y, OBSTACLE_WIDTH, h, runState, obstacleFrames));
 
         if (tall) { //С неперепрыгиваемой стеной всегда идёт гравитационная сфера
             float sx = x + random(-SPHERE_X_RADIUS, SPHERE_X_RADIUS); //Разброс сферы только по X
             float sy = toFloor ? CEILING_Y - SPHERE_OFFSET : FLOOR_Y + SPHERE_OFFSET; //Сфера строго под полом или над потолком, вне поля забега
 
-            entities.add(new GravitySphere(sx, sy));
+            entities.add(new GravitySphere(sx, sy, runState, gravitySphereSprite));
         }
     }
 
     public void firePlayerBullet(float x, float y) { //Пуля игрока: летит от игрока в сторону клика
-        float dx = x - player.x;
-        float dy = y - player.y;
-        float len = max(dist(x, y, player.x, player.y), 1.0f);
+        float dx = x - player.getX();
+        float dy = y - player.getY();
+        float len = max(dist(x, y, player.getX(), player.getY()), 1.0f);
 
         float speed = PLAYER_BULLET_SPEED;
-        addBullet(new Bullet(player.x, player.y, dx / len * speed, dy / len * speed, BulletOwner.PLAYER)); //Через очередь: единая точка добавления сущностей
+        addBullet(new Bullet(player.getX(), player.getY(), dx / len * speed, dy / len * speed, BulletOwner.PLAYER)); //Через очередь: единая точка добавления сущностей
     }
 
     public void addBullet(Bullet b) { //Безопасное добавление: сущность копится в очереди и попадает в entities после обхода (CME-защита)
@@ -180,7 +186,7 @@ class World {
     public void onEnemyKilled(Entity e) { //Единый контракт убийства врага: взрыв + звук + счёт. Вызывать после takeDamage при переходе в DYING
         addExplosion(new Explosion(e.x, e.y)); //Взрыв через очередь: entities нельзя менять во время обхода
         audio.playExplosion();
-        hud.addKill();
+        runState.registerKill();
     }
 
     /** Обновляет снаряды отдельно от общего цикла сущностей, чтобы безопасно удалять попадания. */
@@ -213,8 +219,8 @@ class World {
                     }
                 }
             } else { //Пуля врага: попадание по игроку
-                if (gameActive() && !player.isImmune() && dist(b.x, b.y, player.x, player.y) <= b.radius + 14) {
-                    onPlayerDamaged(); //Контракт: слоу-мо от любого урона
+                if (gameActive() && !player.isImmune() && dist(b.x, b.y, player.getX(), player.getY()) <= b.radius + 14) {
+                    runState.onPlayerDamaged(); //Контракт: слоу-мо от любого урона
                     player.takeDamage(1);
                     entities.remove(i);
                 }
