@@ -1,10 +1,13 @@
 /** Отображение игровых показателей и состояния забега. */
 class Hud {
-    public int killCount = 0; //Счётчик убитых врагов
+    private final RunState runState;
+    private final Player player;
+    private final PImage healthSprite;
 
-    public void addKill() { //Увеличение счётчика убийств
-        killCount++;
-        // TODO(combo): точка расширения — hud.addCombo() при убийстве; механика combo не реализована
+    public Hud(RunState runState, Player player, PImage healthSprite) {
+        this.runState = runState;
+        this.player = player;
+        this.healthSprite = healthSprite;
     }
 
     // ---- Combo (заглушка для расширения) ----
@@ -30,10 +33,10 @@ class Hud {
         text("RMB - Change gravity", 325, 70);
 
         textSize(18);
-        text("Dist: " + nf(distance, 1, 1) + " m", 77, 125);
-        text("Score: " + round(score), 68, 150);
-        text("Kills: " + killCount, 63, 175);
-        text("Combo x" + combo, 77, 200);
+        text("Dist: " + nf(runState.getDistance(), 1, 1) + " m", 77, 125);
+        text("Score: " + round(runState.getScore()), 68, 150);
+        text("Kills: " + runState.getKillCount(), 63, 175);
+        text("Combo x" + runState.getCombo(), 77, 200);
 
         // жизни
         for (int i = 0; i < 3; i++) {
@@ -42,7 +45,7 @@ class Hud {
             float size = 40;                    // размер иконки в пикселях
 
             if (healthSprite != null) {
-                if (i < lives) {
+                if (i < player.getLives()) {
                     tint(0, 220, 120, 255);   // зелёный
                 } else {
                     tint(80, 80, 80, 90);     // тёмно-серый
@@ -52,7 +55,7 @@ class Hud {
                 noTint();   // обязательно сбросить, иначе следующий HUD-текст станет тусклым
             } else {
                 // ▶ Запасной вариант — старый кружок
-                fill(i < lives ? color(255, 0, 0) : color(80));
+                fill(i < player.getLives() ? color(255, 0, 0) : color(80));
                 circle(hx, hy, 23);
             }
         }
@@ -60,12 +63,12 @@ class Hud {
         // скорость
         fill(120, 180, 255);
         textSize(18);
-        text("Speed: " + nf(worldSpeed, 1, 1), width - 138, 70);
+        text("Speed: " + nf(runState.getWorldSpeed(), 1, 1), width - 138, 70);
     }
 }
 
 // ================== РИСОВАНИЕ GAMEOVER ==================
-public void drawGameOver() {
+public void drawGameOver(RunState runState) {
     background(0, 0, 0, 220);
     fill(255, 60, 80);
     textAlign(CENTER, CENTER);
@@ -74,8 +77,8 @@ public void drawGameOver() {
 
     fill(255);
     textSize(28);
-    text("Дистанция: " + nf(distance, 1, 1) + " m", width/2, height/2 - 30);
-    text("Очки: " + round(score), width/2, height/2 + 10);
+    text("Дистанция: " + nf(runState.getDistance(), 1, 1) + " m", width/2, height/2 - 30);
+    text("Очки: " + round(runState.getScore()), width/2, height/2 + 10);
 
     textSize(20);
     fill(180);
