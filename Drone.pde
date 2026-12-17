@@ -45,9 +45,9 @@ class Drone extends Entity {
     }
     @Override
     public void takeDamage(int amount) {
-        super.takeDamage(amount); // Вызываем базовый метод (уменьшает hp)
+        if (state != EntityState.ALIVE) return;
 
-        // Если здоровье упало до 0 и мы еще не в процессе смерти
+        super.takeDamage(amount);
         if (state == EntityState.DEAD) {
             state = EntityState.DYING;
             if (deathAnimator != null) {
@@ -133,7 +133,7 @@ class Drone extends Entity {
             imageMode(CENTER);
 
             // Если дрон сейчас умирает, включаем эффект растворения
-            if (isDying) {
+            if (state == EntityState.DYING) {
                 float progress = 0;
                 // Вычисляем прогресс от 0.0 (начало) до 1.0 (конец)
                 if (deathAnimator != null && deathAnimator.frames != null && deathAnimator.frames.length > 1) {
