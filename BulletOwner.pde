@@ -1,4 +1,4 @@
-/** Identifies which side fired a projectile. */
+/** Сторона, выпустившая снаряд. */
 public enum BulletOwner {
     PLAYER,
     ENEMY
