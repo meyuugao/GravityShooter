@@ -21,17 +21,17 @@ class Player {
 
     public static final float TRAIL_SPAWN_INTERVAL = 0.05;
 
-    public final Animator idleAnimator;
-    public final Animator jumpAnimator;
-    public final Animator crouchAnimator;
+    private final Animator idleAnimator;
+    private final Animator jumpAnimator;
+    private final Animator crouchAnimator;
     private final ArrayList<TrailParticle> trailParticles = new ArrayList<>();
 
     private float x;
     private float y;
     private float velocityY = 0;
-    public float trailSpawnTimer = 0;
-    public float immunityTimer = 0; // Оставшееся время неуязвимости после врезания
-    public float damageTimer = 0; // Кулдаун получения урона от дронов
+    private float trailSpawnTimer = 0;
+    private float immunityTimer = 0; // Оставшееся время неуязвимости после врезания
+    private float damageTimer = 0; // Кулдаун получения урона от дронов
 
     private Direction gravityDirection = Direction.DOWN;
     private Animator currentAnimator;
