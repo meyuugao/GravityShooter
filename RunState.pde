@@ -30,11 +30,11 @@ class RunState {
 
     /** Обновляет замедление, дистанцию и сложность; возвращает масштабированное время кадра. */
     public float update(float frameTime) {
-        hitSlowTimer = max(0, hitSlowTimer - frameTime);
+        hitSlowTimer = Math.max(0, hitSlowTimer - frameTime);
         float slowFactor = 1.0f;
         if (hitSlowTimer > 0) {
             float progress = hitSlowTimer / HIT_SLOWDOWN_TIME;
-            slowFactor = 1.0f - (1.0f - HIT_SLOWDOWN_FACTOR) * sin(progress * HALF_PI);
+            slowFactor = 1.0f - (1.0f - HIT_SLOWDOWN_FACTOR) * (float) Math.sin(progress * Math.PI / 2.0);
         }
         float scaledFrameTime = frameTime * slowFactor;
         worldSpeed = BASE_WORLD_SPEED;
@@ -44,10 +44,10 @@ class RunState {
     }
 
     private void updateDifficulty() {
-        float progress = constrain((distance - DIFFICULTY_RAMP_START)
-            / (DIFFICULTY_RAMP_END - DIFFICULTY_RAMP_START), 0.0f, 1.0f);
+        float progress = Math.max(0.0f, Math.min(1.0f,
+            (distance - DIFFICULTY_RAMP_START) / (DIFFICULTY_RAMP_END - DIFFICULTY_RAMP_START)));
         difficulty = 1.0f + 4.0f * progress;
-        worldSpeed = min(BASE_WORLD_SPEED * (1.0f + progress), MAX_WORLD_SPEED);
+        worldSpeed = Math.min(BASE_WORLD_SPEED * (1.0f + progress), MAX_WORLD_SPEED);
     }
 
     public void addScore(float scaledFrameTime) {
