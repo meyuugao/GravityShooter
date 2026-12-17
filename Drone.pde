@@ -6,6 +6,8 @@ class Drone extends Entity {
     final float MAX_ANCHOR_RADIUS = 180; //Максимальный горизонтальный радиус кружения над игроком
     final float SCREEN_LEFT_LIMIT = 80; //Ближайшая к левому краю позиция дрона
     final float HOVER_FOLLOW_SPEED = 3.0f; //Скорость слежения дрона за высотой игрока
+    final float FIRE_MIN_INTERVAL = 2.2; //Минимальная пауза между выстрелами дрона, сек
+    final float FIRE_MAX_INTERVAL = 3.6; //Максимальная пауза между выстрелами дрона, сек
 
     float driftSpeed; //Скорость подлёта вместе с миром
     float anchorRadius; //Персональный горизонтальный радиус кружения
@@ -16,13 +18,14 @@ class Drone extends Entity {
     float bobPhase; //Текущая фаза покачивания
 
     float turnTimer; //Таймер до перегенерации параметров движения
+    float fireTimer; //Таймер до следующего выстрела
 
     Animator animator;
     Animator deathAnimator;
-    boolean isDying = false;
+    //isDying наследуется от Entity — затенённое поле здесь давало двойной килл: фильтры читали Entity.isDying, а Drone писал в своё
 
     Drone(float x, float y) {
-        super(x, y, 12, 3);
+        super(x, y, 12, 1);
 
         driftSpeed = random(MIN_DRIFT_SPEED, MAX_DRIFT_SPEED);
         anchorRadius = random(MIN_ANCHOR_RADIUS, MAX_ANCHOR_RADIUS);
@@ -30,6 +33,7 @@ class Drone extends Entity {
 
         baseY = y;
         bobPhase = random(TWO_PI);
+        fireTimer = random(FIRE_MIN_INTERVAL, FIRE_MAX_INTERVAL);
 
         randomizeMovement();
         
@@ -41,10 +45,10 @@ class Drone extends Entity {
             deathAnimator = new Animator(droneDeathFrames, 80, false);
         }
     }
-      @Override
+    @Override
     void takeDamage(int amount) {
         super.takeDamage(amount); // Вызываем базовый метод (уменьшает hp)
-        
+
         // Если здоровье упало до 0 и мы еще не в процессе смерти
         if (!alive && !isDying) {
             isDying = true;
@@ -54,7 +58,8 @@ class Drone extends Entity {
             }
         }
     }
-     @Override
+
+    @Override
     boolean isDead() {
         if (isDying) {
             return animator == null || animator.isFinished();
@@ -72,7 +77,7 @@ class Drone extends Entity {
         if (animator != null) {
             animator.update();
         }
-         if (isDying) {
+        if (isDying) {
             y += 150 * deltaTime;
             return;
         }
@@ -94,8 +99,15 @@ class Drone extends Entity {
             if (x > rightBound) { x = rightBound; vx = -abs(vx); }
         }
 
-        bobPhase += bobSpeed * deltaTime;
-        y = baseY + sin(bobPhase) * bobAmplitude; //Покачивание вверх-вниз
+        bobPhase += bobSpeed * deltaTime; //Покачивание вверх-вниз по фазе
+        y = baseY + sin(bobPhase) * bobAmplitude;
+
+        fireTimer -= deltaTime;
+        if (fireTimer <= 0) { //Дрон стреляет в игрока
+            fireTimer = random(FIRE_MIN_INTERVAL, FIRE_MAX_INTERVAL) / difficulty; //Частота выстрелов растёт со сложностью
+
+            fireAtPlayer();
+        }
 
         float targetY = player.y - gravityDirectionSide() * hoverGap; //Цель по вертикали: над или под игроком относительно гравитации
         baseY += (targetY - baseY) * min(HOVER_FOLLOW_SPEED * deltaTime, 1.0f); //Плавно тянем высоту дрона к игроку
@@ -107,41 +119,50 @@ class Drone extends Entity {
         return player.gravityDirection == Direction.DOWN ? 1 : -1;
     }
 
-    void render() {
-    noStroke();
-    
-    if (animator != null && animator.getCurrentFrame() != null) {
-        pushMatrix();
-        translate(x, y);
-        imageMode(CENTER);
-        
-        // Если дрон сейчас умирает, включаем эффект растворения
-        if (isDying) {
-            float progress = 0;
-            // Вычисляем прогресс от 0.0 (начало) до 1.0 (конец)
-            if (animator.frames != null && animator.frames.length > 1) {
-                progress = (float) animator.frameIndex / (animator.frames.length - 1);
-            } else {
-                progress = 1.0; // Если кадр всего один, сразу исчезает
-            }
-            
-            // Переводим прогресс в альфа-канал: 255 -> 0
-            float alpha = 255 * (1.0 - progress);
-            
-            // Накладываем прозрачность (Белый цвет, заданная альфа)
-            tint(255, alpha); 
-        }
-        
-        image(animator.getCurrentFrame(), 0, 0, radius * 4, radius * 4); 
-        
-        // ВАЖНО: Сбрасываем прозрачность, чтобы следующие объекты рисовались нормально
-        noTint(); 
-        
-        popMatrix();
-    } else {
-        // Запасной вариант, если спрайт не загрузился
-        fill(255, 90, 90);
-        ellipse(x, y, radius * 2, radius * 2);
+    void fireAtPlayer() { //Выстрел по игроку: скорость растёт со сложностью
+        float dx = player.x - x;
+        float dy = player.y - y;
+        float len = max(dist(x, y, player.x, player.y), 1.0f); //Защита от нулевой дистанции
+
+        float speed = ENEMY_BULLET_BASE_SPEED * difficulty; //Скорость пули врага растёт со сложностью
+        world.addBullet(new Bullet(x, y, dx / len * speed, dy / len * speed, BulletOwner.ENEMY));
     }
-}
+
+    void render() {
+        noStroke();
+
+        if (animator != null && animator.getCurrentFrame() != null) {
+            pushMatrix();
+            translate(x, y);
+            imageMode(CENTER);
+
+            // Если дрон сейчас умирает, включаем эффект растворения
+            if (isDying) {
+                float progress = 0;
+                // Вычисляем прогресс от 0.0 (начало) до 1.0 (конец)
+                if (animator.frames != null && animator.frames.length > 1) {
+                    progress = (float) animator.frameIndex / (animator.frames.length - 1);
+                } else {
+                    progress = 1.0; // Если кадр всего один, сразу исчезает
+                }
+
+                // Переводим прогресс в альфа-канал: 255 -> 0
+                float alpha = 255 * (1.0 - progress);
+
+                // Накладываем прозрачность (Белый цвет, заданная альфа)
+                tint(255, alpha);
+            }
+
+            image(animator.getCurrentFrame(), 0, 0, radius * 4, radius * 4);
+
+            // ВАЖНО: Сбрасываем прозрачность, чтобы следующие объекты рисовались нормально
+            noTint();
+
+            popMatrix();
+        } else {
+            // Запасной вариант, если спрайт не загрузился
+            fill(255, 90, 90);
+            ellipse(x, y, radius * 2, radius * 2);
+        }
+    }
 }

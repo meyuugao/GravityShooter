@@ -1,34 +1,36 @@
+/**
+ * Базовый контракт игровой сущности: положение, столкновения, здоровье и жизненный цикл.
+ * Конкретные сущности определяют обновление и отрисовку.
+ */
 abstract class Entity {
-    float x; //Позиция центра сущности
+    float x;
     float y;
-
-    float vx = 0; //Скорость по осям, px/сек
+    float vx = 0;
     float vy = 0;
+    final float radius;
+    int hp;
+    boolean alive = true;
+    boolean isDying = false;
 
-    float radius; //Радиус для отрисовки и коллизий
-    int hp; //Запас здоровья
-
-    boolean alive = true; //Жива ли сущность
-
-
-    Entity(float x, float y, float radius, int hp) { //Общая инициализация для всех врагов
+    Entity(float x, float y, float radius, int hp) {
         this.x = x;
         this.y = y;
         this.radius = radius;
         this.hp = hp;
     }
 
-    abstract void update(float deltaTime); //Поведение сущности, своё у каждого врага
+    abstract void update(float deltaTime);
 
-    abstract void render(); //Отрисовка сущности, своё у каждого врага
+    abstract void render();
 
-    void takeDamage(int amount) { //Получение урона, при нуле hp сущность умирает
+    /** Уменьшает здоровье и переводит сущность в состояние смерти при его исчерпании. */
+    void takeDamage(int amount) {
         hp -= amount;
-
         if (hp <= 0) alive = false;
     }
 
-    boolean isDead() { //Проверка смерти
+    /** Проверяет, завершён ли жизненный цикл сущности. */
+    boolean isDead() {
         return !alive;
     }
 }

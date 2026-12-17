@@ -1,24 +1,34 @@
 class Animator {
-    PImage[] frames;
+    final PImage[] frames;
+    final int frameDelay;
+    final boolean loop;
+
     int frameIndex = 0;
     int animationTimer = 0;
-    int frameDelay;
-    boolean isPlaying = true;
-    boolean loop = true;           
 
     Animator(PImage[] frames, int frameDelay) {
         this(frames, frameDelay, true);
     }
 
-    Animator(PImage[] frames, int frameDelay, boolean loop) {   
+    /**
+     * Создаёт анимацию из непустого массива кадров.
+     * @param frames кадры анимации; массив не должен быть null или пустым
+     * @param frameDelay задержка между кадрами в миллисекундах
+     * @param loop true для циклического воспроизведения
+     */
+    Animator(PImage[] frames, int frameDelay, boolean loop) {
         this.frames = frames;
         this.frameDelay = frameDelay;
         this.loop = loop;
         this.animationTimer = millis();
     }
 
+    /**
+     * Переключает не более одного кадра за вызов.
+     * Отсчёт следующей задержки начинается с момента переключения, поэтому
+     * просадка FPS не вызывает ускоренного проигрывания пропущенных кадров.
+     */
     void update() {
-        if (!isPlaying || frames == null || frames.length == 0) return;
         if (!loop && frameIndex == frames.length - 1) return;
 
         if (millis() - animationTimer >= frameDelay) {
@@ -32,7 +42,6 @@ class Animator {
     }
 
     PImage getCurrentFrame() {
-        if (frames == null || frames.length == 0) return null;
         return frames[frameIndex];
     }
 
@@ -40,8 +49,8 @@ class Animator {
         frameIndex = 0;
         animationTimer = millis();
     }
-       boolean isFinished() {
-        if (frames == null || frames.length == 0) return true;
+
+    boolean isFinished() {
         return !loop && frameIndex == frames.length - 1;
     }
 }
