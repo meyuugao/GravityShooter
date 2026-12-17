@@ -14,9 +14,10 @@ class Explosion extends Entity {
         }
     }
 
+    /** Плавно гасит взрыв по мере продвижения одноразовой анимации к последнему кадру. */
     @Override
     void render() {
-        if (animator == null) return;
+        if (animator == null || animator.getCurrentFrame() == null) return;
 
         pushMatrix();
         translate(x, y);
