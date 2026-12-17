@@ -1,5 +1,6 @@
 /** Состояние и симуляция игрового мира: сущности, препятствия, декорации и отложенное добавление объектов. */
 class World {
+    private final PApplet app;
     private final Player player;
     private final RunState runState;
     private final Audio audio;
@@ -62,10 +63,11 @@ class World {
         float x = width + w;
 
         // ▶ flipY = true для потолка
-        props.add(new Prop(x, y, sprite, w, h, parallax, !toFloor, isFar, runState));
+        props.add(new Prop(app, x, y, sprite, w, h, parallax, !toFloor, isFar, runState));
     }
 
-    public World(Player player, RunState runState, Audio audio, GameAssets assets) {
+    public World(PApplet app, Player player, RunState runState, Audio audio, GameAssets assets) {
+        this.app = app;
         this.player = player;
         this.runState = runState;
         this.audio = audio;
@@ -139,7 +141,7 @@ class World {
         float x = width + SPAWN_OFFSET_X;
         float y = random(CEILING_Y + SPAWN_MARGIN_Y, FLOOR_Y - SPAWN_MARGIN_Y);
 
-        entities.add(new Drone(x, y, player, runState, this, assets.getDroneFrames(), assets.getDroneDeathFrames()));
+        entities.add(new Drone(app, x, y, player, runState, this, assets.getDroneFrames(), assets.getDroneDeathFrames()));
     }
 
     public void spawnObstacle() { //Процедурная генерация стены: приклеена к полу или потолку
@@ -156,13 +158,13 @@ class World {
 
         float x = width + SPAWN_OFFSET_X;
 
-        obstacles.add(new Obstacle(x, y, OBSTACLE_WIDTH, h, runState, assets.getObstacleFrames()));
+        obstacles.add(new Obstacle(app, x, y, OBSTACLE_WIDTH, h, runState, assets.getObstacleFrames()));
 
         if (tall) { //С неперепрыгиваемой стеной всегда идёт гравитационная сфера
             float sx = x + random(-SPHERE_X_RADIUS, SPHERE_X_RADIUS); //Разброс сферы только по X
             float sy = toFloor ? CEILING_Y - SPHERE_OFFSET : FLOOR_Y + SPHERE_OFFSET; //Сфера строго под полом или над потолком, вне поля забега
 
-            entities.add(new GravitySphere(sx, sy, runState, assets.getGravitySphereSprite()));
+            entities.add(new GravitySphere(app, sx, sy, runState, assets.getGravitySphereSprite()));
         }
     }
 
@@ -172,7 +174,7 @@ class World {
         float len = max(dist(x, y, player.getX(), player.getY()), 1.0f);
 
         float speed = World.PLAYER_BULLET_SPEED;
-        addBullet(new Bullet(player.getX(), player.getY(), dx / len * speed, dy / len * speed, BulletOwner.PLAYER)); //Через очередь: единая точка добавления сущностей
+        addBullet(new Bullet(app, player.getX(), player.getY(), dx / len * speed, dy / len * speed, BulletOwner.PLAYER)); //Через очередь: единая точка добавления сущностей
     }
 
     public void addBullet(Bullet b) { //Безопасное добавление: сущность копится в очереди и попадает в entities после обхода (CME-защита)
@@ -192,7 +194,7 @@ class World {
     }
 
     public void onEnemyKilled(Entity e) { //Единый контракт убийства врага: взрыв + звук + счёт. Вызывать после takeDamage при переходе в DYING
-        addExplosion(new Explosion(e.x, e.y, assets.getExplosionFrames())); //Взрыв через очередь: entities нельзя менять во время обхода
+        addExplosion(new Explosion(app, e.x, e.y, assets.getExplosionFrames())); //Взрыв через очередь: entities нельзя менять во время обхода
         audio.playExplosion();
         runState.registerKill();
     }
