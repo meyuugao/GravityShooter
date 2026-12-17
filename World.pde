@@ -31,7 +31,7 @@ class World {
     public float obstacleTimer;
 
     public void spawnProp() {
-        if (assets.propSprites == null || assets.propSprites.length == 0) return;
+        if (assets.getPropSprites() == null || assets.propSprites.length == 0) return;
 
         PImage sprite = assets.propSprites[(int) random(assets.propSprites.length)];
         if (sprite == null || sprite.width == 0) return;   // ← защита от NPE
@@ -133,7 +133,7 @@ class World {
         float x = width + SPAWN_OFFSET_X;
         float y = random(CEILING_Y + SPAWN_MARGIN_Y, FLOOR_Y - SPAWN_MARGIN_Y);
 
-        entities.add(new Drone(x, y, player, runState, this, assets.droneFrames, assets.droneDeathFrames));
+        entities.add(new Drone(x, y, player, runState, this, assets.getDroneFrames(), assets.getDroneDeathFrames()));
     }
 
     public void spawnObstacle() { //Процедурная генерация стены: приклеена к полу или потолку
@@ -150,13 +150,13 @@ class World {
 
         float x = width + SPAWN_OFFSET_X;
 
-        obstacles.add(new Obstacle(x, y, OBSTACLE_WIDTH, h, runState, assets.obstacleFrames));
+        obstacles.add(new Obstacle(x, y, OBSTACLE_WIDTH, h, runState, assets.getObstacleFrames()));
 
         if (tall) { //С неперепрыгиваемой стеной всегда идёт гравитационная сфера
             float sx = x + random(-SPHERE_X_RADIUS, SPHERE_X_RADIUS); //Разброс сферы только по X
             float sy = toFloor ? CEILING_Y - SPHERE_OFFSET : FLOOR_Y + SPHERE_OFFSET; //Сфера строго под полом или над потолком, вне поля забега
 
-            entities.add(new GravitySphere(sx, sy, runState, assets.gravitySphereSprite));
+            entities.add(new GravitySphere(sx, sy, runState, assets.getGravitySphereSprite()));
         }
     }
 
@@ -186,7 +186,7 @@ class World {
     }
 
     public void onEnemyKilled(Entity e) { //Единый контракт убийства врага: взрыв + звук + счёт. Вызывать после takeDamage при переходе в DYING
-        addExplosion(new Explosion(e.x, e.y, assets.explosionFrames)); //Взрыв через очередь: entities нельзя менять во время обхода
+        addExplosion(new Explosion(e.x, e.y, assets.getExplosionFrames())); //Взрыв через очередь: entities нельзя менять во время обхода
         audio.playExplosion();
         runState.registerKill();
     }
