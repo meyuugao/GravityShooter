@@ -2,12 +2,6 @@
 public final float CEILING_Y = 100;
 public final float FLOOR_Y = 500;
 
-public final int DRONE_CONTACT_DAMAGE = 1;
-public final float DRONE_CONTACT_RADIUS = 24.0f;
-
-public final float PLAYER_BULLET_SPEED = 900;
-public final float ENEMY_BULLET_BASE_SPEED = 260;
-
 public final float PHYSICS_DT = 1.0f / 60.0f;
 public final int MAX_PHYSICS_STEPS_PER_FRAME = 5;
 public final float MAX_FRAMETIME = 0.1f;
