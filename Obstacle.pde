@@ -38,16 +38,16 @@ class Obstacle {
 
     public void render() {
         if (animator != null && animator.getCurrentFrame() != null) {
-            noStroke();
-            fill(100, 200, 255, 60);
-            rect(x, y, w + 8, h + 8, 6);
-            imageMode(CENTER);
-            image(animator.getCurrentFrame(), x, y, w, h);
+            app.noStroke();
+            app.fill(100, 200, 255, 60);
+            app.rect(x, y, w + 8, h + 8, 6);
+            app.imageMode(PConstants.CENTER);
+            app.image(animator.getCurrentFrame(), x, y, w, h);
             return;
         }
 
-        noStroke();
-        fill(110, 85, 60);
-        rect(x, y, w, h);
+        app.noStroke();
+        app.fill(110, 85, 60);
+        app.rect(x, y, w, h);
     }
 }
