@@ -31,9 +31,10 @@ class World {
     public float obstacleTimer;
 
     public void spawnProp() {
-        if (assets.getPropSprites() == null || assets.propSprites.length == 0) return;
+        PImage[] sprites = assets.getPropSprites();
+        if (sprites == null || sprites.length == 0) return;
 
-        PImage sprite = assets.propSprites[(int) random(assets.propSprites.length)];
+        PImage sprite = sprites[(int) random(sprites.length)];
         if (sprite == null || sprite.width == 0) return;   // ← защита от NPE
 
         float baseSize = 70;
