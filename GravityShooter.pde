@@ -329,8 +329,8 @@ public void checkDroneCollisions() {
 public void keyPressed() {
     if (key == ESC) {
         key = 0;
-        if (!confirmAction.equals("")) {
-            confirmAction = "";
+        if (confirmAction != ConfirmAction.NONE) {
+            confirmAction = ConfirmAction.NONE;
             return;
         }
         if (screen == Screen.GAME) {

@@ -11,7 +11,7 @@ public final String[] presetNames = {"1280×720", "1920×1080", "1366×768", "16
 
 public Screen screen = Screen.MENU;
 public Screen settingsReturnScreen = Screen.MENU;
-public String confirmAction = "";
+public ConfirmAction confirmAction = ConfirmAction.NONE;
 
 public float brightnessLevel = 1.0;
 public float volumeLevel = 0.7;
@@ -149,7 +149,7 @@ public void drawSettingsScreen() {
         btnExitFromPause.display();
     }
 
-    if (!confirmAction.equals("")) {
+    if (confirmAction != ConfirmAction.NONE) {
         drawConfirmDialog();
     }
 }
@@ -325,21 +325,20 @@ public void drawPresetButtons(float cx, float y) {
 }
 
 public void handleSettingsClick() {
-
-    if (!confirmAction.equals("")) {
+    if (confirmAction != ConfirmAction.NONE) {
         if (btnConfirmYes.clicked()) {
-            if (confirmAction.equals("exit")) {
+            if (confirmAction == ConfirmAction.EXIT) {
                 exit();
-            } else if (confirmAction.equals("menu")) {
+            } else if (confirmAction == ConfirmAction.MENU) {
                 paused = false;
                 resetGame();
                 screen = Screen.MENU;
             }
-            confirmAction = "";
+            confirmAction = ConfirmAction.NONE;
             return;
         }
         if (btnConfirmNo.clicked()) {
-            confirmAction = "";
+            confirmAction = ConfirmAction.NONE;
             return;
         }
         return;
@@ -383,17 +382,17 @@ public void handleSettingsClick() {
 
     if (settingsReturnScreen == Screen.GAME) {
         if (btnBackToMainFromPause.clicked()) {
-            confirmAction = "menu";
+            confirmAction = ConfirmAction.MENU;
         }
         if (btnExitFromPause.clicked()) {
-            confirmAction = "exit";
+            confirmAction = ConfirmAction.EXIT;
         }
     }
 }
 
 public void mouseDragged() {
     if (screen != Screen.SETTINGS) return;
-    if (!confirmAction.equals("")) return;
+    if (confirmAction != ConfirmAction.NONE) return;
 
     float cx = width/2;
 
@@ -447,7 +446,7 @@ public void drawConfirmDialog() {
     fill(230);
     textAlign(CENTER, CENTER);
     textSize(height * 0.035);
-    String question = confirmAction.equals("exit")
+    String question = confirmAction == ConfirmAction.EXIT
         ? "Выйти из игры?"
         : "Выйти в главное меню?\nПрогресс забега будет потерян.";
     text(question, width/2, height/2 - height * 0.05);
