@@ -41,7 +41,7 @@ class World {
         if (sprites == null || sprites.length == 0) return;
 
         PImage sprite = sprites[(int) app.random(sprites.length)];
-        if (sprite == null || sprite.app.width == 0) return;   // ← защита от NPE
+        if (sprite == null || sprite.width == 0) return;   // ← защита от NPE
 
         float baseSize = 70;
         float scale = app.random(0.80, 1.15);
@@ -52,7 +52,7 @@ class World {
         float parallax = isFar ? app.random(0.25, 0.4) : app.random(0.55, 0.75);
 
         float w = baseSize * scale * sizeMul;
-        float h = w * ((float) sprite.app.height / sprite.app.width);   // ← h от финального w
+        float h = w * ((float) sprite.height / sprite.width);   // ← h от финального w
 
         // ▶ y считаем ПОСЛЕ финальных w,h
         boolean toFloor = app.random(1) < 0.5;
