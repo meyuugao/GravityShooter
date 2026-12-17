@@ -33,17 +33,17 @@ class Drone extends Entity {
         this.runState = runState;
         this.world = world;
 
-        driftSpeed = random(MIN_DRIFT_SPEED, MAX_DRIFT_SPEED);
-        anchorRadius = random(MIN_ANCHOR_RADIUS, MAX_ANCHOR_RADIUS);
-        hoverGap = random(40, 90); //Дистанция зависания над игроком
+        driftSpeed = app.random(MIN_DRIFT_SPEED, MAX_DRIFT_SPEED);
+        anchorRadius = app.random(MIN_ANCHOR_RADIUS, MAX_ANCHOR_RADIUS);
+        hoverGap = app.random(40, 90); //Дистанция зависания над игроком
 
         baseY = y;
-        bobPhase = random(TWO_PI);
-        fireTimer = random(FIRE_MIN_INTERVAL, FIRE_MAX_INTERVAL);
+        bobPhase = app.random(PApplet.TWO_PI);
+        fireTimer = app.random(FIRE_MIN_INTERVAL, FIRE_MAX_INTERVAL);
 
         randomizeMovement();
 
-        turnTimer = random(0.8, 2.5);
+        turnTimer = app.random(0.8, 2.5);
         if (droneFrames != null) {
             animator = new Animator(app, droneFrames, 100);
         }
@@ -70,9 +70,9 @@ class Drone extends Entity {
     }
 
     public void randomizeMovement() { //Разовая перегенерация параметров движения
-        vx = random(-WOBBLE_MAX, WOBBLE_MAX);
-        bobAmplitude = random(10, 24);
-        bobSpeed = random(2.5, 6.0);
+        vx = app.random(-WOBBLE_MAX, WOBBLE_MAX);
+        bobAmplitude = app.random(10, 24);
+        bobSpeed = app.random(2.5, 6.0);
     }
 
     public void update(float deltaTime) {
@@ -87,34 +87,34 @@ class Drone extends Entity {
         turnTimer -= deltaTime;
         if (turnTimer <= 0) { //Периодически освежаем характер движения
             randomizeMovement();
-            turnTimer = random(0.8, 2.5);
+            turnTimer = app.random(0.8, 2.5);
         }
 
-        float leftBound = max(player.getX() - anchorRadius, SCREEN_LEFT_LIMIT);
+        float leftBound = app.max(player.getX() - anchorRadius, SCREEN_LEFT_LIMIT);
         float rightBound = player.getX() + anchorRadius;
 
         if (x > rightBound) {
             x -= driftSpeed * deltaTime;
         } else {
             x += vx * deltaTime;
-            if (x < leftBound) { x = leftBound; vx = abs(vx); }
-            if (x > rightBound) { x = rightBound; vx = -abs(vx); }
+            if (x < leftBound) { x = leftBound; vx = app.abs(vx); }
+            if (x > rightBound) { x = rightBound; vx = -app.abs(vx); }
         }
 
         bobPhase += bobSpeed * deltaTime; //Покачивание вверх-вниз по фазе
-        y = baseY + sin(bobPhase) * bobAmplitude;
+        y = baseY + app.sin(bobPhase) * bobAmplitude;
 
         fireTimer -= deltaTime;
         if (fireTimer <= 0) { //Дрон стреляет в игрока
-            fireTimer = random(FIRE_MIN_INTERVAL, FIRE_MAX_INTERVAL) / runState.getDifficulty(); //Частота выстрелов растёт со сложностью
+            fireTimer = app.random(FIRE_MIN_INTERVAL, FIRE_MAX_INTERVAL) / runState.getDifficulty(); //Частота выстрелов растёт со сложностью
 
             fireAtPlayer();
         }
 
         float targetY = player.getY() - gravityDirectionSide() * hoverGap; //Цель по вертикали: над или под игроком относительно гравитации
-        baseY += (targetY - baseY) * min(HOVER_FOLLOW_SPEED * deltaTime, 1.0f); //Плавно тянем высоту дрона к игроку
+        baseY += (targetY - baseY) * app.min(HOVER_FOLLOW_SPEED * deltaTime, 1.0f); //Плавно тянем высоту дрона к игроку
 
-        baseY = constrain(baseY, CEILING_Y + 30, FLOOR_Y - 30); //Дрон не прижимается к линиям пола и потолка
+        baseY = app.constrain(baseY, CEILING_Y + 30, FLOOR_Y - 30); //Дрон не прижимается к линиям пола и потолка
     }
 
     public float gravityDirectionSide() { //Знак стороны зависания: при обычной гравитации дрон сверху, при перевёрнутой снизу
@@ -124,19 +124,19 @@ class Drone extends Entity {
     public void fireAtPlayer() { //Выстрел по игроку: скорость растёт со сложностью
         float dx = player.getX() - x;
         float dy = player.getY() - y;
-        float len = max(dist(x, y, player.getX(), player.getY()), 1.0f); //Защита от нулевой дистанции
+        float len = app.max(app.dist(x, y, player.getX(), player.getY()), 1.0f); //Защита от нулевой дистанции
 
         float speed = World.ENEMY_BULLET_BASE_SPEED * runState.getDifficulty(); //Скорость пули врага растёт со сложностью
         world.addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, BulletOwner.ENEMY));
     }
 
     public void render() {
-        noStroke();
+        app.noStroke();
 
         if (animator != null && animator.getCurrentFrame() != null) {
-            pushMatrix();
-            translate(x, y);
-            imageMode(CENTER);
+            app.pushMatrix();
+            app.translate(x, y);
+            app.imageMode(PConstants.CENTER);
 
             // Если дрон сейчас умирает, включаем эффект растворения
             if (state == EntityState.DYING) {
@@ -152,19 +152,19 @@ class Drone extends Entity {
                 float alpha = 255 * (1.0 - progress);
 
                 // Накладываем прозрачность (Белый цвет, заданная альфа)
-                tint(255, alpha);
+                app.tint(255, alpha);
             }
 
-            image(animator.getCurrentFrame(), 0, 0, radius * 4, radius * 4);
+            app.image(animator.getCurrentFrame(), 0, 0, radius * 4, radius * 4);
 
             // ВАЖНО: Сбрасываем прозрачность, чтобы следующие объекты рисовались нормально
-            noTint();
+            app.noTint();
 
-            popMatrix();
+            app.popMatrix();
         } else {
             // Запасной вариант, если спрайт не загрузился
-            fill(255, 90, 90);
-            ellipse(x, y, radius * 2, radius * 2);
+            app.fill(255, 90, 90);
+            app.ellipse(x, y, radius * 2, radius * 2);
         }
     }
 }
