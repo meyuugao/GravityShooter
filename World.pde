@@ -78,7 +78,7 @@ class World {
         spawnProp();   // и ещё одну — чтобы сцена не была пустой на старте
     }
 
-    public void update(float deltaTime) { //Логика мира: спавн, обновление и очистка сущностей
+    public void update(float deltaTime, boolean gameActive) { //Логика мира: спавн, обновление и очистка сущностей
         spawnTimer -= deltaTime;
 
         if (spawnTimer <= 0) { //Пора заспавнить нового дрона
@@ -101,7 +101,7 @@ class World {
 
         flushPendingEntities(); //Пули и взрывы, созданные при update, добавляются после обхода (CME-защита)
 
-        updateBullets(); //Пули: движение, попадания, очистка
+        updateBullets(gameActive); //Пули: движение, попадания, очистка
 
         flushPendingEntities(); //Взрывы из updateBullets попадают в entities в этом же кадре
 
@@ -193,7 +193,7 @@ class World {
     }
 
     /** Обновляет снаряды отдельно от общего цикла сущностей, чтобы безопасно удалять попадания. */
-    public void updateBullets() { //Движение пуль и проверка попаданий
+    public void updateBullets(boolean gameActive) { //Движение пуль и проверка попаданий
         for (int i = entities.size() - 1; i >= 0; i--) {
             Entity e = entities.get(i);
 
@@ -222,7 +222,7 @@ class World {
                     }
                 }
             } else { //Пуля врага: попадание по игроку
-                if (gameActive() && !player.isImmune() && dist(b.x, b.y, player.getX(), player.getY()) <= b.radius + 14) {
+                if (gameActive && !player.isImmune() && dist(b.x, b.y, player.getX(), player.getY()) <= b.radius + 14) {
                     runState.onPlayerDamaged(); //Контракт: слоу-мо от любого урона
                     player.takeDamage(1);
                     entities.remove(i);
@@ -231,22 +231,54 @@ class World {
         }
     }
 
-    public Obstacle obstacleAt(float x, float y) { //Поиск стены под точкой, для кликов
-        for (Obstacle o : obstacles) {
-            if (abs(x - o.x) <= o.w / 2 && abs(y - o.y) <= o.h / 2) {
-                return o;
+    /** Проверяет столкновения игрока с препятствиями и противниками. */
+    public void checkPlayerCollisions() {
+        if (player.isImmune()) return;
+
+        for (Obstacle obstacle : obstacles) {
+            if (!obstacle.overlaps(player)) continue;
+
+            player.takeDamage(1);
+            runState.onPlayerDamaged();
+            player.hitObstacle();
+            return;
+        }
+
+        for (Entity entity : entities) {
+            if (!(entity instanceof Drone) || entity.state != EntityState.ALIVE) continue;
+
+            if (dist(player.getX(), player.getY(), entity.x, entity.y)
+                <= entity.radius + DRONE_CONTACT_RADIUS) {
+                runState.onPlayerDamaged();
+                player.takeDamage(DRONE_CONTACT_DAMAGE);
+                return;
+            }
+        }
+    }
+
+    /** Использует ближайшую к точке гравитационную сферу, если она там есть. */
+    public boolean useGravitySphereAt(float x, float y) {
+        for (Entity entity : entities) {
+            if (!(entity instanceof GravitySphere) || entity.isDead()) continue;
+            if (dist(x, y, entity.x, entity.y) > entity.radius + 8) continue;
+
+            ((GravitySphere) entity).use();
+            player.flipGravity();
+            return true;
+        }
+
+        return false;
+    }
+
+    public Obstacle obstacleAt(float x, float y) {
+        for (Obstacle obstacle : obstacles) {
+            if (abs(x - obstacle.x) <= obstacle.w / 2
+                && abs(y - obstacle.y) <= obstacle.h / 2) {
+                return obstacle;
             }
         }
 
         return null;
-    }
-
-    public ArrayList<Entity> getEntities() { //Список сущностей для проверки кликов
-        return new ArrayList<Entity>(entities);
-    }
-
-    public ArrayList<Obstacle> getObstacles() { //Список стен для проверки столкновений
-        return new ArrayList<Obstacle>(obstacles);
     }
 
     public void draw() { //Отрисовка геометрии мира
