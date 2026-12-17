@@ -1,16 +1,16 @@
 /** Централизованная загрузка и хранение графических ресурсов игры. */
 class GameAssets {
-    public final PImage gravitySphereSprite;
-    public final PImage healthSprite;
+    private final PImage gravitySphereSprite;
+    private final PImage healthSprite;
 
-    public final PImage[] idleFrames;
-    public final PImage[] jumpFrames;
-    public final PImage[] crouchFrames;
-    public final PImage[] droneFrames;
-    public final PImage[] droneDeathFrames;
-    public final PImage[] explosionFrames;
-    public final PImage[] obstacleFrames;
-    public final PImage[] propSprites;
+    private final PImage[] idleFrames;
+    private final PImage[] jumpFrames;
+    private final PImage[] crouchFrames;
+    private final PImage[] droneFrames;
+    private final PImage[] droneDeathFrames;
+    private final PImage[] explosionFrames;
+    private final PImage[] obstacleFrames;
+    private final PImage[] propSprites;
 
     public GameAssets(PApplet app) {
         gravitySphereSprite = loadImageLogged(app, "gravity_sphere.png");
@@ -48,17 +48,23 @@ class GameAssets {
         return frames;
     }
 
+    public PImage getGravitySphereSprite() { return gravitySphereSprite; }
+    public PImage getHealthSprite() { return healthSprite; }
+    public PImage[] getIdleFrames() { return idleFrames == null ? null : idleFrames.clone(); }
+    public PImage[] getJumpFrames() { return jumpFrames == null ? null : jumpFrames.clone(); }
+    public PImage[] getCrouchFrames() { return crouchFrames == null ? null : crouchFrames.clone(); }
+    public PImage[] getDroneFrames() { return droneFrames == null ? null : droneFrames.clone(); }
+    public PImage[] getDroneDeathFrames() { return droneDeathFrames == null ? null : droneDeathFrames.clone(); }
+    public PImage[] getExplosionFrames() { return explosionFrames == null ? null : explosionFrames.clone(); }
+    public PImage[] getObstacleFrames() { return obstacleFrames == null ? null : obstacleFrames.clone(); }
+    public PImage[] getPropSprites() { return propSprites == null ? null : propSprites.clone(); }
+
     private PImage[] sliceCharacterFrames(PImage sheet, int startX, int y, int count) {
         if (sheet == null) return null;
 
-        int[] xOffsets = new int[count];
-        for (int i = 0; i < count; i++) {
-            xOffsets[i] = startX + i * 32;
-        }
-
         PImage[] frames = new PImage[count];
         for (int i = 0; i < count; i++) {
-            frames[i] = sheet.get(xOffsets[i], y, 25, 30);
+            frames[i] = sheet.get(startX + i * 32, y, 25, 30);
         }
         return frames;
     }
