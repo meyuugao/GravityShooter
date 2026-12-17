@@ -4,6 +4,11 @@ class World {
     private final RunState runState;
     private final Audio audio;
     private final GameAssets assets;
+    public static final int DRONE_CONTACT_DAMAGE = 1;
+    public static final float DRONE_CONTACT_RADIUS = 24.0f;
+    public static final float PLAYER_BULLET_SPEED = 900;
+    public static final float ENEMY_BULLET_BASE_SPEED = 260;
+
     public static final float PROP_MIN_INTERVAL = 0.7; // Пауза между декорациями
     public static final float PROP_MAX_INTERVAL = 2.8;
     public static final float SPAWN_MIN_INTERVAL = 5; // Минимальная пауза между спавнами
@@ -166,7 +171,7 @@ class World {
         float dy = y - player.getY();
         float len = max(dist(x, y, player.getX(), player.getY()), 1.0f);
 
-        float speed = PLAYER_BULLET_SPEED;
+        float speed = World.PLAYER_BULLET_SPEED;
         addBullet(new Bullet(player.getX(), player.getY(), dx / len * speed, dy / len * speed, BulletOwner.PLAYER)); //Через очередь: единая точка добавления сущностей
     }
 
@@ -248,7 +253,7 @@ class World {
             if (!(entity instanceof Drone) || entity.state != EntityState.ALIVE) continue;
 
             if (dist(player.getX(), player.getY(), entity.x, entity.y)
-                <= entity.radius + DRONE_CONTACT_RADIUS) {
+                <= entity.radius + World.DRONE_CONTACT_RADIUS) {
                 runState.onPlayerDamaged();
                 player.takeDamage(DRONE_CONTACT_DAMAGE);
                 return;
