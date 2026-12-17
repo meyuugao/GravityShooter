@@ -3,6 +3,7 @@ class World {
     private final Player player;
     private final RunState runState;
     private final Audio audio;
+    private final GameAssets assets;
     public static final float PROP_MIN_INTERVAL = 0.7; // Пауза между декорациями
     public static final float PROP_MAX_INTERVAL = 2.8;
     public static final float SPAWN_MIN_INTERVAL = 5; // Минимальная пауза между спавнами
@@ -30,9 +31,9 @@ class World {
     public float obstacleTimer;
 
     public void spawnProp() {
-        if (propSprites == null || propSprites.length == 0) return;
+        if (assets.propSprites == null || assets.propSprites.length == 0) return;
 
-        PImage sprite = propSprites[(int) random(propSprites.length)];
+        PImage sprite = assets.propSprites[(int) random(assets.propSprites.length)];
         if (sprite == null || sprite.width == 0) return;   // ← защита от NPE
 
         float baseSize = 70;
@@ -58,10 +59,11 @@ class World {
         props.add(new Prop(x, y, sprite, w, h, parallax, !toFloor, isFar, runState));
     }
 
-    public World(Player player, RunState runState, Audio audio) {
+    public World(Player player, RunState runState, Audio audio, GameAssets assets) {
         this.player = player;
         this.runState = runState;
         this.audio = audio;
+        this.assets = assets;
         entities = new ArrayList<Entity>();
         pendingEntities = new ArrayList<Entity>();
         obstacles = new ArrayList<Obstacle>();
@@ -131,7 +133,7 @@ class World {
         float x = width + SPAWN_OFFSET_X;
         float y = random(CEILING_Y + SPAWN_MARGIN_Y, FLOOR_Y - SPAWN_MARGIN_Y);
 
-        entities.add(new Drone(x, y, player, runState, this, droneFrames, droneDeathFrames));
+        entities.add(new Drone(x, y, player, runState, this, assets.droneFrames, assets.droneDeathFrames));
     }
 
     public void spawnObstacle() { //Процедурная генерация стены: приклеена к полу или потолку
@@ -148,13 +150,13 @@ class World {
 
         float x = width + SPAWN_OFFSET_X;
 
-        obstacles.add(new Obstacle(x, y, OBSTACLE_WIDTH, h, runState, obstacleFrames));
+        obstacles.add(new Obstacle(x, y, OBSTACLE_WIDTH, h, runState, assets.obstacleFrames));
 
         if (tall) { //С неперепрыгиваемой стеной всегда идёт гравитационная сфера
             float sx = x + random(-SPHERE_X_RADIUS, SPHERE_X_RADIUS); //Разброс сферы только по X
             float sy = toFloor ? CEILING_Y - SPHERE_OFFSET : FLOOR_Y + SPHERE_OFFSET; //Сфера строго под полом или над потолком, вне поля забега
 
-            entities.add(new GravitySphere(sx, sy, runState, gravitySphereSprite));
+            entities.add(new GravitySphere(sx, sy, runState, assets.gravitySphereSprite));
         }
     }
 
@@ -184,7 +186,7 @@ class World {
     }
 
     public void onEnemyKilled(Entity e) { //Единый контракт убийства врага: взрыв + звук + счёт. Вызывать после takeDamage при переходе в DYING
-        addExplosion(new Explosion(e.x, e.y)); //Взрыв через очередь: entities нельзя менять во время обхода
+        addExplosion(new Explosion(e.x, e.y, assets.explosionFrames)); //Взрыв через очередь: entities нельзя менять во время обхода
         audio.playExplosion();
         runState.registerKill();
     }
