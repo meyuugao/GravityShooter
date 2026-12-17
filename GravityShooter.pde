@@ -41,7 +41,6 @@ public int previousFrameMillis; //<>//
 
 public boolean gameOver = false;
 public boolean paused = false;
-public boolean jumpKeyHeld = false;
 
 /** Настраивает окно приложения и графический рендерер. */
 public void settings() {
