@@ -1,11 +1,15 @@
+/** Декоративный элемент фона с независимой скоростью параллаксного перемещения. */
 class Prop {
-    float x, y, w, h;
-    PImage sprite;
-    float parallax;
-    boolean flipY;   // перевернуть по вертикали (для потолка)
-    boolean isFar;   // дальний план → блёклый
+    public float x;
+    public final float y;
+    public final float w;
+    public final float h;
+    public final PImage sprite;
+    public final float parallax;
+    public final boolean flipY;
+    public final boolean isFar;
 
-    Prop(float x, float y, PImage sprite, float w, float h,
+    public Prop(float x, float y, PImage sprite, float w, float h,
          float parallax, boolean flipY, boolean isFar) {
         this.x = x; this.y = y;
         this.sprite = sprite;
@@ -15,15 +19,16 @@ class Prop {
         this.isFar = isFar;
     }
 
-    void update(float deltaTime) {
+    public void update(float deltaTime) {
         x -= worldSpeed * parallax * deltaTime;
     }
 
-    boolean isOffScreen() {
+    public boolean isOffScreen() {
         return x + w / 2 < 0;
     }
 
-    void render() {
+    /** Отражает потолочные элементы и приглушает дальний план, сбрасывая tint после отрисовки. */
+    public void render() {
         if (sprite == null) return;
 
         pushMatrix();

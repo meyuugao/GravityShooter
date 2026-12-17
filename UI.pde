@@ -1,32 +1,32 @@
 import processing.sound.*;
 
-Screen screen = Screen.MENU;
-Screen settingsReturnScreen = Screen.MENU;
+public Screen screen = Screen.MENU;
+public Screen settingsReturnScreen = Screen.MENU;
 
-String confirmAction = "";
+public String confirmAction = "";
 
 class Button {
-    final float rx, ry;
-    final float rw, rh;
-    final String label;
-    boolean hover = false;
+    public final float rx, ry;
+    public final float rw, rh;
+    public final String label;
+    public boolean hover = false;
 
-    Button(float rx, float ry, float rw, float rh, String label) {
+    public Button(float rx, float ry, float rw, float rh, String label) {
         this.rx = rx; this.ry = ry; this.rw = rw; this.rh = rh; this.label = label;
     }
 
-    float x() { return rx * width; }
-    float y() { return ry * height; }
-    float w() { return rw * width; }
-    float h() { return rh * height; }
+    public float x() { return rx * width; }
+    public float y() { return ry * height; }
+    public float w() { return rw * width; }
+    public float h() { return rh * height; }
 
     /** Проверяет, находится ли указатель внутри прямоугольника кнопки. */
-    boolean isHover() {
+    public boolean isHover() {
         return mouseX > x() - w()/2 && mouseX < x() + w()/2
             && mouseY > y() - h()/2 && mouseY < y() + h()/2;
     }
 
-    void display() {
+    public void display() {
         hover = isHover();
 
         if (hover) {
@@ -51,26 +51,26 @@ class Button {
         text(label, x(), y());
     }
 
-    boolean clicked() { return isHover(); }
+    public boolean clicked() { return isHover(); }
 }
 
-Button btnModes = new Button(0.5, 0.38, 0.25, 0.08, "Режимы");
-Button btnShop  = new Button(0.5, 0.48, 0.25, 0.08, "Магазин");
-Button btnExit  = new Button(0.5, 0.58, 0.25, 0.08, "Выход");
+public Button btnModes = new Button(0.5, 0.38, 0.25, 0.08, "Режимы");
+public Button btnShop  = new Button(0.5, 0.48, 0.25, 0.08, "Магазин");
+public Button btnExit  = new Button(0.5, 0.58, 0.25, 0.08, "Выход");
 
-Button btnEndless  = new Button(0.5, 0.38, 0.25, 0.08, "Бесконечный забег");
-Button btnTraining = new Button(0.5, 0.48, 0.25, 0.08, "Тренировка");
+public Button btnEndless  = new Button(0.5, 0.38, 0.25, 0.08, "Бесконечный забег");
+public Button btnTraining = new Button(0.5, 0.48, 0.25, 0.08, "Тренировка");
 
-Button btnBackToMenu  = new Button(0.90, 0.90, 0.13, 0.07, "← Назад");
-Button btnBackToModes = new Button(0.90, 0.90, 0.13, 0.07, "← Назад");
+public Button btnBackToMenu  = new Button(0.90, 0.90, 0.13, 0.07, "← Назад");
+public Button btnBackToModes = new Button(0.90, 0.90, 0.13, 0.07, "← Назад");
 
-Button btnBackToMainFromPause = new Button(0.50, 0.70, 0.25, 0.08, "В главное меню");
-Button btnExitFromPause       = new Button(0.50, 0.894, 0.25, 0.08, "Выход из игры");
+public Button btnBackToMainFromPause = new Button(0.50, 0.70, 0.25, 0.08, "В главное меню");
+public Button btnExitFromPause       = new Button(0.50, 0.894, 0.25, 0.08, "Выход из игры");
 
-Button btnConfirmYes = new Button(0.42, 0.58, 0.13, 0.08, "Да");
-Button btnConfirmNo  = new Button(0.58, 0.58, 0.13, 0.08, "Нет");
+public Button btnConfirmYes = new Button(0.42, 0.58, 0.13, 0.08, "Да");
+public Button btnConfirmNo  = new Button(0.58, 0.58, 0.13, 0.08, "Нет");
 
-void drawMenu() {
+public void drawMenu() {
     background(12, 14, 22);
     drawTitle("GRAVITY SHOOTER", 0.20);
     btnModes.display();
@@ -79,7 +79,7 @@ void drawMenu() {
     drawGearIconAtDefault();
 }
 
-void drawModesScreen() {
+public void drawModesScreen() {
     background(12, 14, 22);
     drawTitle("ВЫБОР РЕЖИМА", 0.20);
     btnEndless.display();
@@ -87,7 +87,7 @@ void drawModesScreen() {
     btnBackToMenu.display();
 }
 
-void drawTrainingScreen() {
+public void drawTrainingScreen() {
     background(12, 14, 22);
     drawTitle("ТРЕНИРОВКА", 0.20);
     fill(180);
@@ -96,7 +96,7 @@ void drawTrainingScreen() {
     btnBackToModes.display();
 }
 
-void drawShopScreen() {
+public void drawShopScreen() {
     background(12, 14, 22);
     drawTitle("МАГАЗИН", 0.20);
     fill(180);
@@ -105,13 +105,13 @@ void drawShopScreen() {
     btnBackToModes.display();
 }
 
-void drawSettingsScreen() {
+public void drawSettingsScreen() {
     background(12, 14, 22);
     drawTitle("НАСТРОЙКИ", 0.15);
 
-    float cx   = width/2;
-    float y    = height * 0.32;
-    float rowH = height * 0.09;
+    public float cx   = width/2;
+    public float y    = height * 0.32;
+    public float rowH = height * 0.09;
 
     drawSliderRow("Яркость", brightnessLevel, cx, y);
     y += rowH;
@@ -140,7 +140,7 @@ void drawSettingsScreen() {
     }
 }
 
-void drawTitle(String t, float yFrac) {
+public void drawTitle(String t, float yFrac) {
     fill(0, 255, 200);
     textSize(height * 0.08);
     textAlign(CENTER, CENTER);
@@ -148,13 +148,13 @@ void drawTitle(String t, float yFrac) {
 
     stroke(0, 255, 200, 120);
     strokeWeight(2);
-    float halfW = width * 0.25;
-    float yLine = height * yFrac + height * 0.055;
+    public float halfW = width * 0.25;
+    public float yLine = height * yFrac + height * 0.055;
     line(width/2 - halfW, yLine, width/2 + halfW, yLine);
     noStroke();
 }
 
-void handleMenuClick() {
+public void handleMenuClick() {
     if (btnModes.clicked())    { screen = Screen.MODES; }
     if (btnShop.clicked())     { screen = Screen.SHOP; }
     if (gearHover()) {
@@ -164,7 +164,7 @@ void handleMenuClick() {
     if (btnExit.clicked())     { exit(); }
 }
 
-void handleModesClick() {
+public void handleModesClick() {
     if (btnEndless.clicked()) {
         resetGame();
         screen = Screen.GAME;
@@ -173,11 +173,11 @@ void handleModesClick() {
     if (btnBackToMenu.clicked()) { screen = Screen.MENU; }
 }
 
-void handleTrainingClick() {
+public void handleTrainingClick() {
     if (btnBackToModes.clicked()) { screen = Screen.MODES; }
 }
 
-void handleShopClick() {
+public void handleShopClick() {
     if (btnBackToModes.clicked()) { screen = Screen.MENU; }
 }
 
@@ -185,20 +185,20 @@ void handleShopClick() {
  * Строит шестерёнку из трапециевидных зубцов, затем перекрывает их основания
  * кругом, формируя цельный силуэт.
  */
-void drawGearIcon(float cx, float cy, float r, boolean hover) {
+public void drawGearIcon(float cx, float cy, float r, boolean hover) {
     pushStyle();
     pushMatrix();
     rectMode(CENTER);
     translate(cx, cy);
 
-    int teeth = 8;
-    float outerR = r;
-    float innerR = r * 0.75;
-    float toothWidthOuter = r * 0.3;
-    float toothWidthInner = r * 0.45;
+    public int teeth = 8;
+    public float outerR = r;
+    public float innerR = r * 0.75;
+    public float toothWidthOuter = r * 0.3;
+    public float toothWidthInner = r * 0.45;
 
-    color mainColor = hover ? color(0, 255, 200) : color(200);
-    color darkColor = color(15, 20, 30);
+    public color mainColor = hover ? color(0, 255, 200) : color(200);
+    public color darkColor = color(15, 20, 30);
 
     fill(mainColor);
     stroke(0, 255, 200, 120);
@@ -238,15 +238,15 @@ void drawGearIcon(float cx, float cy, float r, boolean hover) {
     popStyle();
 }
 
-boolean gearHover() {
+public boolean gearHover() {
     return dist(mouseX, mouseY, gearX(), gearY()) < gearR() + 10;
 }
 
-float brightnessLevel = 1.0;
-float volumeLevel = 0.7;
-String activeSlider = "";
+public float brightnessLevel = 1.0;
+public float volumeLevel = 0.7;
+public String activeSlider = "";
 
-final int[][] windowPresets = {
+public final int[][] windowPresets = {
     {1280, 720},
     {1920, 1080},
     {1366, 768},
@@ -254,21 +254,21 @@ final int[][] windowPresets = {
     {2560, 1440}
 };
 
-final String[] presetNames = {"1280×720", "1920×1080", "1366×768", "1600×900", "2560×1440"};
-int currentPreset = 0;
+public final String[] presetNames = {"1280×720", "1920×1080", "1366×768", "1600×900", "2560×1440"};
+public int currentPreset = 0;
 
-float sliderW() { return width * 0.4; }
-float sliderH() { return height * 0.018; }
+public float sliderW() { return width * 0.4; }
+public float sliderH() { return height * 0.018; }
 
-void drawSliderRow(String label, float value, float cx, float y) {
+public void drawSliderRow(String label, float value, float cx, float y) {
 
     fill(200);
     textAlign(CENTER, CENTER);
     textSize(height * 0.028);
     text(label, cx, y - height * 0.035);
 
-    float sw = sliderW();
-    float sh = sliderH();
+    public float sw = sliderW();
+    public float sh = sliderH();
     noStroke();
     fill(40, 50, 70);
     rect(cx, y, sw, sh, sh/2);
@@ -276,7 +276,7 @@ void drawSliderRow(String label, float value, float cx, float y) {
     fill(0, 200, 170);
     rect(cx - sw/2 + sw * value / 2, y, sw * value, sh, sh/2);
 
-    float knobX = cx - sw/2 + sw * value;
+    public float knobX = cx - sw/2 + sw * value;
     fill(0, 255, 200);
     circle(knobX, y, sh * 2.2);
 
@@ -285,26 +285,26 @@ void drawSliderRow(String label, float value, float cx, float y) {
     text(int(value * 100) + "%", cx + sw/2 + width * 0.05, y);
 }
 
-boolean sliderClicked(float cx, float y) {
-    float sw = sliderW();
-    float sh = sliderH();
+public boolean sliderClicked(float cx, float y) {
+    public float sw = sliderW();
+    public float sh = sliderH();
 
     return mouseX > cx - sw/2 && mouseX < cx + sw/2
         && mouseY > y - sh && mouseY < y + sh;
 }
 
-float sliderValueAt(float cx) {
-    float sw = sliderW();
+public float sliderValueAt(float cx) {
+    public float sw = sliderW();
     return constrain((mouseX - (cx - sw/2)) / sw, 0, 1);
 }
 
-void drawPresetButtons(float cx, float y) {
-    int n = windowPresets.length;
-    float bw = width * 0.16;
-    float bh = height * 0.06;
-    float gap = width * 0.01;
-    float totalW = n * bw + (n - 1) * gap;
-    float startX = cx - totalW/2 + bw/2;
+public void drawPresetButtons(float cx, float y) {
+    public int n = windowPresets.length;
+    public float bw = width * 0.16;
+    public float bh = height * 0.06;
+    public float gap = width * 0.01;
+    public float totalW = n * bw + (n - 1) * gap;
+    public float startX = cx - totalW/2 + bw/2;
 
     for (int i = 0; i < n; i++) {
         float bx = startX + i * (bw + gap);
@@ -325,7 +325,7 @@ void drawPresetButtons(float cx, float y) {
     }
 }
 
-void handleSettingsClick() {
+public void handleSettingsClick() {
 
     if (!confirmAction.equals("")) {
         if (btnConfirmYes.clicked()) {
@@ -346,9 +346,9 @@ void handleSettingsClick() {
         return;
     }
 
-    float cx = width/2;
-    float y  = height * 0.32;
-    float rowH = height * 0.09;
+    public float cx = width/2;
+    public float y  = height * 0.32;
+    public float rowH = height * 0.09;
 
     if (sliderClicked(cx, y)) {
         activeSlider = "bright";
@@ -363,12 +363,12 @@ void handleSettingsClick() {
     y += rowH * 1.2;
 
     y += rowH * 0.7;
-    int n = windowPresets.length;
-    float bw = width * 0.16;
-    float bh = height * 0.06;
-    float gap = width * 0.01;
-    float totalW = n * bw + (n - 1) * gap;
-    float startX = cx - totalW/2 + bw/2;
+    public int n = windowPresets.length;
+    public float bw = width * 0.16;
+    public float bh = height * 0.06;
+    public float gap = width * 0.01;
+    public float totalW = n * bw + (n - 1) * gap;
+    public float startX = cx - totalW/2 + bw/2;
     for (int i = 0; i < n; i++) {
         float bx = startX + i * (bw + gap);
         if (mouseX > bx - bw/2 && mouseX < bx + bw/2
@@ -392,11 +392,11 @@ void handleSettingsClick() {
     }
 }
 
-void mouseDragged() {
+public void mouseDragged() {
     if (screen != Screen.SETTINGS) return;
     if (!confirmAction.equals("")) return;
 
-    float cx = width/2;
+    public float cx = width/2;
 
     if (activeSlider.equals("bright")) {
         brightnessLevel = sliderValueAt(cx);
@@ -405,13 +405,13 @@ void mouseDragged() {
     }
 }
 
-void mouseReleased() {
+public void mouseReleased() {
     activeSlider = "";
 }
 
 /** Применяет нелинейное затемнение: низкие значения яркости влияют сильнее. */
-void applyBrightness() {
-    float b = constrain(brightnessLevel, 0.25, 1.0);
+public void applyBrightness() {
+    public float b = constrain(brightnessLevel, 0.25, 1.0);
     if (b < 1.0) {
         float darkness = pow(1 - b, 0.6);
         noStroke();
@@ -420,23 +420,23 @@ void applyBrightness() {
     }
 }
 
-float gearX() { return width * 0.5; }
-float gearY() { return height * 0.70; }
-float gearR() { return height * 0.04; }
+public float gearX() { return width * 0.5; }
+public float gearY() { return height * 0.70; }
+public float gearR() { return height * 0.04; }
 
-void drawGearIconAtDefault() {
+public void drawGearIconAtDefault() {
   drawGearIcon(gearX(), gearY(), gearR(), gearHover());
 }
 
 /** Отображает модальный диалог поверх экрана настроек. */
-void drawConfirmDialog() {
+public void drawConfirmDialog() {
 
     noStroke();
     fill(0, 0, 0, 160);
     rect(width/2, height/2, width, height);
 
-    float pw = width * 0.5;
-    float ph = height * 0.32;
+    public float pw = width * 0.5;
+    public float ph = height * 0.32;
     fill(20, 26, 40, 245);
     rect(width/2, height/2, pw, ph, 16);
     stroke(0, 255, 200, 200);
@@ -448,7 +448,7 @@ void drawConfirmDialog() {
     fill(230);
     textAlign(CENTER, CENTER);
     textSize(height * 0.035);
-    String question = confirmAction.equals("exit")
+    public String question = confirmAction.equals("exit")
         ? "Выйти из игры?"
         : "Выйти в главное меню?\nПрогресс забега будет потерян.";
     text(question, width/2, height/2 - height * 0.05);

@@ -1,73 +1,74 @@
-final float CEILING_Y = 100;
-final float FLOOR_Y = 500;
+/** Главный скетч: ресурсы, состояние забега, игровой цикл и обработка ввода. */
+public final float CEILING_Y = 100;
+public final float FLOOR_Y = 500;
 
-final float GRAVITY = 1800;
-final float JUMP_SPEED = 650;
+public final float GRAVITY = 1800;
+public final float JUMP_SPEED = 650;
 
-final float WORLD_BASE_SPEED = 220;
-final float OBSTACLE_IMMUNITY_TIME = 0.5;
-final float HIT_SLOWDOWN_TIME = 0.5;
-final float HIT_SLOWDOWN_FACTOR = 0.55;
-final int DRONE_CONTACT_DAMAGE = 1;
-final float DRONE_CONTACT_RADIUS = 24.0f;
+public final float WORLD_BASE_SPEED = 220;
+public final float OBSTACLE_IMMUNITY_TIME = 0.5;
+public final float HIT_SLOWDOWN_TIME = 0.5;
+public final float HIT_SLOWDOWN_FACTOR = 0.55;
+public final int DRONE_CONTACT_DAMAGE = 1;
+public final float DRONE_CONTACT_RADIUS = 24.0f;
 
-final float DIFFICULTY_RAMP_START = 150;
-final float DIFFICULTY_RAMP_END = 1500;
-final float MAX_WORLD_SPEED = 480;
-final float PLAYER_BULLET_SPEED = 900;
-final float ENEMY_BULLET_BASE_SPEED = 260;
+public final float DIFFICULTY_RAMP_START = 150;
+public final float DIFFICULTY_RAMP_END = 1500;
+public final float MAX_WORLD_SPEED = 480;
+public final float PLAYER_BULLET_SPEED = 900;
+public final float ENEMY_BULLET_BASE_SPEED = 260;
 
-final float PHYSICS_DT = 1.0f / 60.0f;
-final int MAX_PHYSICS_STEPS_PER_FRAME = 5;
-final float MAX_FRAMETIME = 0.1f;
-final float DISTANCE_SCORE_SCALE = 0.02f;
-final float GRAVITY_FLASH_FADE_SPEED = 400.0f;
+public final float PHYSICS_DT = 1.0f / 60.0f;
+public final int MAX_PHYSICS_STEPS_PER_FRAME = 5;
+public final float MAX_FRAMETIME = 0.1f;
+public final float DISTANCE_SCORE_SCALE = 0.02f;
+public final float GRAVITY_FLASH_FADE_SPEED = 400.0f;
 
-Player player;
-World world;
-Hud hud;
-Audio audio;
+public Player player;
+public World world;
+public Hud hud;
+public Audio audio;
 
-PImage characterSheet;
-PImage droneSheet;
-PImage droneDeathSheet;
-PImage gravitySphereSprite;
-PImage healthSprite;
+public PImage characterSheet;
+public PImage droneSheet;
+public PImage droneDeathSheet;
+public PImage gravitySphereSprite;
+public PImage healthSprite;
 
-PImage[] idleFrames;
-PImage[] jumpFrames;
-PImage[] crouchFrames;
-PImage[] droneFrames;
-PImage[] droneDeathFrames;
-PImage[] explosionFrames;
-PImage[] obstacleFrames;
-PImage[] propSprites;
+public PImage[] idleFrames;
+public PImage[] jumpFrames;
+public PImage[] crouchFrames;
+public PImage[] droneFrames;
+public PImage[] droneDeathFrames;
+public PImage[] explosionFrames;
+public PImage[] obstacleFrames;
+public PImage[] propSprites;
 
-float worldSpeed;
-float distance;
-float score = 0;
-float comboTimer = 0;
-float hitSlowTimer = 0;
-float gravityFlash = 0;
-float difficulty = 1.0f;
-float accumulator = 0;
+public float worldSpeed;
+public float distance;
+public float score = 0;
+public float comboTimer = 0;
+public float hitSlowTimer = 0;
+public float gravityFlash = 0;
+public float difficulty = 1.0f;
+public float accumulator = 0;
 
-int frameRateSetting = 60;
-int combo = 1;
-int lives = 3;
-int previousFrameMillis;
+public int frameRateSetting = 60;
+public int combo = 1;
+public int lives = 3;
+public int previousFrameMillis;
 
-boolean gameOver = false;
-boolean paused = false;
-boolean jumpKeyHeld = false;
+public boolean gameOver = false;
+public boolean paused = false;
+public boolean jumpKeyHeld = false;
 
 /** Настраивает окно приложения и графический рендерер. */
-void settings() {
+public void settings() {
     size(1280, 720, P2D);
 }
 
 /** Загружает ресурсы и инициализирует начальное состояние приложения. */
-void setup() {
+public void setup() {
     audio = new Audio(this);
 
     gravitySphereSprite = loadImageLogged("gravity_sphere.png");
@@ -149,8 +150,8 @@ void setup() {
     resetGame();
 }
 
-PImage loadImageLogged(String identifier) {
-    PImage image = loadImage(identifier);
+public PImage loadImageLogged(String identifier) {
+    public PImage image = loadImage(identifier);
     if (image == null) {
         println("Не удалось загрузить изображение: " + identifier);
     }
@@ -158,7 +159,7 @@ PImage loadImageLogged(String identifier) {
     return image;
 }
 
-void resetGame() {
+public void resetGame() {
     player = new Player(180, FLOOR_Y - 32);
     world = new World();
     hud = new Hud();
@@ -183,8 +184,8 @@ void resetGame() {
  * Плавно увеличивает сложность и скорость мира в заданном диапазоне дистанции.
  * Ограничение прогресса не позволяет параметрам выйти за пределы после разгона.
  */
-void updateDifficulty() {
-    float t = constrain(
+public void updateDifficulty() {
+    public float t = constrain(
         (distance - DIFFICULTY_RAMP_START) / (DIFFICULTY_RAMP_END - DIFFICULTY_RAMP_START),
         0.0f, 1.0f
     );
@@ -194,7 +195,7 @@ void updateDifficulty() {
     worldSpeed = min(WORLD_BASE_SPEED * (1.0f + t), MAX_WORLD_SPEED);
 }
 
-void onPlayerDamaged() {
+public void onPlayerDamaged() {
     hitSlowTimer = HIT_SLOWDOWN_TIME;
 }
 
@@ -203,10 +204,10 @@ void onPlayerDamaged() {
  * Аккумулятор накапливает прошедшее время, а лимит шагов ограничивает догоняющие
  * обновления после долгой задержки кадра.
  */
-void draw() {
+public void draw() {
 
-    int currentTime = millis();
-    float frameTime = (currentTime - previousFrameMillis) / 1000.0f;
+    public int currentTime = millis();
+    public float frameTime = (currentTime - previousFrameMillis) / 1000.0f;
 
     previousFrameMillis = currentTime;
 
@@ -228,14 +229,14 @@ void draw() {
         if (hitSlowTimer < 0) hitSlowTimer = 0;
     }
 
-    float slowFactor = 1.0f;
+    public float slowFactor = 1.0f;
 
     if (hitSlowTimer > 0) {
         float t = hitSlowTimer / HIT_SLOWDOWN_TIME;
         slowFactor = 1.0f - (1.0f - HIT_SLOWDOWN_FACTOR) * sin(t * HALF_PI);
     }
 
-    float scaledFrameTime = frameTime * slowFactor;
+    public float scaledFrameTime = frameTime * slowFactor;
 
     worldSpeed = WORLD_BASE_SPEED;
     distance += worldSpeed * scaledFrameTime * DISTANCE_SCORE_SCALE;
@@ -286,7 +287,7 @@ void draw() {
 }
 
 /** Отрисовывает текущий экран вне игрового процесса. */
-void drawCurrentScreen() {
+public void drawCurrentScreen() {
     background(12, 16, 24);
 
     if (screen == Screen.MENU)     { drawMenu(); return; }
@@ -297,7 +298,7 @@ void drawCurrentScreen() {
 }
 
 /** Обрабатывает столкновение с препятствием и включает временную неуязвимость. */
-void checkObstacleCollisions() {
+public void checkObstacleCollisions() {
     if (player.isImmune()) return;
 
     for (Obstacle o : world.getObstacles()) {
@@ -311,7 +312,7 @@ void checkObstacleCollisions() {
 }
 
 /** Проверяет контакт с дронами, игнорируя погибших и уже умирающих врагов. */
-void checkDroneCollisions() {
+public void checkDroneCollisions() {
     if (player.isImmune()) return;
 
     for (Entity e : world.getEntities()) {
@@ -325,7 +326,7 @@ void checkDroneCollisions() {
     }
 }
 
-void keyPressed() {
+public void keyPressed() {
     if (key == ESC) {
         key = 0;
         if (!confirmAction.equals("")) {
@@ -364,12 +365,12 @@ void keyPressed() {
 }
 
 /** Проверяет, разрешены ли сейчас управление и игровая симуляция. */
-boolean gameActive() {
+public boolean gameActive() {
     return screen == Screen.GAME && !paused && !gameOver;
 }
 
 /** Сбрасывает состояние удерживаемых клавиш при отпускании. */
-void keyReleased() {
+public void keyReleased() {
     if (isJumpKey()) {
         jumpKeyHeld = false;
     }
@@ -384,27 +385,27 @@ void keyReleased() {
 }
 
 /** Проверяет клавишу прыжка в обеих раскладках и на стрелке вверх. */
-boolean isJumpKey() {
+public boolean isJumpKey() {
     return key == 'w' || key == 'W' || key == 'ц' || key == 'Ц' || key == ' ' || (key == CODED && keyCode == UP);
 }
 
 /** Проверяет клавишу приседания в обеих раскладках и на стрелке вниз. */
-boolean isCrouchKey() {
+public boolean isCrouchKey() {
     return key == 's' || key == 'S' || key == 'ы' || key == 'Ы' || (key == CODED && keyCode == DOWN);
 }
 
 /** Проверяет клавишу движения влево в обеих раскладках и на стрелке. */
-boolean isLeftKey() {
+public boolean isLeftKey() {
     return key == 'a' || key == 'A' || key == 'ф' || key == 'Ф' || (key == CODED && keyCode == LEFT);
 }
 
 /** Проверяет клавишу движения вправо в обеих раскладках и на стрелке. */
-boolean isRightKey() {
+public boolean isRightKey() {
     return key == 'd' || key == 'D' || key == 'в' || key == 'В' || (key == CODED && keyCode == RIGHT);
 }
 
 /** Передаёт нажатие мыши обработчику текущего экрана или игровому действию. */
-void mousePressed() {
+public void mousePressed() {
 
     if (screen == Screen.MENU)     { handleMenuClick(); return; }
     if (screen == Screen.SETTINGS) { handleSettingsClick(); return; }

@@ -1,40 +1,41 @@
+/** Игрок: управление перемещением, гравитацией, столкновениями, анимацией и визуальным следом. */
 class Player {
-    final float BODY_WIDTH = 40;
-    final float STANDING_HEIGHT = 50;
-    final float CROUCH_HEIGHT = 40;
+    public static final float BODY_WIDTH = 40;
+    public static final float STANDING_HEIGHT = 50;
+    public static final float CROUCH_HEIGHT = 40;
 
-    final float MOVE_SPEED = 260; //Скорость горизонтального перемещения
-    final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
-    final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
-    final float DAMAGE_COOLDOWN = 1.0f; //Пауза между получениями урона, сек
+    public static final float MOVE_SPEED = 260; //Скорость горизонтального перемещения
+    public static final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
+    public static final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
+    public static final float DAMAGE_COOLDOWN = 1.0f; //Пауза между получениями урона, сек
 
-    float x;
-    float y;
+    public float x;
+    public float y;
 
-    float velocityY = 0;
+    public float velocityY = 0;
 
-    Direction gravityDirection = Direction.DOWN;
+    public Direction gravityDirection = Direction.DOWN;
 
-    boolean crouching = false;
-    boolean grounded = true;
+    public boolean crouching = false;
+    public boolean grounded = true;
 
-    Animator currentAnimator;
-    Animator idleAnimator;
-    Animator jumpAnimator;
-    Animator crouchAnimator;
-    ArrayList<TrailParticle> trailParticles = new ArrayList<>();
-    float trailSpawnTimer = 0;
-    final float TRAIL_SPAWN_INTERVAL = 0.05;
+    public Animator currentAnimator;
+    public final Animator idleAnimator;
+    public final Animator jumpAnimator;
+    public final Animator crouchAnimator;
+    public final ArrayList<TrailParticle> trailParticles = new ArrayList<>;
+    public float trailSpawnTimer = 0;
+    public static final float TRAIL_SPAWN_INTERVAL = 0.05;
 
-    boolean footstepsActive = false; //Играет ли сейчас звук шагов
+    public boolean footstepsActive = false; //Играет ли сейчас звук шагов
 
-    boolean moveLeft = false; //Зажата ли клавиша движения влево
-    boolean moveRight = false; //Зажата ли клавиша движения вправо
+    public boolean moveLeft = false; //Зажата ли клавиша движения влево
+    public boolean moveRight = false; //Зажата ли клавиша движения вправо
 
-    float immunityTimer = 0; //Оставшееся время неуязвимости после врезания
-    float damageTimer = 0; //Кулдаун получения урона от дронов
+    public float immunityTimer = 0; //Оставшееся время неуязвимости после врезания
+    public float damageTimer = 0; //Кулдаун получения урона от дронов
 
-    Player(float x, float y) {
+    public Player(float x, float y) {
         this.x = x;
         this.y = y;
 
@@ -44,7 +45,8 @@ class Player {
 
         currentAnimator = idleAnimator;
     }
-    void updateTrail(float dt) {
+    /** Создаёт частицы с заданным интервалом и удаляет частицы, исчерпавшие время жизни. */
+    public void updateTrail(float dt) {
         // 1. Спавн новой частицы, если пришло время
         trailSpawnTimer -= dt;
         if (trailSpawnTimer <= 0) {
@@ -75,17 +77,17 @@ class Player {
         }
     }
 
-    void renderTrail() {
+    public void renderTrail() {
         for (TrailParticle p : trailParticles) {
             p.render();
         }
     }
 
-    float bodyHeight() {
+    public float bodyHeight() {
         return crouching ? CROUCH_HEIGHT : STANDING_HEIGHT;
     }
 
-    void update(float deltaTime) {
+    public void update(float deltaTime) {
         float height = bodyHeight();
 
         if (moveLeft) x -= MOVE_SPEED * deltaTime; //Перемещение влево при зажатой клавише
@@ -132,7 +134,7 @@ class Player {
         updateAnimation(deltaTime); //Смена анимации и звука по состоянию игрока
     }
 
-    void updateAnimation(float deltaTime) { //Выбор анимации и звука шагов по состоянию игрока
+    public void updateAnimation(float deltaTime) { //Выбор анимации и звука шагов по состоянию игрока
         if (crouching && grounded) {
             if (currentAnimator != crouchAnimator) {
                 currentAnimator = crouchAnimator;
@@ -162,7 +164,7 @@ class Player {
         updateTrail(deltaTime);
     }
 
-    void jump() {
+    public void jump() {
         if (!grounded) {
             return;
         }
@@ -171,15 +173,15 @@ class Player {
         grounded = false;
     }
 
-    void hitObstacle() { //Врезание в стену, полсекунды иммунитета и проход насквозь
+    public void hitObstacle() { //Врезание в стену, полсекунды иммунитета и проход насквозь
         immunityTimer = OBSTACLE_IMMUNITY_TIME;
     }
 
-    boolean isImmune() { //Проверка неуязвимости
+    public boolean isImmune() { //Проверка неуязвимости
         return immunityTimer > 0;
     }
 
-    void takeDamage(int amount) { //Получение урона, снижает жизни с кулдауном
+    public void takeDamage(int amount) { //Получение урона, снижает жизни с кулдауном
         if (damageTimer > 0 || isImmune()) return;
 
         if (audio != null) audio.playHit(); //Единая точка звука (класс Audio)
@@ -188,7 +190,7 @@ class Player {
         damageTimer = DAMAGE_COOLDOWN; //Кулдаун между получения урона
     }
 
-    void flipGravity() {
+    public void flipGravity() {
         gravityDirection = (gravityDirection == Direction.UP ? Direction.DOWN : Direction.UP);
         grounded = false;
         stopFootsteps();
@@ -196,7 +198,7 @@ class Player {
 
     }
 
-    void crouchKeyPressed() {
+    public void crouchKeyPressed() {
         float oldHeight = bodyHeight();
 
         crouching = !crouching;
@@ -214,21 +216,21 @@ class Player {
         }
     }
 
-    void startFootsteps() {
+    public void startFootsteps() {
         if (footstepsActive || audio == null) return;
 
         audio.startFootsteps();
         footstepsActive = true;
     }
 
-    void stopFootsteps() {
+    public void stopFootsteps() {
         if (!footstepsActive || audio == null) return;
 
         audio.stopFootsteps();
         footstepsActive = false;
     }
 
-    void render() {
+    public void render() {
         noStroke();
 
         // Если активна неуязвимость — включаем мигание

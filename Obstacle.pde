@@ -1,29 +1,27 @@
+/** Препятствие фиксированного размера, перемещающееся вместе с игровым миром. */
 class Obstacle {
-    float x; //Центр стены по X
-    float y; //Центр стены по Y
-    float w; //Толщина стены
-    float h; //Высота стены
-    Animator animator;
+    public float x; //Центр стены по X
+    public final float y; // Центр стены по Y
+    public final float w; // Толщина стены
+    public final float h; // Высота стены
+    public final Animator animator;
 
-
-    Obstacle(float x, float y, float w, float h) {
+    public Obstacle(float x, float y, float w, float h) {
         this.x = x;
         this.y = y;
         this.w = w;
         this.h = h;
-        if (obstacleFrames != null) {
-            animator = new Animator(obstacleFrames, 60);
-        }
+        animator = obstacleFrames == null ? null : new Animator(obstacleFrames, 60);
     }
 
-    void update(float deltaTime) {
+    public void update(float deltaTime) {
         x -= worldSpeed * deltaTime; //Стена едет влево вместе с миром
         if (animator != null) {
             animator.update();   // крутим кадры
         }
     }
 
-    boolean overlaps(Player p) { //Наложение прямоугольника стены и прямоугольника игрока
+    public boolean overlaps(Player p) { //Наложение прямоугольника стены и прямоугольника игрока
         float px = p.x - p.BODY_WIDTH / 2;
         float py = p.y - p.bodyHeight() / 2;
 
@@ -31,11 +29,11 @@ class Obstacle {
             && py < y + h / 2 && py + p.bodyHeight() > y - h / 2;
     }
 
-    boolean isOffScreen() { //Стена полностью уехала за левый край
+    public boolean isOffScreen() { //Стена полностью уехала за левый край
         return x + w / 2 < 0;
     }
 
-    void render() {
+    public void render() {
         if (animator != null && animator.getCurrentFrame() != null) {
             noStroke();
             fill(100, 200, 255, 60);

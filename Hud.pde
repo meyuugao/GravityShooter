@@ -1,7 +1,8 @@
+/** Отображение игровых показателей и состояния забега. */
 class Hud {
-    int killCount = 0; //Счётчик убитых врагов
+    public int killCount = 0; //Счётчик убитых врагов
 
-    void addKill() { //Увеличение счётчика убийств
+    public void addKill() { //Увеличение счётчика убийств
         killCount++;
         // TODO(combo): точка расширения — hud.addCombo() при убийстве; механика combo не реализована
     }
@@ -10,24 +11,24 @@ class Hud {
     // Механика не реализована: combo всегда 1, строка в HUD зарезервирована.
     // План: addCombo() поднимает combo и сбрасывает таймер окна; updateCombo(deltaTime)
     // вызывается из draw() и возвращает combo к 1 по истечении окна.
-    void addCombo() {
+    public void addCombo() {
         // combo = min(combo + 1, MAX_COMBO); comboWindow = COMBO_WINDOW_SECONDS;
     }
 
-    void updateCombo(float deltaTime) {
+    public void updateCombo(float deltaTime) {
         // if (comboWindow > 0) { comboWindow -= deltaTime; if (comboWindow <= 0) combo = 1; }
     }
 
-    void draw() {
+    public void draw() {
         fill(255);
         textSize(20);
         noStroke();
-    
+
         text("SPACE / UP - Jump", 115, 45);
         text("DOWN / S - Crouch", 115, 70);
         text("A/D or Arrows - Move", 325, 45);
         text("RMB - Change gravity", 325, 70);
-        
+
         textSize(18);
         text("Dist: " + nf(distance, 1, 1) + " m", 77, 125);
         text("Score: " + round(score), 68, 150);
@@ -64,18 +65,18 @@ class Hud {
 }
 
 // ================== РИСОВАНИЕ GAMEOVER ==================
-void drawGameOver() {
+public void drawGameOver() {
     background(0, 0, 0, 220);
     fill(255, 60, 80);
     textAlign(CENTER, CENTER);
     textSize(64);
     text("GAME OVER", width/2, height/2 - 120);
-    
+
     fill(255);
     textSize(28);
     text("Дистанция: " + nf(distance, 1, 1) + " m", width/2, height/2 - 30);
     text("Очки: " + round(score), width/2, height/2 + 10);
-      
+
     textSize(20);
     fill(180);
     textAlign(CENTER, CENTER);

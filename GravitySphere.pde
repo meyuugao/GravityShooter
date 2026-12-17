@@ -1,23 +1,24 @@
+/** Подбираемый объект, позволяющий игроку изменить направление гравитации. */
 class GravitySphere extends Entity {
-    final float ROTATION_SPEED = 2.2f;
-    float spin;
+    public static final float ROTATION_SPEED = 2.2f;
+    public float spin;
 
-    GravitySphere(float x, float y) {
+    public GravitySphere(float x, float y) {
         super(x, y, 16, 1);
         spin = random(TWO_PI);
     }
 
-    void update(float deltaTime) {
+    public void update(float deltaTime) {
         x -= worldSpeed * deltaTime;
         spin += ROTATION_SPEED * deltaTime;
     }
 
     /** Помечает сферу использованной, чтобы мир удалил её при очистке сущностей. */
-    void use() {
+    public void use() {
         alive = false;
     }
 
-    void render() {
+    public void render() {
         if (gravitySphereSprite != null) {
             noStroke();
             fill(120, 180, 255, 70);

@@ -1,12 +1,12 @@
 class Animator {
-    final PImage[] frames;
-    final int frameDelay;
-    final boolean loop;
+    public final PImage[] frames;
+    public final int frameDelay;
+    public final boolean loop;
 
-    int frameIndex = 0;
-    int animationTimer = 0;
+    public int frameIndex = 0;
+    public int animationTimer = 0;
 
-    Animator(PImage[] frames, int frameDelay) {
+    public Animator(PImage[] frames, int frameDelay) {
         this(frames, frameDelay, true);
     }
 
@@ -16,7 +16,7 @@ class Animator {
      * @param frameDelay задержка между кадрами в миллисекундах
      * @param loop true для циклического воспроизведения
      */
-    Animator(PImage[] frames, int frameDelay, boolean loop) {
+    public Animator(PImage[] frames, int frameDelay, boolean loop) {
         this.frames = frames;
         this.frameDelay = frameDelay;
         this.loop = loop;
@@ -28,7 +28,7 @@ class Animator {
      * Отсчёт следующей задержки начинается с момента переключения, поэтому
      * просадка FPS не вызывает ускоренного проигрывания пропущенных кадров.
      */
-    void update() {
+    public void update() {
         if (!loop && frameIndex == frames.length - 1) return;
 
         if (millis() - animationTimer >= frameDelay) {
@@ -41,16 +41,16 @@ class Animator {
         }
     }
 
-    PImage getCurrentFrame() {
+    public PImage getCurrentFrame() {
         return frames[frameIndex];
     }
 
-    void reset() {
+    public void reset() {
         frameIndex = 0;
         animationTimer = millis();
     }
 
-    boolean isFinished() {
+    public boolean isFinished() {
         return !loop && frameIndex == frames.length - 1;
     }
 }

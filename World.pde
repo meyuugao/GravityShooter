@@ -1,5 +1,6 @@
+/** Состояние и симуляция игрового мира: сущности, препятствия, декорации и отложенное добавление объектов. */
 class World {
-    void spawnProp() {
+    public void spawnProp() {
         if (propSprites == null || propSprites.length == 0) return;
 
         PImage sprite = propSprites[(int) random(propSprites.length)];
@@ -28,40 +29,38 @@ class World {
         props.add(new Prop(x, y, sprite, w, h, parallax, !toFloor, isFar));
     }
 
-    ArrayList<Prop> props = new ArrayList<>();
-    float propTimer;
-    final float PROP_MIN_INTERVAL = 0.7;   // пауза между декорациями
-    final float PROP_MAX_INTERVAL = 2.8;
-    
-    final float SPAWN_MIN_INTERVAL = 5; //Минимальная пауза между спавнами
-    final float SPAWN_MAX_INTERVAL = 8; //Максимальная пауза между спавнами
+    public final ArrayList<Prop> props = new ArrayList<>();
+    public float propTimer;
+    public static final float PROP_MIN_INTERVAL = 0.7;   // пауза между декорациями
+    public static final float PROP_MAX_INTERVAL = 2.8;
 
-    final float SPAWN_OFFSET_X = 40; //Спавн за правым краем экрана
-    final float SPAWN_MARGIN_Y = 60; //Отступ спавна от пола и потолка
+    public static final float SPAWN_MIN_INTERVAL = 5; //Минимальная пауза между спавнами
+    public static final float SPAWN_MAX_INTERVAL = 8; //Максимальная пауза между спавнами
 
-    final float OBSTACLE_MIN_INTERVAL = 2; //Минимальная пауза между препятствиями
-    final float OBSTACLE_MAX_INTERVAL = 4; //Максимальная пауза между препятствиями
-    final float OBSTACLE_WIDTH = 30; //Единая толщина всех стен
-    final float OBSTACLE_JUMPABLE_MIN_H = 60; //Минимальная высота перепрыгиваемой стены
-    final float OBSTACLE_JUMPABLE_MAX_H = 100; //Максимальная высота перепрыгиваемой стены
-    final float OBSTACLE_TALL_MIN_H = 150; //Минимальная высота неперепрыгиваемой стены
-    final float OBSTACLE_TALL_MAX_H = 280; //Максимальная высота неперепрыгиваемой стены
-    final float SPHERE_X_RADIUS = 120; //Разброс сферы по X от стены
-    final float SPHERE_OFFSET = 45; //Отступ сферы от линии пола или потолка, вне поля забега
+    public static final float SPAWN_OFFSET_X = 40; //Спавн за правым краем экрана
+    public static final float SPAWN_MARGIN_Y = 60; //Отступ спавна от пола и потолка
 
-    ArrayList<Entity> entities; //Все живые сущности мира
-    ArrayList<Entity> pendingEntities; //Сущности (пули, взрывы), созданные во время обхода entities: добавляются только после обхода (иначе ConcurrentModificationException)
-    ArrayList<Obstacle> obstacles; //Все активные стены
+    public static final float OBSTACLE_MIN_INTERVAL = 2; //Минимальная пауза между препятствиями
+    public static final float OBSTACLE_MAX_INTERVAL = 4; //Максимальная пауза между препятствиями
+    public static final float OBSTACLE_WIDTH = 30; //Единая толщина всех стен
+    public static final float OBSTACLE_JUMPABLE_MIN_H = 60; //Минимальная высота перепрыгиваемой стены
+    public static final float OBSTACLE_JUMPABLE_MAX_H = 100; //Максимальная высота перепрыгиваемой стены
+    public static final float OBSTACLE_TALL_MIN_H = 150; //Минимальная высота неперепрыгиваемой стены
+    public static final float OBSTACLE_TALL_MAX_H = 280; //Максимальная высота неперепрыгиваемой стены
+    public static final float SPHERE_X_RADIUS = 120; //Разброс сферы по X от стены
+    public static final float SPHERE_OFFSET = 45; //Отступ сферы от линии пола или потолка, вне поля забега
 
-    float spawnTimer; //Таймер до следующего спавна
-    float obstacleTimer; //Таймер до следующего препятствия
+    public final ArrayList<Entity> entities; //Все живые сущности мира
+    public final ArrayList<Entity> pendingEntities; //Сущности (пули, взрывы), созданные во время обхода entities: добавляются только после обхода (иначе ConcurrentModificationException)
+    public final ArrayList<Obstacle> obstacles; //Все активные стены
 
+    public float spawnTimer; //Таймер до следующего спавна
+    public float obstacleTimer; //Таймер до следующего препятствия
 
-    World() {
+    public World() {
         entities = new ArrayList<Entity>();
         pendingEntities = new ArrayList<Entity>();
         obstacles = new ArrayList<Obstacle>();
-        props = new ArrayList<Prop>();
 
         spawnTimer = random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
         obstacleTimer = random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
@@ -72,7 +71,7 @@ class World {
         spawnProp();   // и ещё одну — чтобы сцена не была пустой на старте
     }
 
-    void update(float deltaTime) { //Логика мира: спавн, обновление и очистка сущностей
+    public void update(float deltaTime) { //Логика мира: спавн, обновление и очистка сущностей
         spawnTimer -= deltaTime;
 
         if (spawnTimer <= 0) { //Пора заспавнить нового дрона
@@ -124,14 +123,14 @@ class World {
         }
     }
 
-    void spawnDrone() { //Создание дрона за правым краем экрана
+    public void spawnDrone() { //Создание дрона за правым краем экрана
         float x = width + SPAWN_OFFSET_X;
         float y = random(CEILING_Y + SPAWN_MARGIN_Y, FLOOR_Y - SPAWN_MARGIN_Y);
 
         entities.add(new Drone(x, y));
     }
 
-    void spawnObstacle() { //Процедурная генерация стены: приклеена к полу или потолку
+    public void spawnObstacle() { //Процедурная генерация стены: приклеена к полу или потолку
         float h = random(1) < 0.5 //Половина стен перепрыгивается, половина нет
             ? random(OBSTACLE_JUMPABLE_MIN_H, OBSTACLE_JUMPABLE_MAX_H)
             : random(OBSTACLE_TALL_MIN_H, OBSTACLE_TALL_MAX_H);
@@ -155,7 +154,7 @@ class World {
         }
     }
 
-    void firePlayerBullet(float x, float y) { //Пуля игрока: летит от игрока в сторону клика
+    public void firePlayerBullet(float x, float y) { //Пуля игрока: летит от игрока в сторону клика
         float dx = x - player.x;
         float dy = y - player.y;
         float len = max(dist(x, y, player.x, player.y), 1.0f);
@@ -164,28 +163,30 @@ class World {
         addBullet(new Bullet(player.x, player.y, dx / len * speed, dy / len * speed, BulletOwner.PLAYER)); //Через очередь: единая точка добавления сущностей
     }
 
-    void addBullet(Bullet b) { //Безопасное добавление: сущность копится в очереди и попадает в entities после обхода (CME-защита)
+    public void addBullet(Bullet b) { //Безопасное добавление: сущность копится в очереди и попадает в entities после обхода (CME-защита)
         pendingEntities.add(b);
     }
 
-    void addExplosion(Explosion e) { //То же для взрывов, созданных при обработке попаданий
+    public void addExplosion(Explosion e) { //То же для взрывов, созданных при обработке попаданий
         pendingEntities.add(e);
     }
 
-    void flushPendingEntities() { //Перенос отложенных сущностей в общий список — вызывается вне циклов обхода entities
+    /** Переносит отложенные сущности после обхода списка, предотвращая ConcurrentModificationException. */
+    public void flushPendingEntities() { //Перенос отложенных сущностей в общий список — вызывается вне циклов обхода entities
         if (pendingEntities.isEmpty()) return;
 
         entities.addAll(pendingEntities);
         pendingEntities.clear();
     }
 
-    void onEnemyKilled(Entity e) { //Единый контракт убийства врага: взрыв + звук + счёт. Вызывать после takeDamage при !alive
+    public void onEnemyKilled(Entity e) { //Единый контракт убийства врага: взрыв + звук + счёт. Вызывать после takeDamage при !alive
         addExplosion(new Explosion(e.x, e.y)); //Взрыв через очередь: entities нельзя менять во время обхода
         audio.playExplosion();
         hud.addKill();
     }
 
-    void updateBullets(float deltaTime) { //Движение пуль и проверка попаданий
+    /** Обновляет снаряды отдельно от общего цикла сущностей, чтобы безопасно удалять попадания. */
+    public void updateBullets(float deltaTime) { //Движение пуль и проверка попаданий
         for (int i = entities.size() - 1; i >= 0; i--) {
             Entity e = entities.get(i);
 
@@ -222,9 +223,8 @@ class World {
             }
         }
     }
-    
 
-    Obstacle obstacleAt(float x, float y) { //Поиск стены под точкой, для кликов
+    public Obstacle obstacleAt(float x, float y) { //Поиск стены под точкой, для кликов
         for (Obstacle o : obstacles) {
             if (abs(x - o.x) <= o.w / 2 && abs(y - o.y) <= o.h / 2) {
                 return o;
@@ -234,21 +234,21 @@ class World {
         return null;
     }
 
-    ArrayList<Entity> getEntities() { //Список сущностей для проверки кликов
+    public ArrayList<Entity> getEntities() { //Список сущностей для проверки кликов
         return entities;
     }
 
-    ArrayList<Obstacle> getObstacles() { //Список стен для проверки столкновений
+    public ArrayList<Obstacle> getObstacles() { //Список стен для проверки столкновений
         return obstacles;
     }
 
-    void draw() { //Отрисовка геометрии мира
+    public void draw() { //Отрисовка геометрии мира
         noStroke();
         fill(35, 43, 55);
 
         rect(width / 2, CEILING_Y / 2, width, CEILING_Y);
         rect(width / 2, (FLOOR_Y + height) / 2, width, height - FLOOR_Y);
-        
+
         for (Prop p : props) {
             p.render();
         }
@@ -264,7 +264,7 @@ class World {
         line(0, FLOOR_Y, width, FLOOR_Y);
     }
 
-    void renderEntities() { //Отдельный слой сущностей, рисуется поверх всего остального
+    public void renderEntities() { //Отдельный слой сущностей, рисуется поверх всего остального
         for (Entity e : entities) {
             if (e.isDead()) continue;
 

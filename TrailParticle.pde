@@ -1,30 +1,31 @@
+/** Неподвижная частица визуального следа игрока с ограниченным временем жизни. */
 class TrailParticle {
-    final float x;
-    final float y;
-    final float size;
-    float age = 0;
-    final float lifetime = 0.35f;
-    final float SIZE_REDUCTION_FACTOR = 0.4f;
-    final color c;
+    public final float x;
+    public final float y;
+    public final float size;
+    public float age = 0;
+    public static final float LIFETIME = 0.35f;
+    public static final float SIZE_REDUCTION_FACTOR = 0.4f;
+    public final color c;
 
-    TrailParticle(float x, float y, float size, color c) {
+    public TrailParticle(float x, float y, float size, color c) {
         this.x = x;
         this.y = y;
         this.size = size;
         this.c = c;
     }
 
-    void update(float dt) {
+    public void update(float dt) {
         age += dt;
     }
 
-    boolean isDead() {
-        return age >= lifetime;
+    public boolean isDead() {
+        return age >= LIFETIME;
     }
 
     /** Уменьшает размер и прозрачность частицы пропорционально прошедшей доле её жизни. */
-    void render() {
-        float progress = age / lifetime;
+    public void render() {
+        float progress = age / LIFETIME;
         float alpha = 255 * (1.0f - progress);
         float currentSize = size * (1.0f - progress * SIZE_REDUCTION_FACTOR);
 

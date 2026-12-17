@@ -1,30 +1,31 @@
+/** Противник, который перемещается относительно игрока, удерживает высоту и периодически стреляет. */
 class Drone extends Entity {
-    final float MIN_DRIFT_SPEED = 160; //Минимальная скорость подлёта справа
-    final float MAX_DRIFT_SPEED = 280; //Максимальная скорость подлёта справа
-    final float WOBBLE_MAX = 100; //Размах рысканья влево-вправо в зоне кружения
-    final float MIN_ANCHOR_RADIUS = 100; //Минимальный горизонтальный радиус кружения над игроком
-    final float MAX_ANCHOR_RADIUS = 180; //Максимальный горизонтальный радиус кружения над игроком
-    final float SCREEN_LEFT_LIMIT = 80; //Ближайшая к левому краю позиция дрона
-    final float HOVER_FOLLOW_SPEED = 3.0f; //Скорость слежения дрона за высотой игрока
-    final float FIRE_MIN_INTERVAL = 2.2; //Минимальная пауза между выстрелами дрона, сек
-    final float FIRE_MAX_INTERVAL = 3.6; //Максимальная пауза между выстрелами дрона, сек
+    public static final float MIN_DRIFT_SPEED = 160; //Минимальная скорость подлёта справа
+    public static final float MAX_DRIFT_SPEED = 280; //Максимальная скорость подлёта справа
+    public static final float WOBBLE_MAX = 100; //Размах рысканья влево-вправо в зоне кружения
+    public static final float MIN_ANCHOR_RADIUS = 100; //Минимальный горизонтальный радиус кружения над игроком
+    public static final float MAX_ANCHOR_RADIUS = 180; //Максимальный горизонтальный радиус кружения над игроком
+    public static final float SCREEN_LEFT_LIMIT = 80; //Ближайшая к левому краю позиция дрона
+    public static final float HOVER_FOLLOW_SPEED = 3.0f; //Скорость слежения дрона за высотой игрока
+    public static final float FIRE_MIN_INTERVAL = 2.2; //Минимальная пауза между выстрелами дрона, сек
+    public static final float FIRE_MAX_INTERVAL = 3.6; //Максимальная пауза между выстрелами дрона, сек
 
-    float driftSpeed; //Скорость подлёта вместе с миром
-    float anchorRadius; //Персональный горизонтальный радиус кружения
-    float hoverGap; //На сколько дрон держится выше игрока относительно гравитации
-    float baseY; //Средняя высота, вокруг неё покачивание
-    float bobAmplitude; //Амплитуда покачивания по вертикали
-    float bobSpeed; //Скорость фазы покачивания
-    float bobPhase; //Текущая фаза покачивания
+    public final float driftSpeed; // Скорость подлёта вместе с миром
+    public final float anchorRadius; // Персональный горизонтальный радиус кружения
+    public final float hoverGap; // На сколько дрон держится выше игрока относительно гравитации
+    public float baseY; //Средняя высота, вокруг неё покачивание
+    public float bobAmplitude; //Амплитуда покачивания по вертикали
+    public float bobSpeed; //Скорость фазы покачивания
+    public float bobPhase; //Текущая фаза покачивания
 
-    float turnTimer; //Таймер до перегенерации параметров движения
-    float fireTimer; //Таймер до следующего выстрела
+    public float turnTimer; //Таймер до перегенерации параметров движения
+    public float fireTimer; //Таймер до следующего выстрела
 
-    Animator animator;
-    Animator deathAnimator;
+    public Animator animator;
+    public final Animator deathAnimator;
     //isDying наследуется от Entity — затенённое поле здесь давало двойной килл: фильтры читали Entity.isDying, а Drone писал в своё
 
-    Drone(float x, float y) {
+    public Drone(float x, float y) {
         super(x, y, 12, 1);
 
         driftSpeed = random(MIN_DRIFT_SPEED, MAX_DRIFT_SPEED);
@@ -36,17 +37,15 @@ class Drone extends Entity {
         fireTimer = random(FIRE_MIN_INTERVAL, FIRE_MAX_INTERVAL);
 
         randomizeMovement();
-        
+
         turnTimer = random(0.8, 2.5);
         if (droneFrames != null) {
             animator = new Animator(droneFrames, 100);
         }
-        if (droneDeathFrames != null) {
-            deathAnimator = new Animator(droneDeathFrames, 80, false);
-        }
+        deathAnimator = droneDeathFrames == null ? null : new Animator(droneDeathFrames, 80, false);
     }
     @Override
-    void takeDamage(int amount) {
+    public void takeDamage(int amount) {
         super.takeDamage(amount); // Вызываем базовый метод (уменьшает hp)
 
         // Если здоровье упало до 0 и мы еще не в процессе смерти
@@ -60,20 +59,20 @@ class Drone extends Entity {
     }
 
     @Override
-    boolean isDead() {
+    public boolean isDead() {
         if (isDying) {
             return animator == null || animator.isFinished();
         }
         return false; // Пока isDying == false, он не удаляется
     }
 
-    void randomizeMovement() { //Разовая перегенерация параметров движения
+    public void randomizeMovement() { //Разовая перегенерация параметров движения
         vx = random(-WOBBLE_MAX, WOBBLE_MAX);
         bobAmplitude = random(10, 24);
         bobSpeed = random(2.5, 6.0);
     }
 
-    void update(float deltaTime) {
+    public void update(float deltaTime) {
         if (animator != null) {
             animator.update();
         }
@@ -87,7 +86,7 @@ class Drone extends Entity {
             randomizeMovement();
             turnTimer = random(0.8, 2.5);
         }
-        
+
         float leftBound = max(player.x - anchorRadius, SCREEN_LEFT_LIMIT);
         float rightBound = player.x + anchorRadius;
 
@@ -115,11 +114,11 @@ class Drone extends Entity {
         baseY = constrain(baseY, CEILING_Y + 30, FLOOR_Y - 30); //Дрон не прижимается к линиям пола и потолка
     }
 
-    float gravityDirectionSide() { //Знак стороны зависания: при обычной гравитации дрон сверху, при перевёрнутой снизу
+    public float gravityDirectionSide() { //Знак стороны зависания: при обычной гравитации дрон сверху, при перевёрнутой снизу
         return player.gravityDirection == Direction.DOWN ? 1 : -1;
     }
 
-    void fireAtPlayer() { //Выстрел по игроку: скорость растёт со сложностью
+    public void fireAtPlayer() { //Выстрел по игроку: скорость растёт со сложностью
         float dx = player.x - x;
         float dy = player.y - y;
         float len = max(dist(x, y, player.x, player.y), 1.0f); //Защита от нулевой дистанции
@@ -128,7 +127,7 @@ class Drone extends Entity {
         world.addBullet(new Bullet(x, y, dx / len * speed, dy / len * speed, BulletOwner.ENEMY));
     }
 
-    void render() {
+    public void render() {
         noStroke();
 
         if (animator != null && animator.getCurrentFrame() != null) {
