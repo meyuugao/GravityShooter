@@ -112,8 +112,6 @@ class Player {
 
         float top = y - height / 2;
         float bottom = y + height / 2;
-        
-         
 
         if (top <= CEILING_Y) {
             y = CEILING_Y + height / 2;
