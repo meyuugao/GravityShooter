@@ -28,19 +28,19 @@ class Explosion extends Entity {
     public void render() {
         if (animator == null || animator.getCurrentFrame() == null) return;
 
-        pushMatrix();
-        translate(x, y);
-        imageMode(CENTER);
+        app.pushMatrix();
+        app.translate(x, y);
+        app.imageMode(PConstants.CENTER);
 
         float progress = animator.frames.length > 1
             ? (float) animator.frameIndex / (animator.frames.length - 1)
             : 1.0f;
         float alpha = 255 * (1.0f - progress);
 
-        tint(255, alpha);
-        image(animator.getCurrentFrame(), 0, 0, RENDER_SIZE, RENDER_SIZE);
-        noTint();
-        popMatrix();
+        app.tint(255, alpha);
+        app.image(animator.getCurrentFrame(), 0, 0, RENDER_SIZE, RENDER_SIZE);
+        app.noTint();
+        app.popMatrix();
     }
 
     @Override
