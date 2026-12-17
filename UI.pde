@@ -13,10 +13,7 @@ public Screen screen = Screen.MENU;
 public Screen settingsReturnScreen = Screen.MENU;
 public ConfirmAction confirmAction = ConfirmAction.NONE;
 
-public float brightnessLevel = 1.0;
-public float volumeLevel = 0.7;
 public SettingsSlider activeSlider = SettingsSlider.NONE;
-public int currentPreset = 0;
 
 /** Кнопка интерфейса с координатами и размерами, заданными долями окна. */
 class Button {
@@ -127,15 +124,15 @@ public void drawSettingsScreen() {
     float y    = height * 0.32;
     float rowH = height * 0.09;
 
-    drawSliderRow("Яркость", brightnessLevel, cx, y);
+    drawSliderRow("Яркость", gameSettings.getBrightness(), cx, y);
     y += rowH;
 
-    drawSliderRow("Громкость", volumeLevel, cx, y);
+    drawSliderRow("Громкость", gameSettings.getVolume(), cx, y);
     y += rowH * 1.2;
 
     fill(200);
     textSize(height * 0.028);
-    text("Размер окна: " + presetNames[currentPreset], cx, y);
+    text("Размер окна: " + presetNames[gameSettings.getWindowPreset()], cx, y);
     y += rowH * 0.7;
 
     drawPresetButtons(cx, y);
@@ -311,7 +308,7 @@ public void drawPresetButtons(float cx, float y) {
             && mouseY > y - bh/2 && mouseY < y + bh/2;
 
         noStroke();
-        fill(i == currentPreset ? color(0, 200, 170) : (hov ? color(60, 80, 110) : color(30, 40, 60)));
+        fill(i == gameSettings.getWindowPreset() ? color(0, 200, 170) : (hov ? color(60, 80, 110) : color(30, 40, 60)));
         rect(bx, y, bw, bh, 8);
         stroke(0, 255, 200, 160);
         strokeWeight(2);
@@ -350,13 +347,13 @@ public void handleSettingsClick() {
 
     if (sliderClicked(cx, y)) {
         activeSlider = SettingsSlider.BRIGHTNESS;
-        brightnessLevel = sliderValueAt(cx);
+        gameSettings.setBrightness(sliderValueAt(cx));
     }
     y += rowH;
 
     if (sliderClicked(cx, y)) {
         activeSlider = SettingsSlider.VOLUME;
-        volumeLevel = sliderValueAt(cx);
+        gameSettings.setVolume(sliderValueAt(cx));
     }
     y += rowH * 1.2;
 
@@ -371,8 +368,9 @@ public void handleSettingsClick() {
         float bx = startX + i * (bw + gap);
         if (mouseX > bx - bw/2 && mouseX < bx + bw/2
             && mouseY > y - bh/2 && mouseY < y + bh/2) {
-            currentPreset = i;
+            gameSettings.setWindowPreset(i);
             surface.setSize(windowPresets[i][0], windowPresets[i][1]);
+            gameSettings.save();
         }
     }
 
@@ -397,19 +395,20 @@ public void mouseDragged() {
     float cx = width/2;
 
     if (activeSlider == SettingsSlider.BRIGHTNESS) {
-        brightnessLevel = sliderValueAt(cx);
+        gameSettings.getBrightness() = sliderValueAt(cx);
     } else if (activeSlider == SettingsSlider.VOLUME) {
-        volumeLevel = sliderValueAt(cx);
+        gameSettings.getVolume() = sliderValueAt(cx);
     }
 }
 
 public void mouseReleased() {
     activeSlider = SettingsSlider.NONE;
+    gameSettings.save();
 }
 
 /** Применяет нелинейное затемнение: низкие значения яркости влияют сильнее. */
 public void applyBrightness() {
-    float b = constrain(brightnessLevel, 0.25, 1.0);
+    float b = constrain(gameSettings.getBrightness(), 0.25, 1.0);
     if (b < 1.0) {
         float darkness = pow(1 - b, 0.6);
         noStroke();
