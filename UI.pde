@@ -402,7 +402,6 @@ void mouseDragged() {
         brightnessLevel = sliderValueAt(cx);
     } else if (activeSlider.equals("volume")) {
         volumeLevel = sliderValueAt(cx);
-
     }
 }
 
