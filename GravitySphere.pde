@@ -1,17 +1,18 @@
 class GravitySphere extends Entity {
-    float spin = 0;   // угол вращения спрайта
+    float spin;
 
     GravitySphere(float x, float y) {
         super(x, y, 16, 1);
-        spin = random(TWO_PI);   // у каждой сферы — свой случайный старт
+        spin = random(TWO_PI);
     }
 
     void update(float deltaTime) {
         x -= worldSpeed * deltaTime;
-        spin += 2.2 * deltaTime;   // медленно вращается (≈0.35 об/сек)
+        spin += 2.2f * deltaTime;
     }
 
-    void use() {           // сфера исчезает после применения
+    /** Помечает сферу использованной, чтобы мир удалил её при очистке сущностей. */
+    void use() {
         alive = false;
     }
 
@@ -19,8 +20,8 @@ class GravitySphere extends Entity {
         if (gravitySphereSprite != null) {
             noStroke();
             fill(120, 180, 255, 70);
-            circle(x, y, radius * 3.2);
-            float size = radius * 2.6;
+            circle(x, y, radius * 3.2f);
+            float size = radius * 2.6f;
 
             pushMatrix();
             translate(x, y);
@@ -31,7 +32,6 @@ class GravitySphere extends Entity {
             return;
         }
 
-        // ▶ Запасной вариант — старый фиолетовый кружок с ореолом
         noStroke();
         fill(150, 120, 255);
         ellipse(x, y, radius * 2, radius * 2);
