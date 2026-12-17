@@ -38,9 +38,9 @@ class Player {
         this.x = x;
         this.y = y;
 
-        idleAnimator = new Animator(idleFrames, 150); //Смена кадра каждые 150 мс
-        jumpAnimator = new Animator(jumpFrames, 100);
-        crouchAnimator = new Animator(crouchFrames, 100);
+        idleAnimator = idleFrames == null ? null : new Animator(idleFrames, 150);
+        jumpAnimator = jumpFrames == null ? null : new Animator(jumpFrames, 100);
+        crouchAnimator = crouchFrames == null ? null : new Animator(crouchFrames, 100);
 
         currentAnimator = idleAnimator;
     }
