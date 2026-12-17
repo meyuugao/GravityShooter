@@ -5,7 +5,6 @@ class Animator {
 
     int frameIndex = 0;
     int animationTimer = 0;
-    boolean isPlaying = true;
 
     Animator(PImage[] frames, int frameDelay) {
         this(frames, frameDelay, true);
@@ -19,12 +18,11 @@ class Animator {
     }
 
     /**
-     * Advances at most one frame when its delay has elapsed.
-     * The timer is reset to the current time, so a slow frame does not trigger
-     * a burst of animation-frame advances on the next update.
+     * Переключает не более одного кадра за вызов.
+     * Отсчёт следующей задержки начинается с момента переключения, поэтому
+     * просадка FPS не вызывает ускоренного проигрывания пропущенных кадров.
      */
     void update() {
-        if (!isPlaying || frames == null || frames.length == 0) return;
         if (!loop && frameIndex == frames.length - 1) return;
 
         if (millis() - animationTimer >= frameDelay) {
@@ -38,7 +36,6 @@ class Animator {
     }
 
     PImage getCurrentFrame() {
-        if (frames == null || frames.length == 0) return null;
         return frames[frameIndex];
     }
 
@@ -48,7 +45,6 @@ class Animator {
     }
 
     boolean isFinished() {
-        if (frames == null || frames.length == 0) return true;
         return !loop && frameIndex == frames.length - 1;
     }
 }
