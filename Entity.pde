@@ -3,6 +3,7 @@
  * Конкретные сущности определяют обновление и отрисовку.
  */
 abstract class Entity {
+    protected final PApplet app;
     public final float radius;
 
     public float x;
@@ -14,7 +15,8 @@ abstract class Entity {
     /** Текущее состояние жизненного цикла сущности. */
     public EntityState state = EntityState.ALIVE;
 
-    public Entity(float x, float y, float radius, int hp) {
+    public Entity(PApplet app, float x, float y, float radius, int hp) {
+        this.app = app;
         this.x = x;
         this.y = y;
         this.radius = radius;
