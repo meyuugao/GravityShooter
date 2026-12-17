@@ -16,7 +16,7 @@ class Drone extends Entity {
     public final Animator deathAnimator;
     private final Player player;
     private final RunState runState;
-    private final World world;
+    private final BulletSink bulletSink;
 
     public Animator animator;
 
@@ -27,11 +27,11 @@ class Drone extends Entity {
     public float turnTimer; // Таймер до перегенерации параметров движения
     public float fireTimer; // Таймер до следующего выстрела
 
-    public Drone(PApplet app, float x, float y, Player player, RunState runState, World world, PImage[] droneFrames, PImage[] droneDeathFrames) {
+    public Drone(PApplet app, float x, float y, Player player, RunState runState, BulletSink bulletSink, PImage[] droneFrames, PImage[] droneDeathFrames) {
         super(app, x, y, 12, 1);
         this.player = player;
         this.runState = runState;
-        this.world = world;
+        this.bulletSink = bulletSink;
 
         driftSpeed = app.random(MIN_DRIFT_SPEED, MAX_DRIFT_SPEED);
         anchorRadius = app.random(MIN_ANCHOR_RADIUS, MAX_ANCHOR_RADIUS);
@@ -126,8 +126,8 @@ class Drone extends Entity {
         float dy = player.getY() - y;
         float len = app.max(app.dist(x, y, player.getX(), player.getY()), 1.0f); //Защита от нулевой дистанции
 
-        float speed = World.ENEMY_BULLET_BASE_SPEED * runState.getDifficulty(); //Скорость пули врага растёт со сложностью
-        world.addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, BulletOwner.ENEMY));
+        float speed = ENEMY_BULLET_BASE_SPEED * runState.getDifficulty(); //Скорость пули врага растёт со сложностью
+        bulletSink.addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, BulletOwner.ENEMY));
     }
 
     public void render() {
@@ -142,8 +142,8 @@ class Drone extends Entity {
             if (state == EntityState.DYING) {
                 float progress = 0;
                 // Вычисляем прогресс от 0.0 (начало) до 1.0 (конец)
-                if (deathAnimator != null && deathAnimator.frames != null && deathAnimator.frames.length > 1) {
-                    progress = (float) deathAnimator.frameIndex / (deathAnimator.frames.length - 1);
+                if (deathAnimator != null && deathAnimator.getFrameCount() > 1) {
+                    progress = (float) deathAnimator.getFrameIndex() / (deathAnimator.getFrameCount() - 1);
                 } else {
                     progress = 1.0; // Если кадр всего один, сразу исчезает
                 }
