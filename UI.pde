@@ -378,7 +378,7 @@ void handleSettingsClick() {
         }
     }
 
-    if (!settingsReturnScreen == Screen.GAME && btnBackToMenu.clicked()) {
+    if (settingsReturnScreen != Screen.GAME && btnBackToMenu.clicked()) {
         screen = Screen.MENU;
     }
 
