@@ -3,7 +3,6 @@ class Bullet extends Entity {
 
     Bullet(float x, float y, float vx, float vy, BulletOwner owner) {
         super(x, y, 5, 1);
-
         this.vx = vx;
         this.vy = vy;
         this.owner = owner;
