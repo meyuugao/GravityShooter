@@ -17,7 +17,6 @@ public GameSettings gameSettings;
 public RunState runState;
 public float accumulator = 0;
 
-public int frameRateSetting = 60;
 public int previousFrameMillis; //<>//
 
 public boolean gameOver = false;
@@ -35,7 +34,7 @@ public void setup() {
     audio = new Audio(this, gameSettings);
     assets = new GameAssets(this);
 
-    frameRate(frameRateSetting);
+    frameRate(gameSettings.getFrameRate());
     surface.setSize(windowPresets[gameSettings.getWindowPreset()][0], windowPresets[gameSettings.getWindowPreset()][1]);
     rectMode(CENTER);
     textAlign(CENTER, CENTER);
