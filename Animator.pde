@@ -1,6 +1,6 @@
 class Animator {
     private final PApplet app;
-    public final PImage[] frames;
+    private final PImage[] frames;
     public final int frameDelay;
     public final boolean loop;
 
@@ -21,7 +21,13 @@ class Animator {
      */
     public Animator(PApplet app, PImage[] frames, int frameDelay, boolean loop) {
         this.app = app;
-        this.frames = frames;
+        if (frames == null || frames.length == 0) {
+            throw new IllegalArgumentException("Animation frames must not be empty");
+        }
+        if (frameDelay <= 0) {
+            throw new IllegalArgumentException("Frame delay must be positive");
+        }
+        this.frames = frames.clone();
         this.frameDelay = frameDelay;
         this.loop = loop;
         this.animationTimer = app.millis();
@@ -44,6 +50,9 @@ class Animator {
             animationTimer = app.millis();
         }
     }
+
+    public int getFrameCount() { return frames.length; }
+    public int getFrameIndex() { return frameIndex; }
 
     public PImage getCurrentFrame() {
         return frames[frameIndex];
