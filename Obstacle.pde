@@ -1,5 +1,6 @@
 /** Препятствие фиксированного размера, перемещающееся вместе с игровым миром. */
 class Obstacle {
+    private final PApplet app;
     public final float y; // Центр стены по Y
     public final float w; // Толщина стены
     public final float h; // Высота стены
@@ -9,6 +10,7 @@ class Obstacle {
     public float x; // Центр стены по X
 
     public Obstacle(PApplet app, float x, float y, float w, float h, RunState runState, PImage[] obstacleFrames) {
+        this.app = app;
         this.runState = runState;
         this.x = x;
         this.y = y;
