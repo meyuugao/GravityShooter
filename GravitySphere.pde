@@ -24,28 +24,28 @@ class GravitySphere extends Entity {
 
     public void render() {
         if (sprite != null) {
-            noStroke();
-            fill(120, 180, 255, 70);
-            circle(x, y, radius * 3.2f);
+            app.noStroke();
+            app.fill(120, 180, 255, 70);
+            app.circle(x, y, radius * 3.2f);
             float size = radius * 2.6f;
 
-            pushMatrix();
-            translate(x, y);
-            rotate(spin);
-            imageMode(CENTER);
-            image(sprite, 0, 0, size, size);
-            popMatrix();
+            app.pushMatrix();
+            app.translate(x, y);
+            app.rotate(spin);
+            app.imageMode(PConstants.CENTER);
+            app.image(sprite, 0, 0, size, size);
+            app.popMatrix();
             return;
         }
 
-        noStroke();
-        fill(150, 120, 255);
-        ellipse(x, y, radius * 2, radius * 2);
+        app.noStroke();
+        app.fill(150, 120, 255);
+        app.ellipse(x, y, radius * 2, radius * 2);
 
-        noFill();
-        stroke(190, 170, 255, 110);
-        strokeWeight(3);
-        ellipse(x, y, radius * 2 + 12, radius * 2 + 12);
-        noStroke();
+        app.noFill();
+        app.stroke(190, 170, 255, 110);
+        app.strokeWeight(3);
+        app.ellipse(x, y, radius * 2 + 12, radius * 2 + 12);
+        app.noStroke();
     }
 }
