@@ -1,7 +1,4 @@
 /** Главный скетч: ресурсы, состояние забега, игровой цикл и обработка ввода. */
-public final float CEILING_Y = 100;
-public final float FLOOR_Y = 500;
-
 public final float PHYSICS_DT = 1.0f / 60.0f;
 public final int MAX_PHYSICS_STEPS_PER_FRAME = 5;
 public final float MAX_FRAMETIME = 0.1f;
@@ -19,8 +16,7 @@ public float accumulator = 0;
 
 public int previousFrameMillis; //<>//
 
-public boolean gameOver = false;
-public boolean paused = false;
+public GamePhase gamePhase = GamePhase.RUNNING;
 
 /** Настраивает окно приложения и графический рендерер. */
 public void settings() {
@@ -30,7 +26,8 @@ public void settings() {
 /** Загружает ресурсы и инициализирует начальное состояние приложения. */
 public void setup() {
     gameSettings = GameSettings.INSTANCE;
-    gameSettings.load(this);
+    gameSettings.initialize(this);
+    gameSettings.load();
     audio = new Audio(this, gameSettings);
     assets = new GameAssets(this);
 
@@ -45,15 +42,14 @@ public void setup() {
 
 public void resetGame() {
     runState = new RunState();
-    player = new Player(this, audio, 180, FLOOR_Y - 32, CEILING_Y, FLOOR_Y,
+    player = new Player(this, audio, 180, World.FLOOR_Y - 32, World.CEILING_Y, World.FLOOR_Y,
         assets.getIdleFrames(), assets.getJumpFrames(), assets.getCrouchFrames());
     inputController = new InputController(player);
     world = new World(this, player, runState, audio, assets);
-    hud = new Hud(runState, player, assets.getHealthSprite());
+    hud = new Hud(this, runState, player, assets.getHealthSprite());
 
-    gameOver = false;
-    paused = false;
-
+    gamePhase = GamePhase.RUNNING;
+    accumulator = 0;
     previousFrameMillis = millis();
 }
 
@@ -73,39 +69,44 @@ public void draw() {
 
     if (screen != Screen.GAME) {
         drawCurrentScreen();
+        if (screen != Screen.SETTINGS) applyBrightness();
         return;
     }
 
-    if (gameOver) {
+    if (gamePhase == GamePhase.GAME_OVER) {
         drawGameOver(runState);
+        applyBrightness();
         return;
     }
-
-    float scaledFrameTime = runState.update(frameTime);
 
     accumulator = min(
-        accumulator + scaledFrameTime,
+        accumulator + frameTime,
         PHYSICS_DT * MAX_PHYSICS_STEPS_PER_FRAME
     );
 
     while (accumulator >= PHYSICS_DT) {
-        player.update(PHYSICS_DT);
+        float scaledStep = runState.update(PHYSICS_DT);
+        player.update(scaledStep);
         world.checkPlayerCollisions();
-        world.update(PHYSICS_DT, gameActive());
+        world.update(scaledStep);
         accumulator -= PHYSICS_DT;
+
+        if (player.getLives() <= 0) {
+            gamePhase = GamePhase.GAME_OVER;
+            player.stopFootsteps();
+            accumulator = 0;
+            break;
+        }
     }
 
-    if (player.getLives() <= 0) {
-        gameOver = true;
-        runState.resetCombo();
-        return;
-    }
+    if (gamePhase == GamePhase.GAME_OVER) return;
 
     background(12, 16, 24);
 
     world.draw();
     player.renderTrail();
     player.render();
+    world.renderEntities();
 
    if (player.getGravityFlash() > 0) {
         noStroke();
@@ -114,15 +115,10 @@ public void draw() {
             : color(140, 220, 255);
         fill(red(flashColor), green(flashColor), blue(flashColor), player.getGravityFlash());
         rect(width / 2, height / 2, width, height);
-        player.updateGravityFlash(frameTime);
     }
 
     hud.draw();
-    world.renderEntities();
     applyBrightness();
-
-    runState.addScore(scaledFrameTime);
-
 }
 
 /** Отрисовывает текущий экран вне игрового процесса. */
@@ -145,10 +141,10 @@ public void keyPressed() {
         }
         if (screen == Screen.GAME) {
             settingsReturnScreen = Screen.GAME;
-            paused = true;
+            inputController.reset();
+            player.stopFootsteps();
             screen = Screen.SETTINGS;
         } else if (screen == Screen.SETTINGS && settingsReturnScreen == Screen.GAME) {
-            paused = false;
             screen = Screen.GAME;
         }
         return;
@@ -159,7 +155,7 @@ public void keyPressed() {
 
 /** Проверяет, разрешены ли сейчас управление и игровая симуляция. */
 public boolean gameActive() {
-    return screen == Screen.GAME && !paused && !gameOver;
+    return screen == Screen.GAME && gamePhase == GamePhase.RUNNING;
 }
 
 /** Передаёт отпускание клавиши контроллеру, в том числе вне игрового экрана. */
@@ -176,7 +172,7 @@ public void mousePressed() {
     if (screen == Screen.TRAINING) { handleTrainingClick(); return; }
     if (screen == Screen.SHOP)     { handleShopClick(); return; }
 
-    if (gameOver) {
+    if (gamePhase == GamePhase.GAME_OVER) {
         if (mouseButton == LEFT) { resetGame(); }
         if (mouseButton == RIGHT) { resetGame(); screen = Screen.MENU; }
         return;

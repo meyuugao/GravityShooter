@@ -5,9 +5,11 @@ class World implements BulletSink {
     private final RunState runState;
     private final Audio audio;
     private final GameAssets assets;
-    public static final int DRONE_CONTACT_DAMAGE = 1;
-    public static final float DRONE_CONTACT_RADIUS = 24.0f;
-    public static final float PLAYER_BULLET_SPEED = 900;
+    public static final float CEILING_Y = 100;
+    public static final float FLOOR_Y = 500;
+    private static final int DRONE_CONTACT_DAMAGE = 1;
+    private static final float DRONE_CONTACT_RADIUS = 24.0f;
+    private static final float PLAYER_BULLET_SPEED = 900;
 
     public static final float PROP_MIN_INTERVAL = 0.7; // Пауза между декорациями
     public static final float PROP_MAX_INTERVAL = 2.8;
@@ -31,11 +33,11 @@ class World implements BulletSink {
     private final ArrayList<Entity> pendingEntities;
     private final ArrayList<Obstacle> obstacles; // Все активные стены
 
-    public float propTimer;
-    public float spawnTimer;
-    public float obstacleTimer;
+    private float propTimer;
+    private float spawnTimer;
+    private float obstacleTimer;
 
-    public void spawnProp() {
+    private void spawnProp() {
         PImage[] sprites = assets.getPropSprites();
         if (sprites == null || sprites.length == 0) return;
 
@@ -84,7 +86,7 @@ class World implements BulletSink {
         spawnProp();   // и ещё одну — чтобы сцена не была пустой на старте
     }
 
-    public void update(float deltaTime, boolean gameActive) { //Логика мира: спавн, обновление и очистка сущностей
+    public void update(float deltaTime) { //Логика мира: спавн, обновление и очистка сущностей
         spawnTimer -= deltaTime;
 
         if (spawnTimer <= 0) { //Пора заспавнить нового дрона
@@ -107,12 +109,15 @@ class World implements BulletSink {
 
         flushPendingEntities(); //Пули и взрывы, созданные при update, добавляются после обхода (CME-защита)
 
-        updateBullets(gameActive); //Пули: движение, попадания, очистка
+        updateBullets(); //Пули: движение, попадания, очистка
 
         flushPendingEntities(); //Взрывы из updateBullets попадают в entities в этом же кадре
 
         for (int i = entities.size() - 1; i >= 0; i--) { //Удаляем мёртвых с конца списка
-            if (entities.get(i).isDead()) entities.remove(i);
+            Entity entity = entities.get(i);
+            if (entity.isDead() || (entity instanceof GravitySphere && ((GravitySphere) entity).isOffScreen())) {
+                entities.remove(i);
+            }
         }
 
         for (Obstacle o : obstacles) {
@@ -136,14 +141,14 @@ class World implements BulletSink {
         }
     }
 
-    public void spawnDrone() { //Создание дрона за правым краем экрана
+    private void spawnDrone() { //Создание дрона за правым краем экрана
         float x = app.width + SPAWN_OFFSET_X;
         float y = app.random(CEILING_Y + SPAWN_MARGIN_Y, FLOOR_Y - SPAWN_MARGIN_Y);
 
         entities.add(new Drone(app, x, y, player, runState, this, assets.getDroneFrames(), assets.getDroneDeathFrames()));
     }
 
-    public void spawnObstacle() { //Процедурная генерация стены: приклеена к полу или потолку
+    private void spawnObstacle() { //Процедурная генерация стены: приклеена к полу или потолку
         float h = app.random(1) < 0.5 //Половина стен перепрыгивается, половина нет
             ? app.random(OBSTACLE_JUMPABLE_MIN_H, OBSTACLE_JUMPABLE_MAX_H)
             : app.random(OBSTACLE_TALL_MIN_H, OBSTACLE_TALL_MAX_H);
@@ -180,26 +185,26 @@ class World implements BulletSink {
         pendingEntities.add(b);
     }
 
-    public void addExplosion(Explosion e) { //То же для взрывов, созданных при обработке попаданий
+    private void addExplosion(Explosion e) { //То же для взрывов, созданных при обработке попаданий
         pendingEntities.add(e);
     }
 
     /** Переносит отложенные сущности после обхода списка, предотвращая ConcurrentModificationException. */
-    public void flushPendingEntities() { //Перенос отложенных сущностей в общий список — вызывается вне циклов обхода entities
+    private void flushPendingEntities() { //Перенос отложенных сущностей в общий список — вызывается вне циклов обхода entities
         if (pendingEntities.isEmpty()) return;
 
         entities.addAll(pendingEntities);
         pendingEntities.clear();
     }
 
-    public void onEnemyKilled(Entity e) { //Единый контракт убийства врага: взрыв + звук + счёт. Вызывать после takeDamage при переходе в DYING
+    private void onEnemyKilled(Entity e) { //Единый контракт убийства врага: взрыв + звук + счёт. Вызывать после takeDamage при переходе в DYING
         addExplosion(new Explosion(app, e.x, e.y, assets.getExplosionFrames())); //Взрыв через очередь: entities нельзя менять во время обхода
         audio.playExplosion();
         runState.registerKill();
     }
 
     /** Обновляет снаряды отдельно от общего цикла сущностей, чтобы безопасно удалять попадания. */
-    public void updateBullets(boolean gameActive) { //Движение пуль и проверка попаданий
+    private void updateBullets() { //Движение пуль и проверка попаданий
         for (int i = entities.size() - 1; i >= 0; i--) {
             Entity e = entities.get(i);
 
@@ -228,9 +233,8 @@ class World implements BulletSink {
                     }
                 }
             } else { //Пуля врага: попадание по игроку
-                if (gameActive && !player.isImmune() && app.dist(b.x, b.y, player.getX(), player.getY()) <= b.radius + 14) {
-                    runState.onPlayerDamaged(); //Контракт: слоу-мо от любого урона
-                    player.takeDamage(1);
+                if (app.dist(b.x, b.y, player.getX(), player.getY()) <= b.radius + 14) {
+                    if (player.takeDamage(1)) runState.onPlayerDamaged();
                     entities.remove(i);
                 }
             }
@@ -244,9 +248,10 @@ class World implements BulletSink {
         for (Obstacle obstacle : obstacles) {
             if (!obstacle.overlaps(player)) continue;
 
-            player.takeDamage(1);
-            runState.onPlayerDamaged();
-            player.hitObstacle();
+            if (player.takeDamage(1)) {
+                runState.onPlayerDamaged();
+                player.hitObstacle();
+            }
             return;
         }
 
@@ -255,9 +260,10 @@ class World implements BulletSink {
 
             if (app.dist(player.getX(), player.getY(), entity.x, entity.y)
                 <= entity.radius + World.DRONE_CONTACT_RADIUS) {
-                runState.onPlayerDamaged();
-                player.takeDamage(DRONE_CONTACT_DAMAGE);
-                return;
+                if (player.takeDamage(DRONE_CONTACT_DAMAGE)) {
+                    runState.onPlayerDamaged();
+                    return;
+                }
             }
         }
     }

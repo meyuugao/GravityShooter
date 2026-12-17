@@ -3,14 +3,16 @@ class TrailParticle {
     public static final float LIFETIME = 0.35f;
     public static final float SIZE_REDUCTION_FACTOR = 0.4f;
 
+    private final PApplet app;
     public final float x;
     public final float y;
     public final float size;
     public final color c;
 
-    public float age = 0;
+    private float age = 0;
 
-    public TrailParticle(float x, float y, float size, color c) {
+    public TrailParticle(PApplet app, float x, float y, float size, color c) {
+        this.app = app;
         this.x = x;
         this.y = y;
         this.size = size;
@@ -31,8 +33,8 @@ class TrailParticle {
         float alpha = 255 * (1.0f - progress);
         float currentSize = size * (1.0f - progress * SIZE_REDUCTION_FACTOR);
 
-        noStroke();
-        fill(red(c), green(c), blue(c), alpha);
-        rect(x, y, currentSize, currentSize);
+        app.noStroke();
+        app.fill(app.red(c), app.green(c), app.blue(c), alpha);
+        app.rect(x, y, currentSize, currentSize);
     }
 }

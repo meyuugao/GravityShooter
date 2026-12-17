@@ -29,6 +29,7 @@ abstract class Entity {
 
     /** Уменьшает здоровье и переводит сущность в состояние смерти при его исчерпании. */
     public void takeDamage(int amount) {
+        if (amount <= 0 || state != EntityState.ALIVE) return;
         hp -= amount;
         if (hp <= 0) state = EntityState.DEAD;
     }

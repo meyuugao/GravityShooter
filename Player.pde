@@ -86,7 +86,7 @@ class Player {
             float offsetY = app.random(-BODY_WIDTH * 0.4, BODY_WIDTH * 0.4);
             float size = app.random(8, 14);
 
-            trailParticles.add(new TrailParticle(x + offsetX, y + offsetY, size, trailColor));
+            trailParticles.add(new TrailParticle(app, x + offsetX, y + offsetY, size, trailColor));
             trailSpawnTimer = TRAIL_SPAWN_INTERVAL;
         }
 
@@ -114,7 +114,7 @@ class Player {
         if (moveLeft) x -= MOVE_SPEED * deltaTime; //Перемещение влево при зажатой клавише
         if (moveRight) x += MOVE_SPEED * deltaTime; //Перемещение вправо при зажатой клавише
 
-        x = constrain(x, LEFT_MARGIN, app.width / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
+        x = app.constrain(x, LEFT_MARGIN, app.width / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
 
         if (immunityTimer > 0) {
             immunityTimer -= deltaTime; //Иммунитет после врезания в стену
@@ -153,27 +153,28 @@ class Player {
         }
 
         updateAnimation(deltaTime); //Смена анимации и звука по состоянию игрока
+        updateGravityFlash(deltaTime);
     }
 
     public void updateAnimation(float deltaTime) { //Выбор анимации и звука шагов по состоянию игрока
         if (crouching && grounded) {
             if (currentAnimator != crouchAnimator) {
                 currentAnimator = crouchAnimator;
-                currentAnimator.reset();
+                if (currentAnimator != null) currentAnimator.reset();
             }
 
             stopFootsteps(); //В приседе тихо
         } else if (!grounded) {
             if (currentAnimator != jumpAnimator) {
                 currentAnimator = jumpAnimator;
-                currentAnimator.reset();
+                if (currentAnimator != null) currentAnimator.reset();
             }
 
             stopFootsteps(); //В воздухе тихо
         } else {
             if (currentAnimator != idleAnimator) {
                 currentAnimator = idleAnimator;
-                currentAnimator.reset();
+                if (currentAnimator != null) currentAnimator.reset();
             }
 
             startFootsteps(); //На земле играет звук шагов
@@ -202,13 +203,17 @@ class Player {
         return immunityTimer > 0;
     }
 
-    public void takeDamage(int amount) { //Получение урона, снижает жизни с кулдауном
-        if (damageTimer > 0 || isImmune()) return;
+    public boolean canTakeDamage() {
+        return damageTimer <= 0 && !isImmune() && lives > 0;
+    }
 
-        if (audio != null) audio.playHit(); //Единая точка звука (класс Audio)
+    public boolean takeDamage(int amount) { //Получение урона, снижает жизни с кулдауном
+        if (amount <= 0 || !canTakeDamage()) return false;
 
-        lives = Math.max(0, lives - amount); //Уменьшаем жизни
-        damageTimer = DAMAGE_COOLDOWN; //Кулдаун между получения урона
+        if (audio != null) audio.playHit();
+        lives = Math.max(0, lives - amount);
+        damageTimer = DAMAGE_COOLDOWN;
+        return true;
     }
 
     public void flipGravity() {

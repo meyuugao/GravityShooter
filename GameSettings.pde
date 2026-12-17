@@ -1,35 +1,43 @@
-/** Единственный владелец пользовательских настроек с JSON-персистентностью. */
-enum GameSettings {
+/** Единственный экземпляр настроек приложения с JSON-персистентностью. */
+public enum GameSettings {
     INSTANCE;
 
-    private static final String FILE_NAME = "settings.json";
+    private static final String FILE_NAME = "data/settings.json";
     private static final float DEFAULT_BRIGHTNESS = 1.0f;
     private static final float DEFAULT_VOLUME = 0.7f;
     private static final int DEFAULT_WINDOW_PRESET = 0;
     private static final int DEFAULT_FRAME_RATE = 60;
 
+    private PApplet app;
     private float brightness = DEFAULT_BRIGHTNESS;
     private float volume = DEFAULT_VOLUME;
     private int windowPreset = DEFAULT_WINDOW_PRESET;
     private int frameRate = DEFAULT_FRAME_RATE;
-    private PApplet app;
 
-    public void load(PApplet app) {
+    public void initialize(PApplet app) {
+        if (app == null) throw new IllegalArgumentException("PApplet must not be null");
+        if (this.app != null && this.app != app) {
+            throw new IllegalStateException("GameSettings is already initialized");
+        }
         this.app = app;
-        JSONObject data = app.loadJSONObject(FILE_NAME);
-        if (data == null) return;
+    }
 
-        brightness = app.constrain(data.getFloat("brightness", DEFAULT_BRIGHTNESS), 0, 1);
-        volume = app.constrain(data.getFloat("volume", DEFAULT_VOLUME), 0, 1);
-        windowPreset = app.constrain(
-            data.getInt("windowPreset", DEFAULT_WINDOW_PRESET), 0, 4
-        );
-        frameRate = app.constrain(data.getInt("frameRate", DEFAULT_FRAME_RATE), 30, 240);
+    public void load() {
+        ensureInitialized();
+        JSONObject data = app.loadJSONObject(FILE_NAME);
+        if (data == null) {
+            save();
+            return;
+        }
+
+        setBrightness(data.getFloat("brightness", DEFAULT_BRIGHTNESS));
+        setVolume(data.getFloat("volume", DEFAULT_VOLUME));
+        setWindowPreset(data.getInt("windowPreset", DEFAULT_WINDOW_PRESET));
+        setFrameRate(data.getInt("frameRate", DEFAULT_FRAME_RATE));
     }
 
     public void save() {
-        if (app == null) return;
-
+        ensureInitialized();
         JSONObject data = new JSONObject();
         data.setFloat("brightness", brightness);
         data.setFloat("volume", volume);
@@ -38,24 +46,33 @@ enum GameSettings {
         app.saveJSONObject(data, FILE_NAME);
     }
 
+    private void ensureInitialized() {
+        if (app == null) throw new IllegalStateException("GameSettings must be initialized first");
+    }
+
+    private float clamp(float value, float min, float max, float fallback) {
+        if (Float.isNaN(value) || Float.isInfinite(value)) return fallback;
+        return Math.max(min, Math.min(max, value));
+    }
+
     public float getBrightness() { return brightness; }
     public float getVolume() { return volume; }
     public int getWindowPreset() { return windowPreset; }
     public int getFrameRate() { return frameRate; }
 
     public void setBrightness(float value) {
-        brightness = app == null ? value : app.constrain(value, 0, 1);
+        brightness = clamp(value, 0, 1, DEFAULT_BRIGHTNESS);
     }
 
     public void setVolume(float value) {
-        volume = app == null ? value : app.constrain(value, 0, 1);
+        volume = clamp(value, 0, 1, DEFAULT_VOLUME);
     }
 
     public void setWindowPreset(int value) {
-        windowPreset = app == null ? value : app.constrain(value, 0, 4);
+        windowPreset = Math.max(0, Math.min(4, value));
     }
 
     public void setFrameRate(int value) {
-        frameRate = app == null ? value : app.constrain(value, 30, 240);
+        frameRate = Math.max(30, Math.min(240, value));
     }
 }

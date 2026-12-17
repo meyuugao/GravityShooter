@@ -1,7 +1,7 @@
 /** Подбираемый объект, позволяющий игроку изменить направление гравитации. */
 class GravitySphere extends Entity {
-    public static final float ROTATION_SPEED = 2.2f;
-    public float spin;
+    private static final float ROTATION_SPEED = 2.2f;
+    private float spin;
     private final RunState runState;
     private final PImage sprite;
 
@@ -15,6 +15,10 @@ class GravitySphere extends Entity {
     public void update(float deltaTime) {
         x -= runState.getWorldSpeed() * deltaTime;
         spin += ROTATION_SPEED * deltaTime;
+    }
+
+    public boolean isOffScreen() {
+        return x + radius < 0;
     }
 
     /** Помечает сферу использованной, чтобы мир удалил её при очистке сущностей. */
