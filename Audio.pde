@@ -22,19 +22,19 @@ class Audio {
 
     public void applyVolume() {
         footsteps.amp(settings.getVolume());
-        applyVolume();
-        applyVolume();
+        explosion.amp(EXPLOSION_VOLUME * settings.getVolume());
+        hit.amp(HIT_VOLUME * settings.getVolume());
     }
 
     public void playExplosion() {
         explosion.rate(app.random(EXPLOSION_RATE_MIN, EXPLOSION_RATE_MAX));
-        explosion.amp(EXPLOSION_VOLUME * settings.getVolume());
+        applyVolume();
         explosion.play();
     }
 
     public void playHit() {
         hit.rate(app.random(HIT_RATE_MIN, HIT_RATE_MAX));
-        hit.amp(HIT_VOLUME * settings.getVolume());
+        applyVolume();
         hit.play();
     }
 
