@@ -44,18 +44,10 @@ public PImage[] explosionFrames;
 public PImage[] obstacleFrames;
 public PImage[] propSprites;
 
-public float worldSpeed;
-public float distance;
-public float score = 0;
-public float comboTimer = 0;
-public float hitSlowTimer = 0;
-public float gravityFlash = 0;
-public float difficulty = 1.0f;
+public RunState runState;
 public float accumulator = 0;
 
 public int frameRateSetting = 60;
-public int combo = 1;
-public int lives = 3;
 public int previousFrameMillis;
 
 public boolean gameOver = false;
@@ -160,19 +152,11 @@ public PImage loadImageLogged(String identifier) {
 }
 
 public void resetGame() {
-    player = new Player(180, FLOOR_Y - 32);
-    world = new World();
-    hud = new Hud();
-    gravityFlash = 0;
-
-    worldSpeed = WORLD_BASE_SPEED;
-    distance = 0;
-    score = 0;
-    combo = 1;
-    comboTimer = 0;
-    hitSlowTimer = 0;
-    lives = 3;
-    difficulty = 1.0f;
+    runState = new RunState();
+    player = new Player(this, audio, 180, FLOOR_Y - 32, CEILING_Y, FLOOR_Y,
+        idleFrames, jumpFrames, crouchFrames);
+    world = new World(player, runState, audio);
+    hud = new Hud(runState, player, healthSprite);
 
     gameOver = false;
     paused = false;
@@ -184,19 +168,8 @@ public void resetGame() {
  * Плавно увеличивает сложность и скорость мира в заданном диапазоне дистанции.
  * Ограничение прогресса не позволяет параметрам выйти за пределы после разгона.
  */
-public void updateDifficulty() {
-    float t = constrain(
-        (distance - DIFFICULTY_RAMP_START) / (DIFFICULTY_RAMP_END - DIFFICULTY_RAMP_START),
-        0.0f, 1.0f
-    );
-
-    difficulty = 1.0f + 4.0f * t;
-
-    worldSpeed = min(WORLD_BASE_SPEED * (1.0f + t), MAX_WORLD_SPEED);
-}
-
 public void onPlayerDamaged() {
-    hitSlowTimer = HIT_SLOWDOWN_TIME;
+    runState.onPlayerDamaged();
 }
 
 /**
@@ -219,29 +192,11 @@ public void draw() {
     }
 
     if (gameOver) {
-        drawGameOver();
+        drawGameOver(runState);
         return;
     }
 
-    if (hitSlowTimer > 0) {
-        hitSlowTimer -= frameTime;
-
-        if (hitSlowTimer < 0) hitSlowTimer = 0;
-    }
-
-    float slowFactor = 1.0f;
-
-    if (hitSlowTimer > 0) {
-        float t = hitSlowTimer / HIT_SLOWDOWN_TIME;
-        slowFactor = 1.0f - (1.0f - HIT_SLOWDOWN_FACTOR) * sin(t * HALF_PI);
-    }
-
-    float scaledFrameTime = frameTime * slowFactor;
-
-    worldSpeed = WORLD_BASE_SPEED;
-    distance += worldSpeed * scaledFrameTime * DISTANCE_SCORE_SCALE;
-
-    updateDifficulty();
+    float scaledFrameTime = runState.update(frameTime);
 
     accumulator = min(
         accumulator + scaledFrameTime,
@@ -256,9 +211,9 @@ public void draw() {
         accumulator -= PHYSICS_DT;
     }
 
-    if (lives <= 0) {
+    if (player.getLives() <= 0) {
         gameOver = true;
-        combo = 1;
+        runState.resetCombo();
         return;
     }
 
@@ -268,21 +223,21 @@ public void draw() {
     player.renderTrail();
     player.render();
 
-   if (gravityFlash > 0) {
+   if (player.getGravityFlash() > 0) {
         noStroke();
-        color flashColor = (player.gravityDirection == Direction.UP)
+        color flashColor = (player.getGravityDirection() == Direction.UP)
             ? color(255, 220, 140)
             : color(140, 220, 255);
-        fill(red(flashColor), green(flashColor), blue(flashColor), gravityFlash);
+        fill(red(flashColor), green(flashColor), blue(flashColor), player.getGravityFlash());
         rect(width / 2, height / 2, width, height);
-        gravityFlash = max(0, gravityFlash - GRAVITY_FLASH_FADE_SPEED * frameTime);
+        player.updateGravityFlash(frameTime);
     }
 
     hud.draw();
     world.renderEntities();
     applyBrightness();
 
-    score += worldSpeed * scaledFrameTime * 0.02;
+    runState.addScore(scaledFrameTime);
 
 }
 
@@ -318,7 +273,7 @@ public void checkDroneCollisions() {
     for (Entity e : world.getEntities()) {
         if (!(e instanceof Drone) || e.state != EntityState.ALIVE) continue;
 
-        if (dist(player.x, player.y, e.x, e.y) <= e.radius + DRONE_CONTACT_RADIUS) {
+        if (dist(player.getX(), player.getY(), e.x, e.y) <= e.radius + DRONE_CONTACT_RADIUS) {
             onPlayerDamaged();
             player.takeDamage(DRONE_CONTACT_DAMAGE);
             break;
@@ -355,11 +310,11 @@ public void keyPressed() {
         }
 
         if (isLeftKey()) {
-            player.moveLeft = true;
+            player.setMovingLeft(true);
         }
 
         if (isRightKey()) {
-            player.moveRight = true;
+            player.setMovingRight(true);
         }
     }
 }
@@ -376,11 +331,11 @@ public void keyReleased() {
     }
 
     if (isLeftKey()) {
-        player.moveLeft = false;
+        player.setMovingLeft(false);
     }
 
     if (isRightKey()) {
-        player.moveRight = false;
+        player.setMovingRight(false);
     }
 }
 
