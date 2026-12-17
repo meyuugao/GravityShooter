@@ -1,4 +1,5 @@
 class GravitySphere extends Entity {
+    final float ROTATION_SPEED = 2.2f;
     float spin;
 
     GravitySphere(float x, float y) {
@@ -8,7 +9,7 @@ class GravitySphere extends Entity {
 
     void update(float deltaTime) {
         x -= worldSpeed * deltaTime;
-        spin += 2.2f * deltaTime;
+        spin += ROTATION_SPEED * deltaTime;
     }
 
     /** Помечает сферу использованной, чтобы мир удалил её при очистке сущностей. */
