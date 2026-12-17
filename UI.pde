@@ -1,9 +1,22 @@
 import processing.sound.*;
 
+public final int[][] windowPresets = {
+    {1280, 720},
+    {1920, 1080},
+    {1366, 768},
+    {1600, 900},
+    {2560, 1440}
+};
+public final String[] presetNames = {"1280×720", "1920×1080", "1366×768", "1600×900", "2560×1440"};
+
 public Screen screen = Screen.MENU;
 public Screen settingsReturnScreen = Screen.MENU;
-
 public String confirmAction = "";
+
+public float brightnessLevel = 1.0;
+public float volumeLevel = 0.7;
+public String activeSlider = "";
+public int currentPreset = 0;
 
 class Button {
     public final float rx, ry;
@@ -54,21 +67,21 @@ class Button {
     public boolean clicked() { return isHover(); }
 }
 
-public Button btnModes = new Button(0.5, 0.38, 0.25, 0.08, "Режимы");
-public Button btnShop  = new Button(0.5, 0.48, 0.25, 0.08, "Магазин");
-public Button btnExit  = new Button(0.5, 0.58, 0.25, 0.08, "Выход");
+public final Button btnModes = new Button(0.5, 0.38, 0.25, 0.08, "Режимы");
+public final Button btnShop  = new Button(0.5, 0.48, 0.25, 0.08, "Магазин");
+public final Button btnExit  = new Button(0.5, 0.58, 0.25, 0.08, "Выход");
 
-public Button btnEndless  = new Button(0.5, 0.38, 0.25, 0.08, "Бесконечный забег");
-public Button btnTraining = new Button(0.5, 0.48, 0.25, 0.08, "Тренировка");
+public final Button btnEndless  = new Button(0.5, 0.38, 0.25, 0.08, "Бесконечный забег");
+public final Button btnTraining = new Button(0.5, 0.48, 0.25, 0.08, "Тренировка");
 
-public Button btnBackToMenu  = new Button(0.90, 0.90, 0.13, 0.07, "← Назад");
-public Button btnBackToModes = new Button(0.90, 0.90, 0.13, 0.07, "← Назад");
+public final Button btnBackToMenu  = new Button(0.90, 0.90, 0.13, 0.07, "← Назад");
+public final Button btnBackToModes = new Button(0.90, 0.90, 0.13, 0.07, "← Назад");
 
-public Button btnBackToMainFromPause = new Button(0.50, 0.70, 0.25, 0.08, "В главное меню");
-public Button btnExitFromPause       = new Button(0.50, 0.894, 0.25, 0.08, "Выход из игры");
+public final Button btnBackToMainFromPause = new Button(0.50, 0.70, 0.25, 0.08, "В главное меню");
+public final Button btnExitFromPause       = new Button(0.50, 0.894, 0.25, 0.08, "Выход из игры");
 
-public Button btnConfirmYes = new Button(0.42, 0.58, 0.13, 0.08, "Да");
-public Button btnConfirmNo  = new Button(0.58, 0.58, 0.13, 0.08, "Нет");
+public final Button btnConfirmYes = new Button(0.42, 0.58, 0.13, 0.08, "Да");
+public final Button btnConfirmNo  = new Button(0.58, 0.58, 0.13, 0.08, "Нет");
 
 public void drawMenu() {
     background(12, 14, 22);
@@ -241,21 +254,6 @@ public void drawGearIcon(float cx, float cy, float r, boolean hover) {
 public boolean gearHover() {
     return dist(mouseX, mouseY, gearX(), gearY()) < gearR() + 10;
 }
-
-public float brightnessLevel = 1.0;
-public float volumeLevel = 0.7;
-public String activeSlider = "";
-
-public final int[][] windowPresets = {
-    {1280, 720},
-    {1920, 1080},
-    {1366, 768},
-    {1600, 900},
-    {2560, 1440}
-};
-
-public final String[] presetNames = {"1280×720", "1920×1080", "1366×768", "1600×900", "2560×1440"};
-public int currentPreset = 0;
 
 public float sliderW() { return width * 0.4; }
 public float sliderH() { return height * 0.018; }
