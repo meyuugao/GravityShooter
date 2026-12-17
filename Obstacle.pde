@@ -28,7 +28,7 @@ class Obstacle {
         float px = p.getX() - Player.BODY_WIDTH / 2;
         float py = p.getY() - p.bodyHeight() / 2;
 
-        return px < x + w / 2 && px + p.BODY_WIDTH > x - w / 2
+        return px < x + w / 2 && px + Player.BODY_WIDTH > x - w / 2
             && py < y + h / 2 && py + p.bodyHeight() > y - h / 2;
     }
 
