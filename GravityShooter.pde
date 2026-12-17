@@ -67,9 +67,6 @@ void settings() {
 /** Загружает ресурсы и инициализирует начальное состояние приложения. */
 void setup() {
     audio = new Audio(this);
-    if (audio == null) {
-        println("Не удалось инициализировать аудио");
-    }
 
     gravitySphereSprite = loadImageLogged("gravity_sphere.png");
     healthSprite = loadImageLogged("health.png");
