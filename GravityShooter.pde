@@ -13,6 +13,7 @@ public final int MAX_PHYSICS_STEPS_PER_FRAME = 5;
 public final float MAX_FRAMETIME = 0.1f;
 
 public Player player;
+public InputController inputController;
 public World world;
 public Hud hud;
 public Audio audio;
@@ -143,6 +144,7 @@ public void resetGame() {
     runState = new RunState();
     player = new Player(this, audio, 180, FLOOR_Y - 32, CEILING_Y, FLOOR_Y,
         idleFrames, jumpFrames, crouchFrames);
+    inputController = new InputController(player);
     world = new World(player, runState, audio);
     hud = new Hud(runState, player, healthSprite);
 
@@ -279,24 +281,7 @@ public void keyPressed() {
         return;
     }
 
-    if (gameActive()) {
-        if (isJumpKey() && !jumpKeyHeld) {
-            player.jump();
-            jumpKeyHeld = true;
-        }
-
-        if (isCrouchKey()) {
-            player.crouchKeyPressed();
-        }
-
-        if (isLeftKey()) {
-            player.setMovingLeft(true);
-        }
-
-        if (isRightKey()) {
-            player.setMovingRight(true);
-        }
-    }
+    inputController.keyPressed(key, keyCode, key == CODED, gameActive());
 }
 
 /** Проверяет, разрешены ли сейчас управление и игровая симуляция. */
@@ -305,38 +290,9 @@ public boolean gameActive() {
 }
 
 /** Сбрасывает состояние удерживаемых клавиш при отпускании. */
+/** Передаёт отпускание клавиши контроллеру, в том числе вне игрового экрана. */
 public void keyReleased() {
-    if (isJumpKey()) {
-        jumpKeyHeld = false;
-    }
-
-    if (isLeftKey()) {
-        player.setMovingLeft(false);
-    }
-
-    if (isRightKey()) {
-        player.setMovingRight(false);
-    }
-}
-
-/** Проверяет клавишу прыжка в обеих раскладках и на стрелке вверх. */
-public boolean isJumpKey() {
-    return key == 'w' || key == 'W' || key == 'ц' || key == 'Ц' || key == ' ' || (key == CODED && keyCode == UP);
-}
-
-/** Проверяет клавишу приседания в обеих раскладках и на стрелке вниз. */
-public boolean isCrouchKey() {
-    return key == 's' || key == 'S' || key == 'ы' || key == 'Ы' || (key == CODED && keyCode == DOWN);
-}
-
-/** Проверяет клавишу движения влево в обеих раскладках и на стрелке. */
-public boolean isLeftKey() {
-    return key == 'a' || key == 'A' || key == 'ф' || key == 'Ф' || (key == CODED && keyCode == LEFT);
-}
-
-/** Проверяет клавишу движения вправо в обеих раскладках и на стрелке. */
-public boolean isRightKey() {
-    return key == 'd' || key == 'D' || key == 'в' || key == 'В' || (key == CODED && keyCode == RIGHT);
+    inputController.keyReleased(key, keyCode, key == CODED);
 }
 
 /** Передаёт нажатие мыши обработчику текущего экрана или игровому действию. */
