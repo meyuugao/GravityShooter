@@ -161,7 +161,7 @@ class World {
         float len = max(dist(x, y, player.x, player.y), 1.0f);
 
         float speed = PLAYER_BULLET_SPEED;
-        addBullet(new Bullet(player.x, player.y, dx / len * speed, dy / len * speed, true)); //Через очередь: единая точка добавления сущностей
+        addBullet(new Bullet(player.x, player.y, dx / len * speed, dy / len * speed, BulletOwner.PLAYER)); //Через очередь: единая точка добавления сущностей
     }
 
     void addBullet(Bullet b) { //Безопасное добавление: сущность копится в очереди и попадает в entities после обхода (CME-защита)
@@ -198,7 +198,7 @@ class World {
                 continue;
             }
 
-            if (b.fromPlayer) { //Пуля игрока: первый задетый дрон (труп не считается)
+            if (b.owner == BulletOwner.PLAYER) { //Пуля игрока: первый задетый дрон (труп не считается)
                 for (Entity t : entities) {
                     if (t.isDead() || t.isDying || !(t instanceof Drone)) continue;
 
