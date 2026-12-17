@@ -153,6 +153,7 @@ class Player {
         }
 
         updateAnimation(deltaTime); //Смена анимации и звука по состоянию игрока
+        updateGravityFlash(deltaTime);
     }
 
     public void updateAnimation(float deltaTime) { //Выбор анимации и звука шагов по состоянию игрока
@@ -202,13 +203,17 @@ class Player {
         return immunityTimer > 0;
     }
 
-    public void takeDamage(int amount) { //Получение урона, снижает жизни с кулдауном
-        if (damageTimer > 0 || isImmune()) return;
+    public boolean canTakeDamage() {
+        return damageTimer <= 0 && !isImmune() && lives > 0;
+    }
 
-        if (audio != null) audio.playHit(); //Единая точка звука (класс Audio)
+    public boolean takeDamage(int amount) { //Получение урона, снижает жизни с кулдауном
+        if (amount <= 0 || !canTakeDamage()) return false;
 
-        lives = Math.max(0, lives - amount); //Уменьшаем жизни
-        damageTimer = DAMAGE_COOLDOWN; //Кулдаун между получения урона
+        if (audio != null) audio.playHit();
+        lives = Math.max(0, lives - amount);
+        damageTimer = DAMAGE_COOLDOWN;
+        return true;
     }
 
     public void flipGravity() {

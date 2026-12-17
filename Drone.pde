@@ -9,6 +9,7 @@ class Drone extends Entity {
     public static final float HOVER_FOLLOW_SPEED = 3.0f; //Скорость слежения дрона за высотой игрока
     public static final float FIRE_MIN_INTERVAL = 2.2; //Минимальная пауза между выстрелами дрона, сек
     public static final float FIRE_MAX_INTERVAL = 3.6; //Максимальная пауза между выстрелами дрона, сек
+    public static final float ENEMY_BULLET_BASE_SPEED = 320.0f;
 
     public final float driftSpeed; // Скорость подлёта вместе с миром
     public final float anchorRadius; // Персональный горизонтальный радиус кружения
