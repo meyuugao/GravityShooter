@@ -1,8 +1,10 @@
 class Bullet extends Entity {
+    static final float BULLET_RADIUS = 5;
+    static final float OFFSCREEN_MARGIN = 60;
     final BulletOwner owner;
 
     Bullet(float x, float y, float vx, float vy, BulletOwner owner) {
-        super(x, y, 5, 1);
+        super(x, y, BULLET_RADIUS, 1);
         this.vx = vx;
         this.vy = vy;
         this.owner = owner;
@@ -14,7 +16,8 @@ class Bullet extends Entity {
     }
 
     boolean isOffScreen() {
-        return x < -60 || x > width + 60 || y < -60 || y > height + 60;
+        return x < -OFFSCREEN_MARGIN || x > width + OFFSCREEN_MARGIN
+            || y < -OFFSCREEN_MARGIN || y > height + OFFSCREEN_MARGIN;
     }
 
     void render() {
