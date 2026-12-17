@@ -128,6 +128,10 @@ public void drawSettingsScreen() {
     y += rowH;
 
     drawSliderRow("Громкость", gameSettings.getVolume(), cx, y);
+    y += rowH;
+
+    float frameRateValue = (gameSettings.getFrameRate() - 30) / 210.0f;
+    drawSliderRow("Частота кадров", frameRateValue, cx, y, gameSettings.getFrameRate() + " FPS");
     y += rowH * 1.2;
 
     fill(200);
@@ -189,7 +193,7 @@ public void handleTrainingClick() {
 }
 
 public void handleShopClick() {
-    if (btnBackToModes.clicked()) { screen = Screen.MENU; }
+    if (btnBackToModes.clicked()) { screen = Screen.MODES; }
 }
 
 /**
@@ -257,6 +261,10 @@ public float sliderW() { return width * 0.4; }
 public float sliderH() { return height * 0.018; }
 
 public void drawSliderRow(String label, float value, float cx, float y) {
+    drawSliderRow(label, value, cx, y, int(value * 100) + "%");
+}
+
+public void drawSliderRow(String label, float value, float cx, float y, String valueLabel) {
 
     fill(200);
     textAlign(CENTER, CENTER);
@@ -278,7 +286,7 @@ public void drawSliderRow(String label, float value, float cx, float y) {
 
     fill(150);
     textSize(height * 0.022);
-    text(int(value * 100) + "%", cx + sw/2 + width * 0.05, y);
+    text(valueLabel, cx + sw/2 + width * 0.05, y);
 }
 
 public boolean sliderClicked(float cx, float y) {
@@ -327,7 +335,6 @@ public void handleSettingsClick() {
             if (confirmAction == ConfirmAction.EXIT) {
                 exit();
             } else if (confirmAction == ConfirmAction.MENU) {
-                paused = false;
                 resetGame();
                 screen = Screen.MENU;
             }
@@ -355,6 +362,13 @@ public void handleSettingsClick() {
         activeSlider = SettingsSlider.VOLUME;
         gameSettings.setVolume(sliderValueAt(cx));
         audio.applyVolume();
+    }
+    y += rowH;
+
+    if (sliderClicked(cx, y)) {
+        activeSlider = SettingsSlider.FRAME_RATE;
+        gameSettings.setFrameRate(30 + round(sliderValueAt(cx) * 210));
+        frameRate(gameSettings.getFrameRate());
     }
     y += rowH * 1.2;
 
@@ -400,17 +414,20 @@ public void mouseDragged() {
     } else if (activeSlider == SettingsSlider.VOLUME) {
         gameSettings.setVolume(sliderValueAt(cx));
         audio.applyVolume();
+    } else if (activeSlider == SettingsSlider.FRAME_RATE) {
+        gameSettings.setFrameRate(30 + round(sliderValueAt(cx) * 210));
+        frameRate(gameSettings.getFrameRate());
     }
 }
 
 public void mouseReleased() {
+    if (activeSlider != SettingsSlider.NONE) gameSettings.save();
     activeSlider = SettingsSlider.NONE;
-    gameSettings.save();
 }
 
 /** Применяет нелинейное затемнение: низкие значения яркости влияют сильнее. */
 public void applyBrightness() {
-    float b = constrain(gameSettings.getBrightness(), 0.25, 1.0);
+    float b = constrain(gameSettings.getBrightness(), 0.0, 1.0);
     if (b < 1.0) {
         float darkness = pow(1 - b, 0.6);
         noStroke();

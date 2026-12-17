@@ -2,5 +2,6 @@
 public enum SettingsSlider {
     NONE,
     BRIGHTNESS,
-    VOLUME
+    VOLUME,
+    FRAME_RATE
 }

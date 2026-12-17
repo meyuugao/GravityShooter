@@ -17,7 +17,8 @@ class Audio {
         this.settings = settings;
         footsteps = new SoundFile(app, "footsteps.MP3");
         explosion = new SoundFile(app, "explosion.wav");
-        hit = new SoundFile(app, "explosion.wav");
+        hit = new SoundFile(app, "hit.wav");
+        applyVolume();
     }
 
     public void applyVolume() {

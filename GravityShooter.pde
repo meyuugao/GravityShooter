@@ -28,8 +28,8 @@ public void settings() {
 
 /** Загружает ресурсы и инициализирует начальное состояние приложения. */
 public void setup() {
-    gameSettings = GameSettings.INSTANCE;
-    gameSettings.load(this);
+    gameSettings = new GameSettings(this);
+    gameSettings.load();
     audio = new Audio(this, gameSettings);
     assets = new GameAssets(this);
 
