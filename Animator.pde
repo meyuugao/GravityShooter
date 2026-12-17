@@ -10,6 +10,12 @@ class Animator {
         this(frames, frameDelay, true);
     }
 
+    /**
+     * Создаёт анимацию из непустого массива кадров.
+     * @param frames кадры анимации; массив не должен быть null или пустым
+     * @param frameDelay задержка между кадрами в миллисекундах
+     * @param loop true для циклического воспроизведения
+     */
     Animator(PImage[] frames, int frameDelay, boolean loop) {
         this.frames = frames;
         this.frameDelay = frameDelay;
