@@ -4,21 +4,22 @@ final float FLOOR_Y = 500;
 final float GRAVITY = 1800;
 final float JUMP_SPEED = 650;
 
-final float WORLD_BASE_SPEED = 220; 
-final float OBSTACLE_IMMUNITY_TIME = 0.5; 
-final float HIT_SLOWDOWN_TIME = 0.5; 
-final float HIT_SLOWDOWN_FACTOR = 0.55; 
-final int DRONE_CONTACT_DAMAGE = 1; 
-final float DRONE_CONTACT_RADIUS = 24.0f; 
+final float WORLD_BASE_SPEED = 220;
+final float OBSTACLE_IMMUNITY_TIME = 0.5;
+final float HIT_SLOWDOWN_TIME = 0.5;
+final float HIT_SLOWDOWN_FACTOR = 0.55;
+final int DRONE_CONTACT_DAMAGE = 1;
+final float DRONE_CONTACT_RADIUS = 24.0f;
 
-final float DIFFICULTY_RAMP_START = 150; 
-final float DIFFICULTY_RAMP_END = 1500; 
-final float MAX_WORLD_SPEED = 480; 
-final float PLAYER_BULLET_SPEED = 900; 
-final float ENEMY_BULLET_BASE_SPEED = 260; 
+final float DIFFICULTY_RAMP_START = 150;
+final float DIFFICULTY_RAMP_END = 1500;
+final float MAX_WORLD_SPEED = 480;
+final float PLAYER_BULLET_SPEED = 900;
+final float ENEMY_BULLET_BASE_SPEED = 260;
 
 final float PHYSICS_DT = 1.0f / 60.0f;
 final int MAX_PHYSICS_STEPS_PER_FRAME = 5;
+final float MAX_FRAMETIME = 0.1f;
 
 Player player;
 World world;
@@ -40,13 +41,13 @@ PImage[] explosionFrames;
 PImage[] obstacleFrames;
 PImage[] propSprites;
 
-float worldSpeed;         
-float distance;           
-float score = 0; 
+float worldSpeed;
+float distance;
+float score = 0;
 float comboTimer = 0;
-float hitSlowTimer = 0; 
+float hitSlowTimer = 0;
 float gravityFlash = 0;
-float difficulty = 1.0f; 
+float difficulty = 1.0f;
 float accumulator = 0;
 
 int frameRateSetting = 60;
@@ -58,65 +59,65 @@ boolean gameOver = false;
 boolean paused = false;
 boolean jumpKeyHeld = false;
 
-/** Configures the Processing window and renderer. */
+/** Настраивает окно приложения и графический рендерер. */
 void settings() {
-    size(1280, 720, P2D); 
+    size(1280, 720, P2D);
 }
 
-/** Loads assets and initializes the first application state. */
+/** Загружает ресурсы и инициализирует начальное состояние приложения. */
 void setup() {
-    audio = new Audio(this); 
+    audio = new Audio(this);
     if (audio == null) {
         println("Не удалось инициализировать аудио");
     }
 
     gravitySphereSprite = loadImageLogged("gravity_sphere.png");
     healthSprite = loadImageLogged("health.png");
-    characterSheet = loadImageLogged("AnimationSheet_Character.png"); 
+    characterSheet = loadImageLogged("AnimationSheet_Character.png");
     if (characterSheet != null) {
-        idleFrames = new PImage[]{ 
-            characterSheet.get(0, 100, 25, 30), 
-            characterSheet.get(32, 100, 25, 30), 
-            characterSheet.get(64, 100, 25, 30), 
-            characterSheet.get(96, 100, 25, 30), 
-            characterSheet.get(128, 100, 25, 30), 
-            characterSheet.get(160, 100, 25, 30), 
-            characterSheet.get(192, 100, 25, 30), 
-            characterSheet.get(224, 100, 25, 30), 
+        idleFrames = new PImage[]{
+            characterSheet.get(0, 100, 25, 30),
+            characterSheet.get(32, 100, 25, 30),
+            characterSheet.get(64, 100, 25, 30),
+            characterSheet.get(96, 100, 25, 30),
+            characterSheet.get(128, 100, 25, 30),
+            characterSheet.get(160, 100, 25, 30),
+            characterSheet.get(192, 100, 25, 30),
+            characterSheet.get(224, 100, 25, 30),
         };
-        jumpFrames = new PImage[]{ 
-            characterSheet.get(0, 162, 25, 30), 
-            characterSheet.get(32, 162, 25, 30), 
-            characterSheet.get(64, 162, 25, 30), 
-            characterSheet.get(96, 162, 25, 30), 
-            characterSheet.get(128, 162, 25, 30), 
-            characterSheet.get(160, 162, 25, 30), 
-            characterSheet.get(192, 162, 25, 30), 
-            characterSheet.get(224, 162, 25, 30), 
+        jumpFrames = new PImage[]{
+            characterSheet.get(0, 162, 25, 30),
+            characterSheet.get(32, 162, 25, 30),
+            characterSheet.get(64, 162, 25, 30),
+            characterSheet.get(96, 162, 25, 30),
+            characterSheet.get(128, 162, 25, 30),
+            characterSheet.get(160, 162, 25, 30),
+            characterSheet.get(192, 162, 25, 30),
+            characterSheet.get(224, 162, 25, 30),
         };
-        crouchFrames = new PImage[]{ 
-            characterSheet.get(32, 131, 25, 30), 
-            characterSheet.get(64, 131, 25, 30), 
-            characterSheet.get(96, 131, 25, 30), 
-            characterSheet.get(128, 131, 25, 30), 
+        crouchFrames = new PImage[]{
+            characterSheet.get(32, 131, 25, 30),
+            characterSheet.get(64, 131, 25, 30),
+            characterSheet.get(96, 131, 25, 30),
+            characterSheet.get(128, 131, 25, 30),
         };
     }
-    
+
     propSprites = new PImage[8];
     for (int i = 0; i < 8; i++) {
         propSprites[i] = loadImageLogged("decor_" + (i + 1) + ".png");
     }
-    
+
     obstacleFrames = new PImage[6];
     for (int i = 0; i < 6; i++) {
         obstacleFrames[i] = loadImageLogged("Lightning_cycle" + (i + 1) + ".png");
     }
-    
+
     explosionFrames = new PImage[10];
     for (int i = 0; i < 10; i++) {
         explosionFrames[i] = loadImageLogged("Circle_explosion" + (i + 1) + ".png");
     }
-    
+
     droneSheet = loadImageLogged("Walk_scan.png");
     if (droneSheet != null) {
         int totalFrames = 8;
@@ -128,7 +129,7 @@ void setup() {
             droneFrames[i] = droneSheet.get(i * frameW, 0, frameW, frameH);
         }
     }
-    
+
     droneDeathSheet = loadImage("Death.png");
     if (droneDeathSheet != null) {
         int totalDeathFrames = 6;
@@ -141,11 +142,11 @@ void setup() {
         }
     }
 
-    frameRate(frameRateSetting); 
-    rectMode(CENTER); 
+    frameRate(frameRateSetting);
+    rectMode(CENTER);
     textAlign(CENTER, CENTER);
 
-    screen = "menu";
+    screen = Screen.MENU;
     resetGame();
 }
 
@@ -154,177 +155,172 @@ PImage loadImageLogged(String identifier) {
     if (image == null) {
         println("Не удалось загрузить изображение: " + identifier);
     }
-    
+
     return image;
 }
 
 void resetGame() {
-    player = new Player(180, FLOOR_Y - 32); 
-    world = new World(); 
-    hud = new Hud(); 
+    player = new Player(180, FLOOR_Y - 32);
+    world = new World();
+    hud = new Hud();
     gravityFlash = 0;
 
-    worldSpeed = WORLD_BASE_SPEED; 
-    distance = 0; 
+    worldSpeed = WORLD_BASE_SPEED;
+    distance = 0;
     score = 0;
     combo = 1;
     comboTimer = 0;
-    hitSlowTimer = 0; 
-    lives = 3; 
-    difficulty = 1.0f; 
+    hitSlowTimer = 0;
+    lives = 3;
+    difficulty = 1.0f;
 
     gameOver = false;
     paused = false;
 
-    previousFrameMillis = millis(); 
+    previousFrameMillis = millis();
 }
 
 /**
- * Interpolates difficulty and world speed between the configured distance thresholds.
- * The clamped progress keeps both values bounded after the ramp reaches its end.
+ * Плавно увеличивает сложность и скорость мира в заданном диапазоне дистанции.
+ * Ограничение прогресса не позволяет параметрам выйти за пределы после разгона.
  */
-void updateDifficulty() { 
+void updateDifficulty() {
     float t = constrain(
         (distance - DIFFICULTY_RAMP_START) / (DIFFICULTY_RAMP_END - DIFFICULTY_RAMP_START),
         0.0f, 1.0f
     );
 
-    difficulty = 1.0f + 4.0f * t; 
+    difficulty = 1.0f + 4.0f * t;
 
-    worldSpeed = min(WORLD_BASE_SPEED * (1.0f + t), MAX_WORLD_SPEED); 
+    worldSpeed = min(WORLD_BASE_SPEED * (1.0f + t), MAX_WORLD_SPEED);
 }
 
-void onPlayerDamaged() { 
+void onPlayerDamaged() {
     hitSlowTimer = HIT_SLOWDOWN_TIME;
 }
 
 /**
- * Advances the game using elapsed wall-clock time while keeping physics deterministic.
- * A fixed-step accumulator decouples simulation updates from rendering frequency;
- * the per-frame step cap prevents a long stall from causing an unbounded catch-up loop.
+ * Обновляет игру с фиксированным шагом физики независимо от частоты отрисовки.
+ * Аккумулятор накапливает прошедшее время, а лимит шагов ограничивает догоняющие
+ * обновления после долгой задержки кадра.
  */
 void draw() {
-    
-    
-    int currentTime = millis(); 
+
+    int currentTime = millis();
     float frameTime = (currentTime - previousFrameMillis) / 1000.0f;
 
-    previousFrameMillis = currentTime; 
+    previousFrameMillis = currentTime;
 
-    final float MAX_FRAMETIME = 0.1f; 
     if (frameTime > MAX_FRAMETIME) frameTime = MAX_FRAMETIME;
 
-    if (!screen.equals("game")) { 
+    if (screen != Screen.GAME) {
         drawCurrentScreen();
         return;
     }
 
-    if (gameOver) { 
-        drawGameOver(); 
+    if (gameOver) {
+        drawGameOver();
         return;
     }
 
-    if (hitSlowTimer > 0) { 
+    if (hitSlowTimer > 0) {
         hitSlowTimer -= frameTime;
 
         if (hitSlowTimer < 0) hitSlowTimer = 0;
     }
 
-    float slowFactor = 1.0f; 
+    float slowFactor = 1.0f;
 
-    if (hitSlowTimer > 0) { 
-        float t = hitSlowTimer / HIT_SLOWDOWN_TIME; 
-        slowFactor = 1.0f - (1.0f - HIT_SLOWDOWN_FACTOR) * sin(t * HALF_PI); 
+    if (hitSlowTimer > 0) {
+        float t = hitSlowTimer / HIT_SLOWDOWN_TIME;
+        slowFactor = 1.0f - (1.0f - HIT_SLOWDOWN_FACTOR) * sin(t * HALF_PI);
     }
 
-    float scaledFrameTime = frameTime * slowFactor; 
+    float scaledFrameTime = frameTime * slowFactor;
 
-    worldSpeed = WORLD_BASE_SPEED; 
-    distance += worldSpeed * scaledFrameTime * 0.02; 
+    worldSpeed = WORLD_BASE_SPEED;
+    distance += worldSpeed * scaledFrameTime * 0.02;
 
-    updateDifficulty(); 
+    updateDifficulty();
 
     accumulator = min(
-        accumulator + scaledFrameTime, 
-        PHYSICS_DT * MAX_PHYSICS_STEPS_PER_FRAME 
+        accumulator + scaledFrameTime,
+        PHYSICS_DT * MAX_PHYSICS_STEPS_PER_FRAME
     );
 
-    while (accumulator >= PHYSICS_DT) { 
-        player.update(PHYSICS_DT); 
-        checkObstacleCollisions(); 
-        checkDroneCollisions(); 
-        world.update(PHYSICS_DT); 
-        accumulator -= PHYSICS_DT; 
+    while (accumulator >= PHYSICS_DT) {
+        player.update(PHYSICS_DT);
+        checkObstacleCollisions();
+        checkDroneCollisions();
+        world.update(PHYSICS_DT);
+        accumulator -= PHYSICS_DT;
     }
 
-    if (lives <= 0) { 
+    if (lives <= 0) {
         gameOver = true;
         combo = 1;
         return;
     }
-    
-    background(12, 16, 24); 
 
-    world.draw(); 
-    player.renderTrail(); 
-    player.render(); 
-    
+    background(12, 16, 24);
+
+    world.draw();
+    player.renderTrail();
+    player.render();
+
    if (gravityFlash > 0) {
         noStroke();
         color flashColor = (player.gravityDirection == Direction.UP)
-            ? color(255, 220, 140)   
-            : color(140, 220, 255);  
+            ? color(255, 220, 140)
+            : color(140, 220, 255);
         fill(red(flashColor), green(flashColor), blue(flashColor), gravityFlash);
         rect(width / 2, height / 2, width, height);
         gravityFlash = max(0, gravityFlash - 400 * frameTime);
     }
-    
-    hud.draw(); 
-    world.renderEntities(); 
-    applyBrightness();    
 
-    score += worldSpeed * scaledFrameTime * 0.02; 
+    hud.draw();
+    world.renderEntities();
+    applyBrightness();
 
-    
-    
-    
+    score += worldSpeed * scaledFrameTime * 0.02;
+
 }
 
-/** Renders the active non-game screen without advancing the game simulation. */
-void drawCurrentScreen() {    
-    background(12, 16, 24);    
+/** Отрисовывает текущий экран вне игрового процесса. */
+void drawCurrentScreen() {
+    background(12, 16, 24);
 
-    if (screen.equals("menu"))     { drawMenu(); return; }
-    if (screen.equals("settings")) { drawSettingsScreen(); return; }
-    if (screen.equals("modes"))    { drawModesScreen(); return; }
-    if (screen.equals("training")) { drawTrainingScreen(); return; }
-    if (screen.equals("shop"))     { drawShopScreen(); return; }
+    if (screen == Screen.MENU)     { drawMenu(); return; }
+    if (screen == Screen.SETTINGS) { drawSettingsScreen(); return; }
+    if (screen == Screen.MODES)    { drawModesScreen(); return; }
+    if (screen == Screen.TRAINING) { drawTrainingScreen(); return; }
+    if (screen == Screen.SHOP)     { drawShopScreen(); return; }
 }
 
-/** Applies obstacle damage before granting temporary immunity to subsequent collisions. */
-void checkObstacleCollisions() { 
+/** Обрабатывает столкновение с препятствием и включает временную неуязвимость. */
+void checkObstacleCollisions() {
     if (player.isImmune()) return;
 
     for (Obstacle o : world.getObstacles()) {
         if (o.overlaps(player)) {
-            player.takeDamage(1); 
-            onPlayerDamaged(); 
-            player.hitObstacle(); 
+            player.takeDamage(1);
+            onPlayerDamaged();
+            player.hitObstacle();
             break;
         }
     }
 }
 
-/** Checks contact damage while ignoring dead and already-dying drones. */
-void checkDroneCollisions() { 
+/** Проверяет контакт с дронами, игнорируя погибших и уже умирающих врагов. */
+void checkDroneCollisions() {
     if (player.isImmune()) return;
 
     for (Entity e : world.getEntities()) {
-        if (e.isDead() || e.isDying || !(e instanceof Drone)) continue; 
+        if (e.isDead() || e.isDying || !(e instanceof Drone)) continue;
 
         if (dist(player.x, player.y, e.x, e.y) <= e.radius + DRONE_CONTACT_RADIUS) {
-            onPlayerDamaged(); 
-            player.takeDamage(DRONE_CONTACT_DAMAGE); 
+            onPlayerDamaged();
+            player.takeDamage(DRONE_CONTACT_DAMAGE);
             break;
         }
     }
@@ -332,23 +328,23 @@ void checkDroneCollisions() {
 
 void keyPressed() {
     if (key == ESC) {
-        key = 0;   
+        key = 0;
         if (!confirmAction.equals("")) {
-            confirmAction = "";      
+            confirmAction = "";
             return;
         }
-        if (screen.equals("game")) {
-            settingsReturnScreen = "game";
+        if (screen == Screen.GAME) {
+            settingsReturnScreen = Screen.GAME;
             paused = true;
-            screen = "settings";
-        } else if (screen.equals("settings") && settingsReturnScreen.equals("game")) {
+            screen = Screen.SETTINGS;
+        } else if (screen == Screen.SETTINGS && settingsReturnScreen == Screen.GAME) {
             paused = false;
-            screen = "game";
+            screen = Screen.GAME;
         }
         return;
     }
 
-    if (gameActive()) { 
+    if (gameActive()) {
         if (isJumpKey() && !jumpKeyHeld) {
             player.jump();
             jumpKeyHeld = true;
@@ -359,77 +355,75 @@ void keyPressed() {
         }
 
         if (isLeftKey()) {
-            player.moveLeft = true; 
+            player.moveLeft = true;
         }
 
         if (isRightKey()) {
-            player.moveRight = true; 
+            player.moveRight = true;
         }
     }
 }
 
-/** Returns whether gameplay input and simulation are currently allowed. */
-boolean gameActive() { 
-    return screen.equals("game") && !paused && !gameOver;
+/** Проверяет, разрешены ли сейчас управление и игровая симуляция. */
+boolean gameActive() {
+    return screen == Screen.GAME && !paused && !gameOver;
 }
 
-/** Clears held-key state even when input is released during a pause or screen change. */
+/** Сбрасывает состояние удерживаемых клавиш при отпускании. */
 void keyReleased() {
     if (isJumpKey()) {
         jumpKeyHeld = false;
     }
 
-    
     if (isLeftKey()) {
-        player.moveLeft = false; 
+        player.moveLeft = false;
     }
 
     if (isRightKey()) {
-        player.moveRight = false; 
+        player.moveRight = false;
     }
 }
 
-/** Accepts the jump control in both keyboard layouts and on the arrow keys. */
+/** Проверяет клавишу прыжка в обеих раскладках и на стрелке вверх. */
 boolean isJumpKey() {
     return key == 'w' || key == 'W' || key == 'ц' || key == 'Ц' || key == ' ' || (key == CODED && keyCode == UP);
 }
 
-/** Accepts the crouch control in both keyboard layouts and on the arrow keys. */
+/** Проверяет клавишу приседания в обеих раскладках и на стрелке вниз. */
 boolean isCrouchKey() {
     return key == 's' || key == 'S' || key == 'ы' || key == 'Ы' || (key == CODED && keyCode == DOWN);
 }
 
-/** Accepts left movement in both keyboard layouts and on the arrow keys. */
+/** Проверяет клавишу движения влево в обеих раскладках и на стрелке. */
 boolean isLeftKey() {
     return key == 'a' || key == 'A' || key == 'ф' || key == 'Ф' || (key == CODED && keyCode == LEFT);
 }
 
-/** Accepts right movement in both keyboard layouts and on the arrow keys. */
+/** Проверяет клавишу движения вправо в обеих раскладках и на стрелке. */
 boolean isRightKey() {
     return key == 'd' || key == 'D' || key == 'в' || key == 'В' || (key == CODED && keyCode == RIGHT);
 }
 
-/** Routes pointer input to the active screen or in-game action. */
+/** Передаёт нажатие мыши обработчику текущего экрана или игровому действию. */
 void mousePressed() {
-    
-    if (screen.equals("menu"))     { handleMenuClick(); return; }
-    if (screen.equals("settings")) { handleSettingsClick(); return; }
-    if (screen.equals("modes"))    { handleModesClick(); return; }
-    if (screen.equals("training")) { handleTrainingClick(); return; }
-    if (screen.equals("shop"))     { handleShopClick(); return; }
 
-    
+    if (screen == Screen.MENU)     { handleMenuClick(); return; }
+    if (screen == Screen.SETTINGS) { handleSettingsClick(); return; }
+    if (screen == Screen.MODES)    { handleModesClick(); return; }
+    if (screen == Screen.TRAINING) { handleTrainingClick(); return; }
+    if (screen == Screen.SHOP)     { handleShopClick(); return; }
+
     if (gameOver) {
-        if (mouseButton == LEFT) { resetGame(); }  
-        if (mouseButton == RIGHT) { resetGame(); screen = "menu"; }
+        if (mouseButton == LEFT) { resetGame(); }
+        if (mouseButton == RIGHT) { resetGame(); screen = Screen.MENU; }
         return;
     }
-    
+
     if (mouseButton == RIGHT) {
-        
+
         GravitySphere sphere = null;
 
-        for (Entity e : world.getEntities()) { 
+        for (Entity e : world.getEntities()) {
             if (e instanceof GravitySphere && !e.isDead()
                 && dist(mouseX, mouseY, e.x, e.y) <= e.radius + 8) {
                 sphere = (GravitySphere) e;
@@ -437,13 +431,13 @@ void mousePressed() {
             }
         }
 
-        if (sphere != null) { 
+        if (sphere != null) {
             sphere.use();
             player.flipGravity();
         }
     }
 
     if (mouseButton == LEFT) {
-        world.firePlayerBullet(mouseX, mouseY); 
+        world.firePlayerBullet(mouseX, mouseY);
     }
 }
