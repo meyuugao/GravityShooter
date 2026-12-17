@@ -49,10 +49,10 @@ public void setup() {
 public void resetGame() {
     runState = new RunState();
     player = new Player(this, audio, 180, FLOOR_Y - 32, CEILING_Y, FLOOR_Y,
-        assets.idleFrames, assets.jumpFrames, assets.crouchFrames);
+        assets.getIdleFrames(), assets.getJumpFrames(), assets.getCrouchFrames());
     inputController = new InputController(player);
     world = new World(player, runState, audio, assets);
-    hud = new Hud(runState, player, assets.healthSprite);
+    hud = new Hud(runState, player, assets.getHealthSprite());
 
     gameOver = false;
     paused = false;
@@ -195,7 +195,6 @@ public boolean gameActive() {
     return screen == Screen.GAME && !paused && !gameOver;
 }
 
-/** Сбрасывает состояние удерживаемых клавиш при отпускании. */
 /** Передаёт отпускание клавиши контроллеру, в том числе вне игрового экрана. */
 public void keyReleased() {
     inputController.keyReleased(key, keyCode, key == CODED);
