@@ -399,6 +399,7 @@ public void mouseDragged() {
         gameSettings.setBrightness(sliderValueAt(cx));
     } else if (activeSlider == SettingsSlider.VOLUME) {
         gameSettings.setVolume(sliderValueAt(cx));
+        audio.applyVolume();
     }
 }
 
