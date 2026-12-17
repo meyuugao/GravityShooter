@@ -12,6 +12,7 @@ public World world;
 public Hud hud;
 public Audio audio;
 public GameAssets assets;
+public GameSettings gameSettings;
 
 public RunState runState;
 public float accumulator = 0;
