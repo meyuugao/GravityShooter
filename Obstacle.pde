@@ -4,10 +4,12 @@ class Obstacle {
     public final float w; // Толщина стены
     public final float h; // Высота стены
     public final Animator animator;
+    private final RunState runState;
 
     public float x; // Центр стены по X
 
-    public Obstacle(float x, float y, float w, float h) {
+    public Obstacle(float x, float y, float w, float h, RunState runState, PImage[] obstacleFrames) {
+        this.runState = runState;
         this.x = x;
         this.y = y;
         this.w = w;
@@ -16,15 +18,15 @@ class Obstacle {
     }
 
     public void update(float deltaTime) {
-        x -= worldSpeed * deltaTime; //Стена едет влево вместе с миром
+        x -= runState.getWorldSpeed() * deltaTime; //Стена едет влево вместе с миром
         if (animator != null) {
             animator.update();   // крутим кадры
         }
     }
 
     public boolean overlaps(Player p) { //Наложение прямоугольника стены и прямоугольника игрока
-        float px = p.x - p.BODY_WIDTH / 2;
-        float py = p.y - p.bodyHeight() / 2;
+        float px = p.getX() - p.BODY_WIDTH / 2;
+        float py = p.getY() - p.bodyHeight() / 2;
 
         return px < x + w / 2 && px + p.BODY_WIDTH > x - w / 2
             && py < y + h / 2 && py + p.bodyHeight() > y - h / 2;
