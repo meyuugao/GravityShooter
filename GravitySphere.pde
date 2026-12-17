@@ -17,6 +17,10 @@ class GravitySphere extends Entity {
         spin += ROTATION_SPEED * deltaTime;
     }
 
+    public boolean isOffScreen() {
+        return x + radius < 0;
+    }
+
     /** Помечает сферу использованной, чтобы мир удалил её при очистке сущностей. */
     public void use() {
         state = EntityState.DEAD;

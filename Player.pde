@@ -160,21 +160,21 @@ class Player {
         if (crouching && grounded) {
             if (currentAnimator != crouchAnimator) {
                 currentAnimator = crouchAnimator;
-                currentAnimator.reset();
+                if (currentAnimator != null) currentAnimator.reset();
             }
 
             stopFootsteps(); //В приседе тихо
         } else if (!grounded) {
             if (currentAnimator != jumpAnimator) {
                 currentAnimator = jumpAnimator;
-                currentAnimator.reset();
+                if (currentAnimator != null) currentAnimator.reset();
             }
 
             stopFootsteps(); //В воздухе тихо
         } else {
             if (currentAnimator != idleAnimator) {
                 currentAnimator = idleAnimator;
-                currentAnimator.reset();
+                if (currentAnimator != null) currentAnimator.reset();
             }
 
             startFootsteps(); //На земле играет звук шагов

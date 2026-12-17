@@ -89,15 +89,17 @@ public void draw() {
         player.update(scaledStep);
         world.checkPlayerCollisions();
         world.update(scaledStep);
-        player.updateGravityFlash(scaledStep);
         accumulator -= PHYSICS_DT;
+
+        if (player.getLives() <= 0) {
+            gamePhase = GamePhase.GAME_OVER;
+            runState.resetCombo();
+            accumulator = 0;
+            break;
+        }
     }
 
-    if (player.getLives() <= 0) {
-        gamePhase = GamePhase.GAME_OVER;
-        runState.resetCombo();
-        return;
-    }
+    if (gamePhase == GamePhase.GAME_OVER) return;
 
     background(12, 16, 24);
 
