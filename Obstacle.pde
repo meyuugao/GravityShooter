@@ -8,13 +8,13 @@ class Obstacle {
 
     public float x; // Центр стены по X
 
-    public Obstacle(float x, float y, float w, float h, RunState runState, PImage[] obstacleFrames) {
+    public Obstacle(PApplet app, float x, float y, float w, float h, RunState runState, PImage[] obstacleFrames) {
         this.runState = runState;
         this.x = x;
         this.y = y;
         this.w = w;
         this.h = h;
-        animator = obstacleFrames == null ? null : new Animator(obstacleFrames, 60);
+        animator = obstacleFrames == null ? null : new Animator(app, obstacleFrames, 60);
     }
 
     public void update(float deltaTime) {
