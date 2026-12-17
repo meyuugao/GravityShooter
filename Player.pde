@@ -50,9 +50,9 @@ class Player {
         this.y = y;
         this.ceilingY = ceilingY;
         this.floorY = floorY;
-        idleAnimator = idleFrames == null ? null : new Animator(idleFrames, 150);
-        jumpAnimator = jumpFrames == null ? null : new Animator(jumpFrames, 100);
-        crouchAnimator = crouchFrames == null ? null : new Animator(crouchFrames, 100);
+        idleAnimator = idleFrames == null ? null : new Animator(app, idleFrames, 150);
+        jumpAnimator = jumpFrames == null ? null : new Animator(app, jumpFrames, 100);
+        crouchAnimator = crouchFrames == null ? null : new Animator(app, crouchFrames, 100);
         currentAnimator = idleAnimator;
     }
 
