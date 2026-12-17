@@ -32,8 +32,8 @@ class Explosion extends Entity {
         app.translate(x, y);
         app.imageMode(PConstants.CENTER);
 
-        float progress = animator.frames.length > 1
-            ? (float) animator.frameIndex / (animator.frames.length - 1)
+        float progress = animator.getFrameCount() > 1
+            ? (float) animator.getFrameIndex() / (animator.getFrameCount() - 1)
             : 1.0f;
         float alpha = 255 * (1.0f - progress);
 
