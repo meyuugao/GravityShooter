@@ -93,9 +93,8 @@ public void draw() {
 
     while (accumulator >= PHYSICS_DT) {
         player.update(PHYSICS_DT);
-        checkObstacleCollisions();
-        checkDroneCollisions();
-        world.update(PHYSICS_DT);
+        world.checkPlayerCollisions();
+        world.update(PHYSICS_DT, gameActive());
         accumulator -= PHYSICS_DT;
     }
 
@@ -138,35 +137,6 @@ public void drawCurrentScreen() {
     if (screen == Screen.MODES)    { drawModesScreen(); return; }
     if (screen == Screen.TRAINING) { drawTrainingScreen(); return; }
     if (screen == Screen.SHOP)     { drawShopScreen(); return; }
-}
-
-/** Обрабатывает столкновение с препятствием и включает временную неуязвимость. */
-public void checkObstacleCollisions() {
-    if (player.isImmune()) return;
-
-    for (Obstacle o : world.getObstacles()) {
-        if (o.overlaps(player)) {
-            player.takeDamage(1);
-            runState.onPlayerDamaged();
-            player.hitObstacle();
-            break;
-        }
-    }
-}
-
-/** Проверяет контакт с дронами, игнорируя погибших и уже умирающих врагов. */
-public void checkDroneCollisions() {
-    if (player.isImmune()) return;
-
-    for (Entity e : world.getEntities()) {
-        if (!(e instanceof Drone) || e.state != EntityState.ALIVE) continue;
-
-        if (dist(player.getX(), player.getY(), e.x, e.y) <= e.radius + DRONE_CONTACT_RADIUS) {
-            runState.onPlayerDamaged();
-            player.takeDamage(DRONE_CONTACT_DAMAGE);
-            break;
-        }
-    }
 }
 
 public void keyPressed() {
@@ -216,21 +186,7 @@ public void mousePressed() {
     }
 
     if (mouseButton == RIGHT) {
-
-        GravitySphere sphere = null;
-
-        for (Entity e : world.getEntities()) {
-            if (e instanceof GravitySphere && !e.isDead()
-                && dist(mouseX, mouseY, e.x, e.y) <= e.radius + 8) {
-                sphere = (GravitySphere) e;
-                break;
-            }
-        }
-
-        if (sphere != null) {
-            sphere.use();
-            player.flipGravity();
-        }
+        world.useGravitySphereAt(mouseX, mouseY);
     }
 
     if (mouseButton == LEFT) {
