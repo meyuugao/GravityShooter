@@ -1,5 +1,6 @@
 /** Декоративный элемент фона с независимой скоростью параллаксного перемещения. */
 class Prop {
+    private final PApplet app;
     public final float y;
     public final float w;
     public final float h;
@@ -13,6 +14,7 @@ class Prop {
 
     public Prop(PApplet app, float x, float y, PImage sprite, float w, float h,
          float parallax, boolean flipY, boolean isFar, RunState runState) {
+        this.app = app;
         this.runState = runState;
         this.x = x; this.y = y;
         this.sprite = sprite;
