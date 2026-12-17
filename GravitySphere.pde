@@ -5,11 +5,11 @@ class GravitySphere extends Entity {
     private final RunState runState;
     private final PImage sprite;
 
-    public GravitySphere(float x, float y, RunState runState, PImage sprite) {
-        super(x, y, 16, 1);
+    public GravitySphere(PApplet app, float x, float y, RunState runState, PImage sprite) {
+        super(app, x, y, 16, 1);
         this.runState = runState;
         this.sprite = sprite;
-        spin = random(TWO_PI);
+        spin = app.random(PApplet.TWO_PI);
     }
 
     public void update(float deltaTime) {
