@@ -9,26 +9,31 @@ class Audio {
     public final SoundFile footsteps;
     public final SoundFile explosion;
     public final SoundFile hit;
+    private final PApplet app;
+    private final GameSettings settings;
 
-    public Audio(PApplet app) {
+    public Audio(PApplet app, GameSettings settings) {
+        this.app = app;
+        this.settings = settings;
         footsteps = new SoundFile(app, "footsteps.MP3");
         explosion = new SoundFile(app, "explosion.wav");
         hit = new SoundFile(app, "explosion.wav");
-        explosion.amp(EXPLOSION_VOLUME);
-        hit.amp(HIT_VOLUME);
     }
 
     public void playExplosion() {
-        explosion.rate(random(EXPLOSION_RATE_MIN, EXPLOSION_RATE_MAX));
+        explosion.rate(app.random(EXPLOSION_RATE_MIN, EXPLOSION_RATE_MAX));
+        explosion.amp(EXPLOSION_VOLUME * settings.getVolume());
         explosion.play();
     }
 
     public void playHit() {
-        hit.rate(random(HIT_RATE_MIN, HIT_RATE_MAX));
+        hit.rate(app.random(HIT_RATE_MIN, HIT_RATE_MAX));
+        hit.amp(HIT_VOLUME * settings.getVolume());
         hit.play();
     }
 
     public void startFootsteps() {
+        footsteps.amp(settings.getVolume());
         footsteps.loop();
     }
 
