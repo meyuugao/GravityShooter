@@ -107,14 +107,14 @@ class Drone extends MovingEntity {
         turnTimer -= deltaTime;
         if (turnTimer <= 0) { //Периодически освежаем характер движения
             randomizeMovement();
-            turnTimer = app.random(0.8, 2.5);
+            turnTimer = app.random(MIN_TURN_INTERVAL, MAX_TURN_INTERVAL);
         }
 
         // Зона кружения следует за игроком, но её левая граница ограничена безопасным отступом экрана.
         float leftBound = app.max(player.getX() - anchorRadius, SCREEN_LEFT_LIMIT);
         float rightBound = player.getX() + anchorRadius;
 
-        // Сначала дрон входит в зону слева направо? Нет: он сближается с ней слева, затем рыщет с отражением от границ.
+        // Дрон сначала сближается с правой границей зоны, затем рыщет внутри неё с отражением скорости от границ.
         if (x > rightBound) {
             x -= driftSpeed * deltaTime;
         } else {
