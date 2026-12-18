@@ -86,6 +86,8 @@ class Drone extends MovingEntity {
     }
 
     public void update(float deltaTime) {
+        if (state == EntityState.DEAD) return;
+
         if (state == EntityState.DYING) {
             animator.update();
             y += DYING_FALL_SPEED * deltaTime;
