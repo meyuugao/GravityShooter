@@ -1,24 +1,30 @@
-public final int[][] windowPresets = {
+// Константы интерфейса
+public final int[][] windowPresets = { // Поддерживаемые размеры окна, пиксели.
     {1280, 720},
     {1920, 1080},
     {1366, 768},
     {1600, 900},
     {2560, 1440}
 };
-public final String[] presetNames = {"1280×720", "1920×1080", "1366×768", "1600×900", "2560×1440"};
+public final String[] presetNames = {"1280×720", "1920×1080", "1366×768", "1600×900", "2560×1440"}; // Подписи вариантов разрешения.
 
-public Screen screen = Screen.MENU;
-public Screen settingsReturnScreen = Screen.MENU;
-public ConfirmAction confirmAction = ConfirmAction.NONE;
+// Внутреннее состояние интерфейса
+public Screen screen = Screen.MENU; // Текущий отображаемый экран.
+public Screen settingsReturnScreen = Screen.MENU; // Экран, на который вернуться после настроек.
+public ConfirmAction confirmAction = ConfirmAction.NONE; // Действие, ожидающее подтверждения.
+public SettingsSlider activeSlider = SettingsSlider.NONE; // Ползунок, который сейчас перетаскивается.
 
-public SettingsSlider activeSlider = SettingsSlider.NONE;
-
-/** Кнопка интерфейса с координатами и размерами, заданными долями окна. */
+// Кнопка интерфейса с координатами и размерами, заданными долями окна.
 class Button {
-    public final float rx, ry;
-    public final float rw, rh;
-    public final String label;
-    public boolean hover = false;
+    // Неизменяемые параметры кнопки
+    public final float rx; // Положение центра по горизонтали относительно ширины окна, доля.
+    public final float ry; // Положение центра по вертикали относительно высоты окна, доля.
+    public final float rw; // Ширина кнопки относительно ширины окна, доля.
+    public final float rh; // Высота кнопки относительно высоты окна, доля.
+    public final String label; // Текст на кнопке.
+
+    // Внутреннее состояние отображения
+    public boolean hover = false; // Находится ли указатель мыши над кнопкой.
 
     public Button(float rx, float ry, float rw, float rh, String label) {
         this.rx = rx; this.ry = ry; this.rw = rw; this.rh = rh; this.label = label;
@@ -63,21 +69,18 @@ class Button {
     public boolean clicked() { return isHover(); }
 }
 
-public final Button btnModes = new Button(0.5, 0.38, 0.25, 0.08, "Режимы");
-public final Button btnShop  = new Button(0.5, 0.48, 0.25, 0.08, "Магазин");
-public final Button btnExit  = new Button(0.5, 0.58, 0.25, 0.08, "Выход");
-
-public final Button btnEndless  = new Button(0.5, 0.38, 0.25, 0.08, "Бесконечный забег");
-public final Button btnTraining = new Button(0.5, 0.48, 0.25, 0.08, "Тренировка");
-
-public final Button btnBackToMenu  = new Button(0.90, 0.90, 0.13, 0.07, "← Назад");
-public final Button btnBackToModes = new Button(0.90, 0.90, 0.13, 0.07, "← Назад");
-
-public final Button btnBackToMainFromPause = new Button(0.50, 0.70, 0.25, 0.08, "В главное меню");
-public final Button btnExitFromPause       = new Button(0.50, 0.894, 0.25, 0.08, "Выход из игры");
-
-public final Button btnConfirmYes = new Button(0.42, 0.58, 0.13, 0.08, "Да");
-public final Button btnConfirmNo  = new Button(0.58, 0.58, 0.13, 0.08, "Нет");
+// Неизменяемые кнопки экранов
+public final Button btnModes = new Button(0.5, 0.38, 0.25, 0.08, "Режимы"); // Переход к выбору режима.
+public final Button btnShop = new Button(0.5, 0.48, 0.25, 0.08, "Магазин"); // Переход в магазин.
+public final Button btnExit = new Button(0.5, 0.58, 0.25, 0.08, "Выход"); // Запрос выхода из приложения.
+public final Button btnEndless = new Button(0.5, 0.38, 0.25, 0.08, "Бесконечный забег"); // Запуск бесконечного забега.
+public final Button btnTraining = new Button(0.5, 0.48, 0.25, 0.08, "Тренировка"); // Переход к тренировке.
+public final Button btnBackToMenu = new Button(0.90, 0.90, 0.13, 0.07, "← Назад"); // Возврат в главное меню.
+public final Button btnBackToModes = new Button(0.90, 0.90, 0.13, 0.07, "← Назад"); // Возврат к выбору режима.
+public final Button btnBackToMainFromPause = new Button(0.50, 0.70, 0.25, 0.08, "В главное меню"); // Выход из паузы в главное меню.
+public final Button btnExitFromPause = new Button(0.50, 0.894, 0.25, 0.08, "Выход из игры"); // Выход из приложения из меню паузы.
+public final Button btnConfirmYes = new Button(0.42, 0.58, 0.13, 0.08, "Да"); // Подтверждение модального действия.
+public final Button btnConfirmNo = new Button(0.58, 0.58, 0.13, 0.08, "Нет"); // Отмена модального действия.
 
 public void drawMenu() {
     background(12, 14, 22);

@@ -1,5 +1,19 @@
 class Animator {
-    private final PApplet app;
+    // Константы
+    private static final int INITIAL_TIMER = -1; // Значение таймера до первого обновления, мс.
+
+    // Внешние зависимости
+    private final PApplet app; // Контекст Processing для времени и вспомогательных операций.
+    private final PImage[] frames; // Кадры анимации в исходном порядке.
+
+    // Неизменяемые параметры
+    private final int frameDelay; // Интервал переключения кадров, мс.
+    private final boolean loop; // Нужно ли начинать анимацию заново после последнего кадра.
+
+    // Внутреннее состояние
+    private int frameIndex = 0; // Индекс текущего кадра.
+    private int animationTimer = INITIAL_TIMER; // Время последнего переключения кадра, мс.
+
     private final PImage[] frames;
     private final int frameDelay;
     private final boolean loop;

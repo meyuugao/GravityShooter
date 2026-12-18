@@ -1,5 +1,21 @@
 /** Неподвижная частица визуального следа игрока с ограниченным временем жизни. */
 class TrailParticle {
+    // Константы
+    public static final float LIFETIME = 0.35f; // Время жизни частицы, с.
+    public static final float SIZE_REDUCTION_FACTOR = 0.4f; // Доля исходного размера, теряемая к концу жизни.
+
+    // Внешние зависимости
+    private final PApplet app; // Контекст Processing для отрисовки.
+
+    // Неизменяемые параметры частицы
+    public final float x; // Координата частицы по горизонтали, пиксели.
+    public final float y; // Координата частицы по вертикали, пиксели.
+    public final float size; // Начальный размер частицы, пиксели.
+    public final color c; // Исходный цвет частицы.
+
+    // Внутреннее состояние
+    private float age = 0; // Возраст частицы с момента создания, с.
+
     public static final float LIFETIME = 0.35f;
     public static final float SIZE_REDUCTION_FACTOR = 0.4f;
 

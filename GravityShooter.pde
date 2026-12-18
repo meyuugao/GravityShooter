@@ -1,22 +1,23 @@
 /** Главный скетч: ресурсы, состояние забега, игровой цикл и обработка ввода. */
-public final float PHYSICS_DT = 1.0f / 60.0f;
-public final int MAX_PHYSICS_STEPS_PER_FRAME = 5;
-public final float MAX_FRAMETIME = 0.1f;
+// Константы игрового цикла
+public final float PHYSICS_DT = 1.0f / 60.0f; // Фиксированный шаг симуляции, с.
+public final int MAX_PHYSICS_STEPS_PER_FRAME = 5; // Максимальное число шагов физики за кадр.
+public final float MAX_FRAMETIME = 0.1f; // Максимальное учитываемое время одного кадра, с.
 
-public Player player;
-public InputController inputController;
-public World world;
-public Hud hud;
-public Audio audio;
-public GameAssets assets;
-public GameSettings gameSettings;
+// Игровые зависимости и сервисы
+public Player player; // Текущий игрок.
+public InputController inputController; // Обработчик клавиатурного управления игроком.
+public World world; // Игровой мир и его сущности.
+public Hud hud; // Интерфейс игровых показателей.
+public Audio audio; // Система воспроизведения звуков.
+public GameAssets assets; // Загруженные графические ресурсы.
+public GameSettings gameSettings; // Единственный экземпляр настроек приложения.
 
-public RunState runState;
-public float accumulator = 0;
-
-public int previousFrameMillis; //<>//
-
-public GamePhase gamePhase = GamePhase.RUNNING;
+// Состояние игрового процесса
+public RunState runState; // Изменяемые показатели текущего забега.
+public float accumulator = 0; // Накопленное время для выполнения фиксированных шагов физики, с.
+public int previousFrameMillis; // Время предыдущего кадра по millis(), мс.
+public GamePhase gamePhase = GamePhase.RUNNING; // Текущая фаза игрового забега.
 
 /** Настраивает окно приложения и графический рендерер. */
 public void settings() {

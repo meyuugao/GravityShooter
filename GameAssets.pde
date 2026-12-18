@@ -1,5 +1,19 @@
 /** Централизованная загрузка и хранение графических ресурсов игры. */
 class GameAssets {
+    // Внутренние графические ресурсы
+    private final PImage gravitySphereSprite; // Изображение гравитационной сферы.
+    private final PImage healthSprite; // Изображение индикатора здоровья.
+
+    // Наборы кадров анимации
+    private final PImage[] idleFrames; // Кадры анимации спокойного состояния игрока.
+    private final PImage[] jumpFrames; // Кадры анимации прыжка игрока.
+    private final PImage[] crouchFrames; // Кадры анимации приседания игрока.
+    private final PImage[] droneFrames; // Кадры анимации движения дрона.
+    private final PImage[] droneDeathFrames; // Кадры анимации уничтожения дрона.
+    private final PImage[] explosionFrames; // Кадры анимации взрыва.
+    private final PImage[] obstacleFrames; // Кадры анимации препятствия.
+    private final PImage[] propSprites; // Изображения декоративных объектов.
+
     private final PImage gravitySphereSprite;
     private final PImage healthSprite;
 

@@ -1,46 +1,51 @@
 /** Игрок: управление перемещением, гравитацией, столкновениями, анимацией и визуальным следом. */
 class Player {
-    private static final float GRAVITY = 1800;
-    private static final float JUMP_SPEED = 650;
-    private static final float OBSTACLE_IMMUNITY_TIME = 0.5f;
-    private static final float GRAVITY_FLASH_FADE_SPEED = 400.0f;
-    private final PApplet app;
-    private final Audio audio;
-    private final float ceilingY;
-    private final float floorY;
-    private int lives = 3;
-    private float gravityFlash = 0;
-    public static final float BODY_WIDTH = 40;
-    public static final float STANDING_HEIGHT = 50;
-    public static final float CROUCH_HEIGHT = 40;
+    // Константы физики и поведения
+    private static final float GRAVITY = 1800; // Ускорение свободного падения, пиксели/с².
+    private static final float JUMP_SPEED = 650; // Начальная скорость прыжка, пиксели/с.
+    private static final float OBSTACLE_IMMUNITY_TIME = 0.5f; // Длительность неуязвимости после столкновения со стеной, с.
+    private static final float GRAVITY_FLASH_FADE_SPEED = 400.0f; // Скорость затухания вспышки смены гравитации, ед./с.
+    public static final float BODY_WIDTH = 40; // Ширина тела игрока, пиксели.
+    public static final float STANDING_HEIGHT = 50; // Высота тела игрока стоя, пиксели.
+    public static final float CROUCH_HEIGHT = 40; // Высота тела игрока в приседе, пиксели.
+    public static final float MOVE_SPEED = 260; // Горизонтальная скорость движения, пиксели/с.
+    public static final float LEFT_MARGIN = 80; // Минимальная координата X игрока, пиксели.
+    public static final float MIDDLE_GAP = 40; // Отступ игрока от середины экрана, пиксели.
+    public static final float DAMAGE_COOLDOWN = 1.0f; // Интервал между получениями урона, с.
+    public static final float TRAIL_SPAWN_INTERVAL = 0.05f; // Интервал создания частиц следа, с.
 
-    public static final float MOVE_SPEED = 260; //Скорость горизонтального перемещения
-    public static final float LEFT_MARGIN = 80; //Немного не доходит до левого края экрана
-    public static final float MIDDLE_GAP = 40; //Немного не доходит до середины экрана
-    public static final float DAMAGE_COOLDOWN = 1.0f; //Пауза между получениями урона, сек
+    // Внешние зависимости
+    private final PApplet app; // Контекст Processing для физики и отрисовки.
+    private final Audio audio; // Аудиосистема для звука шагов и получения урона.
 
-    public static final float TRAIL_SPAWN_INTERVAL = 0.05;
+    // Неизменяемые границы игрового поля
+    private final float ceilingY; // Координата линии потолка, пиксели.
+    private final float floorY; // Координата линии пола, пиксели.
 
-    private final Animator idleAnimator;
-    private final Animator jumpAnimator;
-    private final Animator crouchAnimator;
-    private final ArrayList<TrailParticle> trailParticles = new ArrayList<>();
+    // Ресурсы анимации и коллекция частиц
+    private final Animator idleAnimator; // Анимация спокойного состояния.
+    private final Animator jumpAnimator; // Анимация прыжка.
+    private final Animator crouchAnimator; // Анимация приседания.
+    private final ArrayList<TrailParticle> trailParticles = new ArrayList<>(); // Активные частицы визуального следа.
 
-    private float x;
-    private float y;
-    private float velocityY = 0;
-    private float trailSpawnTimer = 0;
-    private float immunityTimer = 0; // Оставшееся время неуязвимости после врезания
-    private float damageTimer = 0; // Кулдаун получения урона от дронов
+    // Внутреннее состояние положения и физики
+    private float x; // Координата центра игрока по горизонтали, пиксели.
+    private float y; // Координата центра игрока по вертикали, пиксели.
+    private float velocityY = 0; // Вертикальная скорость игрока, пиксели/с.
+    private int lives = 3; // Оставшееся количество жизней.
+    private float gravityFlash = 0; // Текущая интенсивность вспышки смены гравитации, ед.
+    private float trailSpawnTimer = 0; // Время до создания следующей частицы следа, с.
+    private float immunityTimer = 0; // Оставшееся время неуязвимости после столкновения со стеной, с.
+    private float damageTimer = 0; // Оставшееся время до возможности получить следующий урон, с.
+    private Direction gravityDirection = Direction.DOWN; // Текущее направление действия гравитации.
+    private Animator currentAnimator; // Анимация, выбранная для текущего состояния игрока.
 
-    private Direction gravityDirection = Direction.DOWN;
-    private Animator currentAnimator;
-
-    private boolean crouching = false;
-    private boolean grounded = true;
-    private boolean footstepsActive = false; // Играет ли сейчас звук шагов
-    private boolean moveLeft = false; // Зажата ли клавиша движения влево
-    private boolean moveRight = false; // Зажата ли клавиша движения вправо
+    // Внутреннее состояние управления
+    private boolean crouching = false; // Находится ли игрок в приседе.
+    private boolean grounded = true; // Стоит ли игрок на полу или потолке.
+    private boolean footstepsActive = false; // Воспроизводится ли звук шагов.
+    private boolean moveLeft = false; // Удерживается ли команда движения влево.
+    private boolean moveRight = false; // Удерживается ли команда движения вправо.
 
     public Player(PApplet app, Audio audio, float x, float y, float ceilingY, float floorY,
                   PImage[] idleFrames, PImage[] jumpFrames, PImage[] crouchFrames) {

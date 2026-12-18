@@ -1,6 +1,12 @@
 /** Снаряд, движущийся по заданному вектору и принадлежащий одной из сторон конфликта. */
 class Bullet extends MovingEntity {
-    public static final float BULLET_RADIUS = 5;
+    // Константы
+    public static final float BULLET_RADIUS = 5; // Радиус снаряда, пиксели.
+    public static final float OFFSCREEN_MARGIN = 60; // Допуск за границей экрана перед удалением, пиксели.
+
+    // Неизменяемые параметры
+    public final BulletOwner owner; // Сторона, выпустившая снаряд.
+
     public static final float OFFSCREEN_MARGIN = 60;
     public final BulletOwner owner;
 

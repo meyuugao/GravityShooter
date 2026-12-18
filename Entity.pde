@@ -3,7 +3,18 @@
  * Конкретные сущности определяют обновление и отрисовку.
  */
 abstract class Entity {
-    protected final PApplet app;
+    // Внешние зависимости
+    protected final PApplet app; // Контекст Processing для обновления и отрисовки.
+
+    // Неизменяемые параметры
+    public final float radius; // Радиус сущности для визуализации и столкновений, пиксели.
+
+    // Внутреннее состояние
+    public float x; // Координата центра сущности по горизонтали, пиксели.
+    public float y; // Координата центра сущности по вертикали, пиксели.
+    public int hp; // Оставшееся здоровье сущности, единицы здоровья.
+    public EntityState state = EntityState.ALIVE; // Текущее состояние жизненного цикла.
+
     public final float radius;
 
     public float x;

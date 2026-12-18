@@ -1,5 +1,21 @@
 /** Декоративный элемент фона с независимой скоростью параллаксного перемещения. */
 class Prop {
+    // Внешние зависимости
+    private final PApplet app; // Контекст Processing для отрисовки.
+    private final RunState runState; // Состояние забега для получения скорости мира.
+
+    // Неизменяемые параметры отображения
+    public final float y; // Координата объекта по вертикали, пиксели.
+    public final float w; // Ширина объекта, пиксели.
+    public final float h; // Высота объекта, пиксели.
+    public final float parallax; // Доля скорости мира для эффекта параллакса.
+    public final PImage sprite; // Изображение декоративного объекта.
+    public final boolean flipY; // Нужно ли отразить изображение по вертикали.
+    public final boolean isFar; // Относится ли объект к приглушённому дальнему плану.
+
+    // Изменяемое состояние
+    public float x; // Координата центра объекта по горизонтали, пиксели.
+
     private final PApplet app;
     public final float y;
     public final float w;

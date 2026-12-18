@@ -1,41 +1,44 @@
 /** Состояние и симуляция игрового мира: сущности, препятствия, декорации и отложенное добавление объектов. */
 class World {
-    private final PApplet app;
-    private final Player player;
-    private final RunState runState;
-    private final Audio audio;
-    private final GameAssets assets;
-    public static final float CEILING_Y = 100;
-    public static final float FLOOR_Y = 500;
-    private static final int DRONE_CONTACT_DAMAGE = 1;
-    private static final float DRONE_CONTACT_RADIUS = 24.0f;
-    private static final float PLAYER_BULLET_SPEED = 900;
+    // Константы геометрии и игровой логики
+    public static final float CEILING_Y = 100; // Координата линии потолка, пиксели.
+    public static final float FLOOR_Y = 500; // Координата линии пола, пиксели.
+    private static final int DRONE_CONTACT_DAMAGE = 1; // Урон игроку при касании дрона, единицы здоровья.
+    private static final float DRONE_CONTACT_RADIUS = 24.0f; // Дополнительный радиус проверки касания дрона, пиксели.
+    private static final float PLAYER_BULLET_SPEED = 900; // Скорость снаряда игрока, пиксели/с.
+    public static final float PROP_MIN_INTERVAL = 0.7f; // Минимальный интервал появления декораций, с.
+    public static final float PROP_MAX_INTERVAL = 2.8f; // Максимальный интервал появления декораций, с.
+    public static final float SPAWN_MIN_INTERVAL = 5.0f; // Минимальный интервал появления дронов, с.
+    public static final float SPAWN_MAX_INTERVAL = 8.0f; // Максимальный интервал появления дронов, с.
+    public static final float SPAWN_OFFSET_X = 40; // Смещение новых объектов за правую границу экрана, пиксели.
+    public static final float SPAWN_MARGIN_Y = 60; // Вертикальный отступ точки появления дрона от пола и потолка, пиксели.
+    public static final float OBSTACLE_MIN_INTERVAL = 2.0f; // Минимальный интервал появления препятствий, с.
+    public static final float OBSTACLE_MAX_INTERVAL = 4.0f; // Максимальный интервал появления препятствий, с.
+    public static final float OBSTACLE_WIDTH = 30; // Толщина препятствий, пиксели.
+    public static final float OBSTACLE_JUMPABLE_MIN_H = 60; // Минимальная высота перепрыгиваемого препятствия, пиксели.
+    public static final float OBSTACLE_JUMPABLE_MAX_H = 80; // Максимальная высота перепрыгиваемого препятствия, пиксели.
+    public static final float OBSTACLE_TALL_MIN_H = 150; // Минимальная высота высокого препятствия, пиксели.
+    public static final float OBSTACLE_TALL_MAX_H = 280; // Максимальная высота высокого препятствия, пиксели.
+    public static final float SPHERE_X_RADIUS = 120; // Максимальное горизонтальное смещение сферы от препятствия, пиксели.
+    public static final float SPHERE_OFFSET = 45; // Отступ сферы от линии пола или потолка, пиксели.
 
-    public static final float PROP_MIN_INTERVAL = 0.7; // Пауза между декорациями
-    public static final float PROP_MAX_INTERVAL = 2.8;
-    public static final float SPAWN_MIN_INTERVAL = 5; // Минимальная пауза между спавнами
-    public static final float SPAWN_MAX_INTERVAL = 8;
-    public static final float SPAWN_OFFSET_X = 40; // Спавн за правым краем экрана
-    public static final float SPAWN_MARGIN_Y = 60; // Отступ спавна от пола и потолка
-    public static final float OBSTACLE_MIN_INTERVAL = 2; // Минимальная пауза между препятствиями
-    public static final float OBSTACLE_MAX_INTERVAL = 4;
-    public static final float OBSTACLE_WIDTH = 30; // Единая толщина всех стен
-    public static final float OBSTACLE_JUMPABLE_MIN_H = 60; // Минимальная высота перепрыгиваемой стены
-    public static final float OBSTACLE_JUMPABLE_MAX_H = 80;
-    public static final float OBSTACLE_TALL_MIN_H = 150; // Минимальная высота неперепрыгиваемой стены
-    public static final float OBSTACLE_TALL_MAX_H = 280;
-    public static final float SPHERE_X_RADIUS = 120; // Разброс сферы по X от стены
-    public static final float SPHERE_OFFSET = 45; // Отступ сферы от линии пола или потолка
+    // Внешние зависимости
+    private final PApplet app; // Контекст Processing для генерации, симуляции и отрисовки мира.
+    private final Player player; // Игрок, участвующий в столкновениях и получающий эффекты мира.
+    private final RunState runState; // Состояние забега, задающее скорость и сложность.
+    private final Audio audio; // Аудиосистема для звуков игровых событий.
+    private final GameAssets assets; // Загруженные изображения и кадры анимаций.
 
-    private final ArrayList<Prop> props = new ArrayList<>();
-    private final ArrayList<Entity> entities; // Все живые сущности мира
-    /** Очередь добавления сущностей после обхода основного списка, предотвращающая его изменение во время итерации. */
-    private final ArrayList<Entity> pendingEntities;
-    private final ArrayList<Obstacle> obstacles; // Все активные стены
+    // Внутренние коллекции объектов мира
+    private final ArrayList<Prop> props = new ArrayList<>(); // Декоративные объекты фонового слоя.
+    private final ArrayList<Entity> entities; // Активные игровые сущности.
+    private final ArrayList<Entity> pendingEntities; // Очередь добавления сущностей после обхода основного списка.
+    private final ArrayList<Obstacle> obstacles; // Активные препятствия.
 
-    private float propTimer;
-    private float spawnTimer;
-    private float obstacleTimer;
+    // Внутренние таймеры генерации
+    private float propTimer; // Время до появления следующей декорации, с.
+    private float spawnTimer; // Время до появления следующего дрона, с.
+    private float obstacleTimer; // Время до появления следующего препятствия, с.
 
     private void spawnProp() {
         PImage[] sprites = assets.getPropSprites();

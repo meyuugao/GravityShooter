@@ -1,5 +1,20 @@
 /** Препятствие фиксированного размера, перемещающееся вместе с игровым миром. */
 class Obstacle {
+    // Внешние зависимости
+    private final PApplet app; // Контекст Processing для отрисовки и анимации.
+    private final RunState runState; // Состояние забега для получения скорости мира.
+
+    // Неизменяемые геометрические параметры
+    public final float y; // Координата центра стены по вертикали, пиксели.
+    public final float w; // Толщина стены, пиксели.
+    public final float h; // Высота стены, пиксели.
+
+    // Внутренние ресурсы
+    private final Animator animator; // Анимация электрического эффекта стены.
+
+    // Изменяемое состояние
+    public float x; // Координата центра стены по горизонтали, пиксели.
+
     private final PApplet app;
     public final float y; // Центр стены по Y
     public final float w; // Толщина стены

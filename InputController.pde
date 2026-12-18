@@ -1,5 +1,12 @@
 /** Преобразует события клавиатуры в игровые команды игрока. */
 class InputController {
+    // Внешние зависимости
+    private final Player player; // Игрок, которому передаются команды управления.
+
+    // Внутреннее состояние ввода
+    private boolean jumpHeld; // Удерживается ли клавиша прыжка.
+    private boolean crouchHeld; // Удерживается ли клавиша приседания.
+
     private final Player player;
 
     private boolean jumpHeld;

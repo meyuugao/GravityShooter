@@ -1,5 +1,15 @@
 /** Подбираемый объект, позволяющий игроку изменить направление гравитации. */
 class GravitySphere extends Entity {
+    // Константы
+    private static final float ROTATION_SPEED = 2.2f; // Скорость вращения спрайта, рад/с.
+
+    // Внешние зависимости
+    private final RunState runState; // Состояние забега для получения скорости мира.
+    private final PImage sprite; // Изображение сферы; null включает геометрическую заглушку.
+
+    // Внутреннее состояние
+    private float spin; // Текущий угол вращения спрайта, рад.
+
     private static final float ROTATION_SPEED = 2.2f;
     private float spin;
     private final RunState runState;

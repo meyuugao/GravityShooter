@@ -1,5 +1,11 @@
 /** Отображение игровых показателей и состояния забега. */
 class Hud {
+    // Внешние зависимости
+    private final PApplet app; // Контекст Processing для отрисовки интерфейса.
+    private final RunState runState; // Источник показателей текущего забега.
+    private final Player player; // Источник количества оставшихся жизней.
+    private final PImage healthSprite; // Изображение иконки здоровья.
+
     private final PApplet app;
     private final RunState runState;
     private final Player player;

@@ -1,5 +1,25 @@
 /** Изменяемое состояние текущего забега и источник данных для его представления. */
 class RunState {
+    // Константы прогрессии
+    private static final float BASE_WORLD_SPEED = 220; // Начальная скорость мира, пиксели/с.
+    private static final float DIFFICULTY_RAMP_START = 150; // Дистанция начала роста сложности, м.
+    private static final float DIFFICULTY_RAMP_END = 1500; // Дистанция достижения максимальной сложности, м.
+    private static final float MAX_WORLD_SPEED = 480; // Максимальная скорость мира, пиксели/с.
+    private static final float DISTANCE_SCORE_SCALE = 0.02f; // Коэффициент начисления очков за дистанцию.
+    private static final float HIT_SLOWDOWN_TIME = 0.5f; // Длительность замедления после получения урона, с.
+    private static final float HIT_SLOWDOWN_FACTOR = 0.55f; // Минимальная доля игрового времени при замедлении.
+    private static final float COMBO_WINDOW = 2.5f; // Окно между убийствами для продолжения серии, с.
+
+    // Внутреннее состояние забега
+    private float distance; // Пройденная дистанция, м.
+    private float score; // Накопленные очки.
+    private float hitSlowTimer; // Оставшееся время замедления после урона, с.
+    private float comboTimer; // Оставшееся время для продолжения серии убийств, с.
+    private float difficulty; // Текущий множитель сложности.
+    private float worldSpeed; // Текущая скорость движения мира, пиксели/с.
+    private int combo; // Текущая серия последовательных убийств.
+    private int killCount; // Общее количество уничтоженных противников.
+
     private static final float BASE_WORLD_SPEED = 220;
     private static final float DIFFICULTY_RAMP_START = 150;
     private static final float DIFFICULTY_RAMP_END = 1500;

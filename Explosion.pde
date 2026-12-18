@@ -1,6 +1,12 @@
 /** Одноразовый визуальный эффект, завершающий жизненный цикл после проигрывания анимации. */
 class Explosion extends Entity {
-    public static final int ANIMATION_FRAME_DELAY = 50;
+    // Константы
+    public static final int ANIMATION_FRAME_DELAY = 50; // Интервал кадров анимации взрыва, мс.
+    public static final float RENDER_SIZE = 100; // Размер изображения взрыва, пиксели.
+
+    // Внутренние ресурсы
+    public final Animator animator; // Одноразовая анимация взрыва.
+
     public static final float RENDER_SIZE = 100;
     public final Animator animator;
 

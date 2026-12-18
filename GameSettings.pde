@@ -1,18 +1,23 @@
 /** Единственный экземпляр настроек приложения с JSON-персистентностью. */
 public enum GameSettings {
-    INSTANCE;
+    INSTANCE; // Единственный экземпляр настроек приложения.
 
-    private static final String FILE_NAME = "data/settings.json";
-    private static final float DEFAULT_BRIGHTNESS = 1.0f;
-    private static final float DEFAULT_VOLUME = 0.7f;
-    private static final int DEFAULT_WINDOW_PRESET = 0;
-    private static final int DEFAULT_FRAME_RATE = 60;
+    // Константы хранения и значений по умолчанию
+    private static final String FILE_NAME = "data/settings.json"; // Путь к файлу сохранения настроек.
+    private static final float DEFAULT_BRIGHTNESS = 1.0f; // Яркость при отсутствии сохранённого значения.
+    private static final float DEFAULT_VOLUME = 0.7f; // Громкость при отсутствии сохранённого значения.
+    private static final int DEFAULT_WINDOW_PRESET = 0; // Индекс разрешения окна по умолчанию.
+    private static final int DEFAULT_FRAME_RATE = 60; // Частота кадров по умолчанию, кадры/с.
 
-    private PApplet app;
-    private float brightness = DEFAULT_BRIGHTNESS;
-    private float volume = DEFAULT_VOLUME;
-    private int windowPreset = DEFAULT_WINDOW_PRESET;
-    private int frameRate = DEFAULT_FRAME_RATE;
+    // Внешняя зависимость
+    private PApplet app; // Контекст Processing для чтения и записи JSON-файла.
+
+    // Внутреннее изменяемое состояние настроек
+    private float brightness = DEFAULT_BRIGHTNESS; // Текущий уровень яркости в диапазоне 0–1.
+    private float volume = DEFAULT_VOLUME; // Текущий уровень громкости в диапазоне 0–1.
+    private int windowPreset = DEFAULT_WINDOW_PRESET; // Индекс выбранного разрешения окна.
+    private int frameRate = DEFAULT_FRAME_RATE; // Целевая частота кадров, кадры/с.
+
 
     public void initialize(PApplet app) {
         if (app == null) throw new IllegalArgumentException("PApplet must not be null");
