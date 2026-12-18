@@ -21,7 +21,6 @@ class Drone extends MovingEntity {
     private static final float MAX_BOB_SPEED = 6.0f; // Максимальная угловая скорость фазы покачивания, рад/с.
     private static final float DYING_FALL_SPEED = 150; // Скорость падения дрона после уничтожения, пиксели/с.
     private static final float BOUNDARY_MARGIN = 30; // Отступ допустимой высоты от пола и потолка, пиксели.
-    private static final float MIN_TARGET_DISTANCE = 1.0f; // Минимальная длина вектора при расчёте выстрела, пиксели.
 
     // Внешние зависимости
     private final Player player; // Игрок, за которым дрон следит и в которого стреляет.
@@ -141,12 +140,8 @@ class Drone extends MovingEntity {
     }
 
     private void fireAtPlayer() { //Выстрел по игроку: скорость растёт со сложностью
-        float dx = player.getX() - x;
-        float dy = player.getY() - y;
-        float len = app.max(app.dist(x, y, player.getX(), player.getY()), MIN_TARGET_DISTANCE); //Защита от нулевой дистанции
-
-        float speed = ENEMY_BULLET_BASE_SPEED * runState.getDifficulty(); //Скорость пули врага растёт со сложностью
-        world.addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, BulletOwner.ENEMY));
+        float speed = ENEMY_BULLET_BASE_SPEED * runState.getDifficulty();
+        world.fireBullet(x, y, player.getX(), player.getY(), speed, BulletOwner.ENEMY);
     }
 
     public void render() {
