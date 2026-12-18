@@ -61,23 +61,37 @@ class GameAssets {
     public PImage[] getObstacleFrames() { return obstacleFrames == null ? null : obstacleFrames.clone(); }
     public PImage[] getPropSprites() { return propSprites == null ? null : propSprites.clone(); }
 
+    /**
+     * Нарезает кадры персонажа из спрайтового листа с фиксированной сеткой.
+     * startX и y задают левый верхний угол первого кадра; шаг 32 пикселя
+     * учитывает промежуток между кадрами, а get() вырезает область 25x30.
+     */
     private PImage[] sliceCharacterFrames(PImage sheet, int startX, int y, int count) {
         if (sheet == null) return null;
 
         PImage[] frames = new PImage[count];
         for (int i = 0; i < count; i++) {
-            frames[i] = sheet.get(startX + i * 32, y, 25, 30);
+            // Каждый следующий кадр смещён по X на ширину ячейки сетки.
+            int frameX = startX + i * 32;
+            frames[i] = sheet.get(frameX, y, 25, 30);
         }
         return frames;
     }
 
+    /**
+     * Делит спрайтовый лист на count равных вертикальных полос.
+     * Каждый полученный фрагмент становится отдельным кадром на всю высоту листа.
+     */
     private PImage[] sliceHorizontal(PImage sheet, int count) {
         if (sheet == null || sheet.width < count) return null;
 
+        // Целочисленное деление задаёт ширину одного кадра.
         int frameWidth = sheet.width / count;
         PImage[] frames = new PImage[count];
         for (int i = 0; i < count; i++) {
-            frames[i] = sheet.get(i * frameWidth, 0, frameWidth, sheet.height);
+            // Начало каждого фрагмента сдвигается на ширину предыдущих кадров.
+            int frameX = i * frameWidth;
+            frames[i] = sheet.get(frameX, 0, frameWidth, sheet.height);
         }
         return frames;
     }
