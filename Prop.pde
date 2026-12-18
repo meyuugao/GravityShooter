@@ -16,18 +16,6 @@ class Prop {
     // Изменяемое состояние
     public float x; // Координата центра объекта по горизонтали, пиксели.
 
-    private final PApplet app;
-    public final float y;
-    public final float w;
-    public final float h;
-    public final float parallax;
-    public final PImage sprite;
-    public final boolean flipY;
-    public final boolean isFar;
-    private final RunState runState;
-
-    public float x;
-
     public Prop(PApplet app, float x, float y, PImage sprite, float w, float h,
          float parallax, boolean flipY, boolean isFar, RunState runState) {
         this.app = app;
