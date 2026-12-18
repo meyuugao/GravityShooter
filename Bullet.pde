@@ -1,13 +1,11 @@
 /** Снаряд, движущийся по заданному вектору и принадлежащий одной из сторон конфликта. */
-class Bullet extends Entity {
+class Bullet extends MovingEntity {
     public static final float BULLET_RADIUS = 5;
     public static final float OFFSCREEN_MARGIN = 60;
     public final BulletOwner owner;
 
     public Bullet(PApplet app, float x, float y, float vx, float vy, BulletOwner owner) {
-        super(app, x, y, BULLET_RADIUS, 1);
-        this.vx = vx;
-        this.vy = vy;
+        super(app, x, y, BULLET_RADIUS, 1, vx, vy);
         this.owner = owner;
     }
 

@@ -1,5 +1,5 @@
 /** Противник, который перемещается относительно игрока, удерживает высоту и периодически стреляет. */
-class Drone extends Entity {
+class Drone extends MovingEntity {
     public static final float MIN_DRIFT_SPEED = 160; //Минимальная скорость подлёта справа
     public static final float MAX_DRIFT_SPEED = 280; //Максимальная скорость подлёта справа
     public static final float WOBBLE_MAX = 100; //Размах рысканья влево-вправо в зоне кружения
@@ -29,7 +29,7 @@ class Drone extends Entity {
     private float fireTimer; // Таймер до следующего выстрела
 
     public Drone(PApplet app, float x, float y, Player player, RunState runState, BulletSink bulletSink, PImage[] droneFrames, PImage[] droneDeathFrames) {
-        super(app, x, y, 12, 1);
+        super(app, x, y, 12, 1, 0, 0);
         this.player = player;
         this.runState = runState;
         this.bulletSink = bulletSink;

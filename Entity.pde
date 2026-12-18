@@ -8,8 +8,6 @@ abstract class Entity {
 
     public float x;
     public float y;
-    public float vx = 0;
-    public float vy = 0;
 
     public int hp;
     /** Текущее состояние жизненного цикла сущности. */
