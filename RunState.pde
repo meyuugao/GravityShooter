@@ -20,24 +20,6 @@ class RunState {
     private int combo; // Текущая серия последовательных убийств.
     private int killCount; // Общее количество уничтоженных противников.
 
-    private static final float BASE_WORLD_SPEED = 220;
-    private static final float DIFFICULTY_RAMP_START = 150;
-    private static final float DIFFICULTY_RAMP_END = 1500;
-    private static final float MAX_WORLD_SPEED = 480;
-    private static final float DISTANCE_SCORE_SCALE = 0.02f;
-    private static final float HIT_SLOWDOWN_TIME = 0.5f;
-    private static final float HIT_SLOWDOWN_FACTOR = 0.55f;
-    private static final float COMBO_WINDOW = 2.5f;
-
-    private float distance;
-    private float score;
-    private float hitSlowTimer;
-    private float comboTimer;
-    private float difficulty;
-    private float worldSpeed;
-    private int combo;
-    private int killCount;
-
     public RunState() { reset(); }
 
     public void reset() {
