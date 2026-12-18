@@ -109,7 +109,7 @@ public void draw() {
     player.render();
     world.renderEntities();
 
-   if (player.getGravityFlash() > 0) {
+    if (player.getGravityFlash() > 0) {
         noStroke();
         color flashColor = (player.getGravityDirection() == Direction.UP)
             ? color(255, 220, 140)
