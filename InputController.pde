@@ -7,11 +7,6 @@ class InputController {
     private boolean jumpHeld; // Удерживается ли клавиша прыжка.
     private boolean crouchHeld; // Удерживается ли клавиша приседания.
 
-    private final Player player;
-
-    private boolean jumpHeld;
-    private boolean crouchHeld;
-
     public InputController(Player player) {
         this.player = player;
     }
