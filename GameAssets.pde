@@ -14,18 +14,6 @@ class GameAssets {
     private final PImage[] obstacleFrames; // Кадры анимации препятствия.
     private final PImage[] propSprites; // Изображения декоративных объектов.
 
-    private final PImage gravitySphereSprite;
-    private final PImage healthSprite;
-
-    private final PImage[] idleFrames;
-    private final PImage[] jumpFrames;
-    private final PImage[] crouchFrames;
-    private final PImage[] droneFrames;
-    private final PImage[] droneDeathFrames;
-    private final PImage[] explosionFrames;
-    private final PImage[] obstacleFrames;
-    private final PImage[] propSprites;
-
     public GameAssets(PApplet app) {
         gravitySphereSprite = loadImageLogged(app, "gravity_sphere.png");
         healthSprite = loadImageLogged(app, "health.png");
