@@ -7,26 +7,28 @@ class Explosion extends Entity {
     // Внутренние ресурсы
     public final Animator animator; // Одноразовая анимация взрыва.
 
-    public static final float RENDER_SIZE = 100;
-    public final Animator animator;
-
     public Explosion(PApplet app, float x, float y, PImage[] explosionFrames) {
         super(app, x, y, 0, 0);
-        state = EntityState.DYING;
         animator = explosionFrames == null ? null : new Animator(app, explosionFrames, ANIMATION_FRAME_DELAY, false);
+        beginDying();
+    }
+
+    @Override
+    protected void onDying() {
+        // Взрыв начинает воспроизведение после создания аниматора.
     }
 
     @Override
     public void update(float deltaTime) {
+        if (state != EntityState.DYING) return;
+
         if (animator == null) {
-            state = EntityState.DEAD;
+            finishDying();
             return;
         }
 
         animator.update();
-        if (animator.isFinished()) {
-            state = EntityState.DEAD;
-        }
+        if (animator.isFinished()) finishDying();
     }
 
     /** Плавно гасит взрыв по мере продвижения одноразовой анимации к последнему кадру. */
@@ -49,12 +51,4 @@ class Explosion extends Entity {
         app.popMatrix();
     }
 
-    @Override
-    public boolean isDead() {
-        return state == EntityState.DEAD;
-    }
-
-    @Override
-    public void takeDamage(int amount) {
-    }
 }

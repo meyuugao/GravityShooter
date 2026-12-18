@@ -68,23 +68,14 @@ class Drone extends MovingEntity {
         deathAnimator = droneDeathFrames == null ? null : new Animator(app, droneDeathFrames, 80, false);
     }
     @Override
-    public void takeDamage(int amount) {
-        if (state != EntityState.ALIVE) return;
-
-        super.takeDamage(amount);
-        if (state == EntityState.DEAD) {
-            state = EntityState.DYING;
-            if (deathAnimator != null) {
-                animator = deathAnimator;
-                animator.reset();
-            }
+    protected void onDying() {
+        if (deathAnimator == null) {
+            finishDying();
+            return;
         }
-    }
 
-    @Override
-    public boolean isDead() {
-        return state == EntityState.DEAD
-            || (state == EntityState.DYING && (deathAnimator == null || deathAnimator.isFinished()));
+        animator = deathAnimator;
+        animator.reset();
     }
 
     /** Случайно задаёт горизонтальное рысканье и параметры синусоидального покачивания. */
@@ -95,13 +86,15 @@ class Drone extends MovingEntity {
     }
 
     public void update(float deltaTime) {
-        if (animator != null) {
-            animator.update();
-        }
         if (state == EntityState.DYING) {
+            animator.update();
             y += DYING_FALL_SPEED * deltaTime;
+
+            if (animator.isFinished()) finishDying();
             return;
         }
+
+        if (animator != null) animator.update();
 
         // По истечении интервала меняется скорость рысканья и параметры вертикальной волны, чтобы траектория не повторялась.
         turnTimer -= deltaTime;

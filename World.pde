@@ -118,9 +118,7 @@ class World {
 
         for (int i = entities.size() - 1; i >= 0; i--) { //Удаляем мёртвых с конца списка
             Entity entity = entities.get(i);
-            if (entity.isDead() || (entity instanceof GravitySphere && ((GravitySphere) entity).isOffScreen())) {
-                entities.remove(i);
-            }
+            if (entity.isRemovalReady()) entities.remove(i);
         }
 
         for (Obstacle o : obstacles) {
@@ -215,30 +213,28 @@ class World {
 
             Bullet b = (Bullet) e;
 
-            if (b.isOffScreen()) { //Улетевшие пули удаляются
-                entities.remove(i);
+            if (b.isRemovalReady() || b.isOffScreen()) {
+                b.despawn();
                 continue;
             }
 
             if (b.owner == BulletOwner.PLAYER) { //Пуля игрока: первый задетый дрон (труп не считается)
                 for (Entity t : entities) {
-                    if (!(t instanceof Drone) || t.state != EntityState.ALIVE) continue;
+                    if (!(t instanceof Drone) || !t.participatesInWorld()) continue;
 
                     if (app.dist(b.x, b.y, t.x, t.y) <= t.radius + b.radius) {
                         t.takeDamage(1);
 
-                        if (t.state == EntityState.DYING) { // Переход в DYING обрабатывается один раз; повторный счёт исключён
-                            onEnemyKilled(t);
-                        }
+                        if (!t.participatesInWorld()) onEnemyKilled(t);
 
-                        entities.remove(i); //Пуля исчезает при попадании
+                        b.despawn();
                         break;
                     }
                 }
             } else { //Пуля врага: попадание по игроку
                 if (app.dist(b.x, b.y, player.getX(), player.getY()) <= b.radius + 14) {
                     if (player.takeDamage(1)) runState.onPlayerDamaged();
-                    entities.remove(i);
+                    b.despawn();
                 }
             }
         }
@@ -259,7 +255,7 @@ class World {
         }
 
         for (Entity entity : entities) {
-            if (!(entity instanceof Drone) || entity.state != EntityState.ALIVE) continue;
+            if (!(entity instanceof Drone) || !entity.participatesInWorld()) continue;
 
             if (app.dist(player.getX(), player.getY(), entity.x, entity.y)
                 <= entity.radius + World.DRONE_CONTACT_RADIUS) {
@@ -274,7 +270,7 @@ class World {
     /** Использует ближайшую к точке гравитационную сферу, если она там есть. */
     public boolean useGravitySphereAt(float x, float y) {
         for (Entity entity : entities) {
-            if (!(entity instanceof GravitySphere) || entity.isDead()) continue;
+            if (!(entity instanceof GravitySphere) || !entity.participatesInWorld()) continue;
             if (app.dist(x, y, entity.x, entity.y) > entity.radius + 8) continue;
 
             ((GravitySphere) entity).use();
@@ -320,7 +316,7 @@ class World {
 
     public void renderEntities() { //Отдельный слой сущностей, рисуется поверх всего остального
         for (Entity e : entities) {
-            if (e.isDead()) continue;
+            if (e.isRemovalReady()) continue;
 
             e.render();
         }

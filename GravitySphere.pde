@@ -10,11 +10,6 @@ class GravitySphere extends Entity {
     // Внутреннее состояние
     private float spin; // Текущий угол вращения спрайта, рад.
 
-    private static final float ROTATION_SPEED = 2.2f;
-    private float spin;
-    private final RunState runState;
-    private final PImage sprite;
-
     public GravitySphere(PApplet app, float x, float y, RunState runState, PImage sprite) {
         super(app, x, y, 16, 1);
         this.runState = runState;
@@ -23,8 +18,12 @@ class GravitySphere extends Entity {
     }
 
     public void update(float deltaTime) {
+        if (!participatesInWorld()) return;
+
         x -= runState.getWorldSpeed() * deltaTime;
         spin += ROTATION_SPEED * deltaTime;
+
+        if (isOffScreen()) beginDying();
     }
 
     public boolean isOffScreen() {
@@ -33,7 +32,7 @@ class GravitySphere extends Entity {
 
     /** Помечает сферу использованной, чтобы мир удалил её при очистке сущностей. */
     public void use() {
-        state = EntityState.DEAD;
+        beginDying();
     }
 
     public void render() {

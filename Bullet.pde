@@ -7,17 +7,18 @@ class Bullet extends MovingEntity {
     // Неизменяемые параметры
     public final BulletOwner owner; // Сторона, выпустившая снаряд.
 
-    public static final float OFFSCREEN_MARGIN = 60;
-    public final BulletOwner owner;
-
     public Bullet(PApplet app, float x, float y, float vx, float vy, BulletOwner owner) {
         super(app, x, y, BULLET_RADIUS, 1, vx, vy);
         this.owner = owner;
     }
 
     public void update(float deltaTime) {
+        if (!participatesInWorld()) return;
+
         x += vx * deltaTime;
         y += vy * deltaTime;
+
+        if (isOffScreen()) beginDying();
     }
 
     public boolean isOffScreen() {
