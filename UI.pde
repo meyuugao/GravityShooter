@@ -429,13 +429,16 @@ public void mouseReleased() {
 
 /** Применяет нелинейное затемнение: низкие значения яркости влияют сильнее. */
 public void applyBrightness() {
-    float b = constrain(gameSettings.getBrightness(), 0.0, 1.0);
-    if (b < 1.0) {
-        float darkness = pow(1 - b, 0.6);
-        noStroke();
-        fill(0, 0, 0, darkness * 255);
-        rect(width/2, height/2, width, height);
-    }
+    float brightness = constrain(gameSettings.getBrightness(), 0.0, 1.0);
+    if (brightness >= 1.0) return;
+
+    float darkness = pow(1 - brightness, 0.6);
+    pushStyle();
+    rectMode(CORNER);
+    noStroke();
+    fill(0, 0, 0, darkness * 255);
+    rect(0, 0, width, height);
+    popStyle();
 }
 
 public float gearX() { return width * 0.5; }
