@@ -6,6 +6,7 @@ class World {
     private static final int DRONE_CONTACT_DAMAGE = 1; // Урон игроку при касании дрона, единицы здоровья.
     private static final float DRONE_CONTACT_RADIUS = 24.0f; // Дополнительный радиус проверки касания дрона, пиксели.
     private static final float PLAYER_BULLET_SPEED = 900; // Скорость снаряда игрока, пиксели/с.
+    private static final float MIN_BULLET_TARGET_DISTANCE = 1.0f; // Минимальная длина вектора при расчёте направления снаряда, пиксели.
     public static final float PROP_MIN_INTERVAL = 0.7f; // Минимальный интервал появления декораций, с.
     public static final float PROP_MAX_INTERVAL = 2.8f; // Максимальный интервал появления декораций, с.
     public static final float SPAWN_MIN_INTERVAL = 5.0f; // Минимальный интервал появления дронов, с.
@@ -173,13 +174,13 @@ class World {
         }
     }
 
-    public void firePlayerBullet(float x, float y) { //Пуля игрока: летит от игрока в сторону клика
-        float dx = x - player.getX();
-        float dy = y - player.getY();
-        float len = app.max(app.dist(x, y, player.getX(), player.getY()), 1.0f);
+    /** Создаёт снаряд из заданной точки в направлении цели и ставит его в очередь мира. */
+    public void fireBullet(float x, float y, float targetX, float targetY, float speed, BulletOwner owner) {
+        float dx = targetX - x;
+        float dy = targetY - y;
+        float len = app.max(app.dist(x, y, targetX, targetY), MIN_BULLET_TARGET_DISTANCE);
 
-        float speed = World.PLAYER_BULLET_SPEED;
-        addBullet(new Bullet(app, player.getX(), player.getY(), dx / len * speed, dy / len * speed, BulletOwner.PLAYER)); //Через очередь: единая точка добавления сущностей
+        addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, owner));
     }
 
     public void addBullet(Bullet b) { //Безопасное добавление: сущность копится в очереди и попадает в entities после обхода (CME-защита)
