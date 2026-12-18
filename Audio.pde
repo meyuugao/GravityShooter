@@ -17,17 +17,6 @@ class Audio {
     private final SoundFile explosion; // Звуковой файл взрыва.
     private final SoundFile hit; // Звуковой файл получения урона.
 
-    public static final float HIT_VOLUME = 0.9f;
-    public static final float EXPLOSION_RATE_MIN = 0.8f;
-    public static final float EXPLOSION_RATE_MAX = 1.0f;
-    public static final float HIT_RATE_MIN = 0.9f;
-    public static final float HIT_RATE_MAX = 1.0f;
-    private final SoundFile footsteps;
-    private final SoundFile explosion;
-    private final SoundFile hit;
-    private final PApplet app;
-    private final GameSettings settings;
-
     public Audio(PApplet app, GameSettings settings) {
         this.app = app;
         this.settings = settings;
