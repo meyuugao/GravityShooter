@@ -18,7 +18,6 @@ public enum GameSettings {
     private int windowPreset = DEFAULT_WINDOW_PRESET; // Индекс выбранного разрешения окна.
     private int frameRate = DEFAULT_FRAME_RATE; // Целевая частота кадров, кадры/с.
 
-
     public void initialize(PApplet app) {
         if (app == null) throw new IllegalArgumentException("PApplet must not be null");
         if (this.app != null && this.app != app) {
