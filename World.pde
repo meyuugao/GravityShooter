@@ -281,17 +281,6 @@ class World {
         return false;
     }
 
-    public Obstacle obstacleAt(float x, float y) {
-        for (Obstacle obstacle : obstacles) {
-            if (app.abs(x - obstacle.x) <= obstacle.w / 2
-                && app.abs(y - obstacle.y) <= obstacle.h / 2) {
-                return obstacle;
-            }
-        }
-
-        return null;
-    }
-
     public void draw() { //Отрисовка геометрии мира
         app.noStroke();
         app.fill(35, 43, 55);
