@@ -25,8 +25,8 @@ class Hud {
         app.text("RMB - Change gravity", 325, 70);
 
         app.textSize(18);
-        app.text("Dist: " + app.nf(runState.getDistance(), 1, 1) + " m", 77, 125);
-        app.text("Score: " + app.round(runState.getScore()), 68, 150);
+        app.text("Dist: " + nf(runState.getDistance(), 1, 1) + " m", 77, 125);
+        app.text("Score: " + round(runState.getScore()), 68, 150);
         app.text("Kills: " + runState.getKillCount(), 63, 175);
         app.text("Combo x" + runState.getCombo(), 77, 200);
 
@@ -52,7 +52,7 @@ class Hud {
 
         app.fill(120, 180, 255);
         app.textSize(18);
-        app.text("Speed: " + app.nf(runState.getWorldSpeed(), 1, 1), ((GravityShooter) app).logicalWidth() - 138, 70);
+        app.text("Speed: " + nf(runState.getWorldSpeed(), 1, 1), ((GravityShooter) app).logicalWidth() - 138, 70);
     }
 }
 

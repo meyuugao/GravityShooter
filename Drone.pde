@@ -105,7 +105,7 @@ class Drone extends MovingEntity {
         }
 
         // Зона кружения следует за игроком, но её левая граница ограничена безопасным отступом экрана.
-        float leftBound = app.max(player.getX() - anchorRadius, SCREEN_LEFT_LIMIT);
+        float leftBound = max(player.getX() - anchorRadius, SCREEN_LEFT_LIMIT);
         float rightBound = player.getX() + anchorRadius;
 
         // Дрон сначала сближается с правой границей зоны, затем рыщет внутри неё с отражением скорости от границ.
@@ -113,13 +113,13 @@ class Drone extends MovingEntity {
             x -= driftSpeed * deltaTime;
         } else {
             x += vx * deltaTime;
-            if (x < leftBound) { x = leftBound; vx = app.abs(vx); }
-            if (x > rightBound) { x = rightBound; vx = -app.abs(vx); }
+            if (x < leftBound) { x = leftBound; vx = abs(vx); }
+            if (x > rightBound) { x = rightBound; vx = -abs(vx); }
         }
 
         // Синусоидальное смещение считается от baseY, поэтому вертикальная ошибка не накапливается.
         bobPhase += bobSpeed * deltaTime;
-        y = baseY + app.sin(bobPhase) * bobAmplitude;
+        y = baseY + sin(bobPhase) * bobAmplitude;
 
         fireTimer -= deltaTime;
         if (fireTimer <= 0) { //Дрон стреляет в игрока
@@ -130,9 +130,9 @@ class Drone extends MovingEntity {
 
         // Дрон держится с нужной стороны игрока; baseY плавно догоняет целевую высоту с ограничением шага коэффициента.
         float targetY = player.getY() - gravityDirectionSide() * hoverGap;
-        baseY += (targetY - baseY) * app.min(HOVER_FOLLOW_SPEED * deltaTime, 1.0f); //Плавно тянем высоту дрона к игроку
+        baseY += (targetY - baseY) * min(HOVER_FOLLOW_SPEED * deltaTime, 1.0f); //Плавно тянем высоту дрона к игроку
 
-        baseY = app.constrain(baseY, World.CEILING_Y + BOUNDARY_MARGIN, World.FLOOR_Y - BOUNDARY_MARGIN); //Дрон не прижимается к линиям пола и потолка
+        baseY = constrain(baseY, World.CEILING_Y + BOUNDARY_MARGIN, World.FLOOR_Y - BOUNDARY_MARGIN); //Дрон не прижимается к линиям пола и потолка
     }
 
     private float gravityDirectionSide() { //Знак стороны зависания: при обычной гравитации дрон сверху, при перевёрнутой снизу

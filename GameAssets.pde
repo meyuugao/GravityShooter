@@ -37,7 +37,7 @@ class GameAssets {
     private PImage loadImageLogged(PApplet app, String identifier) {
         PImage image = app.loadImage(identifier);
         if (image == null) {
-            app.println("Не удалось загрузить изображение: " + identifier);
+            println("Не удалось загрузить изображение: " + identifier);
         }
         return image;
     }
