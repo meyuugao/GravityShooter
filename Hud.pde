@@ -6,11 +6,6 @@ class Hud {
     private final Player player; // Источник количества оставшихся жизней.
     private final PImage healthSprite; // Изображение иконки здоровья.
 
-    private final PApplet app;
-    private final RunState runState;
-    private final Player player;
-    private final PImage healthSprite;
-
     public Hud(PApplet app, RunState runState, Player player, PImage healthSprite) {
         this.app = app;
         this.runState = runState;
