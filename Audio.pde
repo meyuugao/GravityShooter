@@ -23,25 +23,19 @@ class Audio {
         footsteps = new SoundFile(app, "footsteps.MP3");
         explosion = new SoundFile(app, "explosion.wav");
         hit = new SoundFile(app, "hit.wav");
-        applyVolume();
-    }
-
-    public void applyVolume() {
-        footsteps.amp(settings.getVolume());
-        explosion.amp(EXPLOSION_VOLUME * settings.getVolume());
-        hit.amp(HIT_VOLUME * settings.getVolume());
     }
 
     public void playExplosion() {
-        explosion.rate(app.random(EXPLOSION_RATE_MIN, EXPLOSION_RATE_MAX));
-        explosion.play();
-        explosion.amp(EXPLOSION_VOLUME * settings.getVolume());
+        float rate = app.random(EXPLOSION_RATE_MIN, EXPLOSION_RATE_MAX);
+        float amp = EXPLOSION_VOLUME * settings.getVolume();
+        explosion.play(rate, amp);
     }
 
     public void playHit() {
-        hit.rate(app.random(HIT_RATE_MIN, HIT_RATE_MAX));
-        hit.play();
-        hit.amp(HIT_VOLUME * settings.getVolume());
+        float rate = app.random(HIT_RATE_MIN, HIT_RATE_MAX);
+        float amp = HIT_VOLUME * settings.getVolume();
+        println(amp);
+        hit.play(rate, amp);
     }
 
     public void startFootsteps() {
