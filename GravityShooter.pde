@@ -41,6 +41,12 @@ public void setup() {
     resetGame();
 }
 
+/** Освобождает аудиоресурсы перед остановкой скетча. */
+public void stop() {
+    if (audio != null) audio.close();
+    super.stop();
+}
+
 public void resetGame() {
     runState = new RunState();
     player = new Player(this, audio, 180, World.FLOOR_Y - 32, World.CEILING_Y, World.FLOOR_Y,

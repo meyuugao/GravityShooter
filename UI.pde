@@ -362,6 +362,7 @@ public void handleSettingsClick() {
     if (sliderClicked(cx, y)) {
         activeSlider = SettingsSlider.VOLUME;
         gameSettings.setVolume(sliderValueAt(cx));
+        audio.applyVolume();
     }
     y += rowH;
 
@@ -412,6 +413,7 @@ public void mouseDragged() {
         gameSettings.setBrightness(sliderValueAt(cx));
     } else if (activeSlider == SettingsSlider.VOLUME) {
         gameSettings.setVolume(sliderValueAt(cx));
+        audio.applyVolume();
     } else if (activeSlider == SettingsSlider.FRAME_RATE) {
         gameSettings.setFrameRate(30 + round(sliderValueAt(cx) * 210));
     }
