@@ -25,8 +25,8 @@ class Hud {
         app.text("RMB - Change gravity", 325, 70);
 
         app.textSize(18);
-        app.text("Dist: " + app.nf(runState.getDistance(), 1, 1) + " m", 77, 125);
-        app.text("Score: " + app.round(runState.getScore()), 68, 150);
+        app.text("Dist: " + nf(runState.getDistance(), 1, 1) + " m", 77, 125);
+        app.text("Score: " + Math.round(runState.getScore()), 68, 150);
         app.text("Kills: " + runState.getKillCount(), 63, 175);
         app.text("Combo x" + runState.getCombo(), 77, 200);
 
@@ -52,7 +52,7 @@ class Hud {
 
         app.fill(120, 180, 255);
         app.textSize(18);
-        app.text("Speed: " + app.nf(runState.getWorldSpeed(), 1, 1), ((GravityShooter) app).logicalWidth() - 138, 70);
+        app.text("Speed: " + nf(runState.getWorldSpeed(), 1, 1), ((GravityShooter) app).logicalWidth() - 138, 70);
     }
 }
 
@@ -67,7 +67,7 @@ public void drawGameOver(RunState runState) {
     fill(255);
     textSize(28);
     text("Дистанция: " + nf(runState.getDistance(), 1, 1) + " m", logicalWidth()/2, logicalHeight()/2 - 30);
-    text("Очки: " + round(runState.getScore()), logicalWidth()/2, logicalHeight()/2 + 10);
+    text("Очки: " + Math.round(runState.getScore()), logicalWidth()/2, logicalHeight()/2 + 10);
 
     textSize(20);
     fill(180);
