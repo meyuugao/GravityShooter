@@ -119,7 +119,7 @@ class Player {
         if (moveLeft) x -= MOVE_SPEED * deltaTime; //Перемещение влево при зажатой клавише
         if (moveRight) x += MOVE_SPEED * deltaTime; //Перемещение вправо при зажатой клавише
 
-        x = constrain(x, LEFT_MARGIN, ((GravityShooter) app).logicalWidth() / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
+        x = app.constrain(x, LEFT_MARGIN, ((GravityShooter) app).logicalWidth() / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
 
         if (immunityTimer > 0) {
             immunityTimer -= deltaTime; //Иммунитет после врезания в стену

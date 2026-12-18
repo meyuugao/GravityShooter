@@ -178,7 +178,7 @@ class World {
     public void fireBullet(float x, float y, float targetX, float targetY, float speed, BulletOwner owner) {
         float dx = targetX - x;
         float dy = targetY - y;
-        float len = Math.max(dist(x, y, targetX, targetY), MIN_BULLET_TARGET_DISTANCE);
+        float len = app.max(app.dist(x, y, targetX, targetY), MIN_BULLET_TARGET_DISTANCE);
 
         addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, owner));
     }
@@ -223,7 +223,7 @@ class World {
                 for (Entity t : entities) {
                     if (!(t instanceof Drone) || !t.participatesInWorld()) continue;
 
-                    if (dist(b.x, b.y, t.x, t.y) <= t.radius + b.radius) {
+                    if (app.dist(b.x, b.y, t.x, t.y) <= t.radius + b.radius) {
                         t.takeDamage(1);
 
                         if (!t.participatesInWorld()) onEnemyKilled(t);
@@ -233,7 +233,7 @@ class World {
                     }
                 }
             } else { //Пуля врага: попадание по игроку
-                if (dist(b.x, b.y, player.getX(), player.getY()) <= b.radius + 14) {
+                if (app.dist(b.x, b.y, player.getX(), player.getY()) <= b.radius + 14) {
                     if (player.takeDamage(1)) runState.onPlayerDamaged();
                     b.despawn();
                 }
@@ -258,7 +258,7 @@ class World {
         for (Entity entity : entities) {
             if (!(entity instanceof Drone) || !entity.participatesInWorld()) continue;
 
-            if (dist(player.getX(), player.getY(), entity.x, entity.y)
+            if (app.dist(player.getX(), player.getY(), entity.x, entity.y)
                 <= entity.radius + World.DRONE_CONTACT_RADIUS) {
                 if (player.takeDamage(DRONE_CONTACT_DAMAGE)) {
                     runState.onPlayerDamaged();
@@ -272,7 +272,7 @@ class World {
     public boolean useGravitySphereAt(float x, float y) {
         for (Entity entity : entities) {
             if (!(entity instanceof GravitySphere) || !entity.participatesInWorld()) continue;
-            if (dist(x, y, entity.x, entity.y) > entity.radius + 8) continue;
+            if (app.dist(x, y, entity.x, entity.y) > entity.radius + 8) continue;
 
             ((GravitySphere) entity).use();
             player.flipGravity();

@@ -55,7 +55,7 @@ class Animator {
             if (loop) {
                 frameIndex = (frameIndex + 1) % frames.length;
             } else {
-                frameIndex = Math.min(frameIndex + 1, frames.length - 1);
+                frameIndex = app.min(frameIndex + 1, frames.length - 1);
             }
             animationTimer = app.millis();
         }
