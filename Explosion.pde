@@ -15,17 +15,17 @@ class Explosion extends Entity {
 
     @Override
     protected void onDying() {
-        // Взрыв начинает воспроизведение после создания аниматора.
+        if (animator == null) {
+            finishDying();
+            return;
+        }
+
+        animator.reset();
     }
 
     @Override
     public void update(float deltaTime) {
         if (state != EntityState.DYING) return;
-
-        if (animator == null) {
-            finishDying();
-            return;
-        }
 
         animator.update();
         if (animator.isFinished()) finishDying();
