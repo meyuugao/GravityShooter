@@ -34,7 +34,6 @@ class Audio {
     public void playHit() {
         float rate = app.random(HIT_RATE_MIN, HIT_RATE_MAX);
         float amp = HIT_VOLUME * settings.getVolume();
-        println(amp);
         hit.play(rate, amp);
     }
 
