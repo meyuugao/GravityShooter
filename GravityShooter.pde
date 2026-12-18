@@ -184,6 +184,6 @@ public void mousePressed() {
     }
 
     if (mouseButton == LEFT) {
-        world.firePlayerBullet(mouseX, mouseY);
+        world.fireBullet(player.getX(), player.getY(), mouseX, mouseY, World.PLAYER_BULLET_SPEED, BulletOwner.PLAYER);
     }
 }
