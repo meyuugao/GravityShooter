@@ -1,5 +1,5 @@
 /** Состояние и симуляция игрового мира: сущности, препятствия, декорации и отложенное добавление объектов. */
-class World implements BulletSink {
+class World {
     private final PApplet app;
     private final Player player;
     private final RunState runState;

@@ -17,7 +17,7 @@ class Drone extends MovingEntity {
     private final Animator deathAnimator;
     private final Player player;
     private final RunState runState;
-    private final BulletSink bulletSink;
+    private final World world;
 
     private Animator animator;
 
@@ -28,11 +28,11 @@ class Drone extends MovingEntity {
     private float turnTimer; // Таймер до перегенерации параметров движения
     private float fireTimer; // Таймер до следующего выстрела
 
-    public Drone(PApplet app, float x, float y, Player player, RunState runState, BulletSink bulletSink, PImage[] droneFrames, PImage[] droneDeathFrames) {
+    public Drone(PApplet app, float x, float y, Player player, RunState runState, World world, PImage[] droneFrames, PImage[] droneDeathFrames) {
         super(app, x, y, 12, 1, 0, 0);
         this.player = player;
         this.runState = runState;
-        this.bulletSink = bulletSink;
+        this.world = world;
 
         driftSpeed = app.random(MIN_DRIFT_SPEED, MAX_DRIFT_SPEED);
         anchorRadius = app.random(MIN_ANCHOR_RADIUS, MAX_ANCHOR_RADIUS);
@@ -128,7 +128,7 @@ class Drone extends MovingEntity {
         float len = app.max(app.dist(x, y, player.getX(), player.getY()), 1.0f); //Защита от нулевой дистанции
 
         float speed = ENEMY_BULLET_BASE_SPEED * runState.getDifficulty(); //Скорость пули врага растёт со сложностью
-        bulletSink.addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, BulletOwner.ENEMY));
+        world.addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, BulletOwner.ENEMY));
     }
 
     public void render() {
