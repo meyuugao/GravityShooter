@@ -49,8 +49,6 @@ class RunState {
         }
 
         float scaledFrameTime = frameTime * slowFactor;
-        updateDifficulty();
-
         float distanceDelta = worldSpeed * scaledFrameTime * DISTANCE_SCORE_SCALE;
         distance += distanceDelta;
         score += distanceDelta;
@@ -85,7 +83,4 @@ class RunState {
     public float getDifficulty() { return difficulty; }
     public float getWorldSpeed() { return worldSpeed; }
 
-    public RunResult createResult() {
-        return new RunResult(distance, score, combo, killCount);
-    }
 }
