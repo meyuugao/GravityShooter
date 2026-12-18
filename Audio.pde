@@ -35,18 +35,15 @@ class Audio {
     public void playExplosion() {
         explosion.rate(app.random(EXPLOSION_RATE_MIN, EXPLOSION_RATE_MAX));
         explosion.play();
-        explosion.amp(EXPLOSION_VOLUME * settings.getVolume());
     }
 
     public void playHit() {
         hit.rate(app.random(HIT_RATE_MIN, HIT_RATE_MAX));
         hit.play();
-        hit.amp(HIT_VOLUME * settings.getVolume());
     }
 
     public void startFootsteps() {
         footsteps.loop();
-        footsteps.amp(settings.getVolume());
     }
 
     public void stopFootsteps() {
