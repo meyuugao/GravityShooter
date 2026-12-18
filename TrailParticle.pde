@@ -16,17 +16,6 @@ class TrailParticle {
     // Внутреннее состояние
     private float age = 0; // Возраст частицы с момента создания, с.
 
-    public static final float LIFETIME = 0.35f;
-    public static final float SIZE_REDUCTION_FACTOR = 0.4f;
-
-    private final PApplet app;
-    public final float x;
-    public final float y;
-    public final float size;
-    public final color c;
-
-    private float age = 0;
-
     public TrailParticle(PApplet app, float x, float y, float size, color c) {
         this.app = app;
         this.x = x;
