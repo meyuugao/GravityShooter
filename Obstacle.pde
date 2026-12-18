@@ -15,15 +15,6 @@ class Obstacle {
     // Изменяемое состояние
     public float x; // Координата центра стены по горизонтали, пиксели.
 
-    private final PApplet app;
-    public final float y; // Центр стены по Y
-    public final float w; // Толщина стены
-    public final float h; // Высота стены
-    private final Animator animator;
-    private final RunState runState;
-
-    public float x; // Центр стены по X
-
     public Obstacle(PApplet app, float x, float y, float w, float h, RunState runState, PImage[] obstacleFrames) {
         this.app = app;
         this.runState = runState;
