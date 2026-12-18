@@ -7,7 +7,7 @@ class Animator {
     /** Индекс кадра, который сейчас должен отображаться. */
     private int frameIndex = 0;
     /** Значение millis() в момент последнего переключения кадра. */
-    private int animationTimer = 0;
+    private int animationTimer = -1;
 
     public Animator(PApplet app, PImage[] frames, int frameDelay) {
         this(app, frames, frameDelay, true);
@@ -31,7 +31,6 @@ class Animator {
         this.frames = frames.clone();
         this.frameDelay = frameDelay;
         this.loop = loop;
-        this.animationTimer = app.millis();
     }
 
     /**
@@ -40,6 +39,11 @@ class Animator {
      * просадка FPS не вызывает ускоренного проигрывания пропущенных кадров.
      */
     public void update() {
+        if (animationTimer == -1) {
+            animationTimer = app.millis();
+            return;
+        }
+
         if (!loop && frameIndex == frames.length - 1) return;
 
         if (app.millis() - animationTimer >= frameDelay) {
@@ -61,7 +65,7 @@ class Animator {
 
     public void reset() {
         frameIndex = 0;
-        animationTimer = app.millis();
+        animationTimer = -1;
     }
 
     public boolean isFinished() {
