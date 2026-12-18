@@ -369,7 +369,6 @@ public void handleSettingsClick() {
     if (sliderClicked(cx, y)) {
         activeSlider = SettingsSlider.FRAME_RATE;
         gameSettings.setFrameRate(30 + round(sliderValueAt(cx) * 210));
-        frameRate(gameSettings.getFrameRate());
     }
     y += rowH * 1.2;
 
@@ -417,11 +416,13 @@ public void mouseDragged() {
         audio.applyVolume();
     } else if (activeSlider == SettingsSlider.FRAME_RATE) {
         gameSettings.setFrameRate(30 + round(sliderValueAt(cx) * 210));
-        frameRate(gameSettings.getFrameRate());
     }
 }
 
 public void mouseReleased() {
+    if (activeSlider == SettingsSlider.FRAME_RATE) {
+        frameRate(gameSettings.getFrameRate());
+    }
     if (activeSlider != SettingsSlider.NONE) gameSettings.save();
     activeSlider = SettingsSlider.NONE;
 }
