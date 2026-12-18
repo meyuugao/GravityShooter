@@ -14,15 +14,6 @@ class Animator {
     private int frameIndex = 0; // Индекс текущего кадра.
     private int animationTimer = INITIAL_TIMER; // Время последнего переключения кадра, мс.
 
-    private final PImage[] frames;
-    private final int frameDelay;
-    private final boolean loop;
-
-    /** Индекс кадра, который сейчас должен отображаться. */
-    private int frameIndex = 0;
-    /** Значение millis() в момент последнего переключения кадра. */
-    private int animationTimer = -1;
-
     public Animator(PApplet app, PImage[] frames, int frameDelay) {
         this(app, frames, frameDelay, true);
     }
