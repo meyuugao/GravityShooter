@@ -24,6 +24,31 @@ public void settings() {
     size(1280, 720, P2D);
 }
 
+/** Масштабирует игровую сцену относительно базового разрешения 1280×720. */
+public float gameScale() {
+    return min(width / 1280.0f, height / 720.0f);
+}
+
+/** Смещение сцены для центрирования при несовпадении пропорций окна. */
+public float gameOffsetX() {
+    return (width - logicalWidth() * gameScale()) / 2.0f;
+}
+
+public float gameOffsetY() {
+    return (height - logicalHeight() * gameScale()) / 2.0f;
+}
+
+public float logicalWidth() { return 1280.0f; }
+public float logicalHeight() { return 720.0f; }
+
+public float logicalMouseX() {
+    return (mouseX - gameOffsetX()) / gameScale();
+}
+
+public float logicalMouseY() {
+    return (mouseY - gameOffsetY()) / gameScale();
+}
+
 /** Загружает ресурсы и инициализирует начальное состояние приложения. */
 public void setup() {
     gameSettings = GameSettings.INSTANCE;
@@ -81,7 +106,11 @@ public void draw() {
     }
 
     if (gamePhase == GamePhase.GAME_OVER) {
+        pushMatrix();
+        translate(gameOffsetX(), gameOffsetY());
+        scale(gameScale());
         drawGameOver(runState);
+        popMatrix();
         applyBrightness();
         return;
     }
@@ -110,6 +139,10 @@ public void draw() {
 
     background(12, 16, 24);
 
+    pushMatrix();
+    translate(gameOffsetX(), gameOffsetY());
+    scale(gameScale());
+
     world.draw();
     player.renderTrail();
     player.render();
@@ -121,10 +154,12 @@ public void draw() {
             ? color(255, 220, 140)
             : color(140, 220, 255);
         fill(red(flashColor), green(flashColor), blue(flashColor), player.getGravityFlash());
-        rect(width / 2, height / 2, width, height);
+        rect(logicalWidth() / 2, logicalHeight() / 2, logicalWidth(), logicalHeight());
     }
 
     hud.draw();
+    popMatrix();
+
     applyBrightness();
 }
 
@@ -186,10 +221,10 @@ public void mousePressed() {
     }
 
     if (mouseButton == RIGHT) {
-        world.useGravitySphereAt(mouseX, mouseY);
+        world.useGravitySphereAt(logicalMouseX(), logicalMouseY());
     }
 
     if (mouseButton == LEFT) {
-        world.fireBullet(player.getX(), player.getY(), mouseX, mouseY, World.PLAYER_BULLET_SPEED, BulletOwner.PLAYER);
+        world.fireBullet(player.getX(), player.getY(), logicalMouseX(), logicalMouseY(), World.PLAYER_BULLET_SPEED, BulletOwner.PLAYER);
     }
 }

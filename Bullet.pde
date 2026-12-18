@@ -22,8 +22,8 @@ class Bullet extends MovingEntity {
     }
 
     public boolean isOffScreen() {
-        return x < -OFFSCREEN_MARGIN || x > app.width + OFFSCREEN_MARGIN
-            || y < -OFFSCREEN_MARGIN || y > app.height + OFFSCREEN_MARGIN;
+        return x < -OFFSCREEN_MARGIN || x > ((GravityShooter) app).logicalWidth() + OFFSCREEN_MARGIN
+            || y < -OFFSCREEN_MARGIN || y > ((GravityShooter) app).logicalHeight() + OFFSCREEN_MARGIN;
     }
 
     public void render() {

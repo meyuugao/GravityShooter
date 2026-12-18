@@ -31,7 +31,7 @@ class Hud {
         app.text("Combo x" + runState.getCombo(), 77, 200);
 
         for (int i = 0; i < 3; i++) {
-            float hx = app.width - 110 - i * 35;
+            float hx = ((GravityShooter) app).logicalWidth() - 110 - i * 35;
             float hy = 45;
             float size = 40;
 
@@ -52,7 +52,7 @@ class Hud {
 
         app.fill(120, 180, 255);
         app.textSize(18);
-        app.text("Speed: " + app.nf(runState.getWorldSpeed(), 1, 1), app.width - 138, 70);
+        app.text("Speed: " + app.nf(runState.getWorldSpeed(), 1, 1), ((GravityShooter) app).logicalWidth() - 138, 70);
     }
 }
 
@@ -62,15 +62,15 @@ public void drawGameOver(RunState runState) {
     fill(255, 60, 80);
     textAlign(CENTER, CENTER);
     textSize(64);
-    text("GAME OVER", width/2, height/2 - 120);
+    text("GAME OVER", logicalWidth()/2, logicalHeight()/2 - 120);
 
     fill(255);
     textSize(28);
-    text("Дистанция: " + nf(runState.getDistance(), 1, 1) + " m", width/2, height/2 - 30);
-    text("Очки: " + round(runState.getScore()), width/2, height/2 + 10);
+    text("Дистанция: " + nf(runState.getDistance(), 1, 1) + " m", logicalWidth()/2, logicalHeight()/2 - 30);
+    text("Очки: " + round(runState.getScore()), logicalWidth()/2, logicalHeight()/2 + 10);
 
     textSize(20);
     fill(180);
     textAlign(CENTER, CENTER);
-    text("ЛКМ — новый забег   |   ПКМ — в главное меню", width/2, height/2 + 140);
+    text("ЛКМ — новый забег   |   ПКМ — в главное меню", logicalWidth()/2, logicalHeight()/2 + 140);
 }

@@ -65,7 +65,7 @@ class World {
             ? FLOOR_Y - h / 2
             : CEILING_Y + h / 2;
 
-        float x = app.width + w;
+        float x = ((GravityShooter) app).logicalWidth() + w;
 
         // ▶ flipY = true для потолка
         props.add(new Prop(app, x, y, sprite, w, h, parallax, !toFloor, isFar, runState));
@@ -144,7 +144,7 @@ class World {
     }
 
     private void spawnDrone() { //Создание дрона за правым краем экрана
-        float x = app.width + SPAWN_OFFSET_X;
+        float x = ((GravityShooter) app).logicalWidth() + SPAWN_OFFSET_X;
         float y = app.random(CEILING_Y + SPAWN_MARGIN_Y, FLOOR_Y - SPAWN_MARGIN_Y);
 
         entities.add(new Drone(app, x, y, player, runState, this, assets.getDroneFrames(), assets.getDroneDeathFrames()));
@@ -162,7 +162,7 @@ class World {
             ? FLOOR_Y - h / 2 //Стена стоит на полу
             : CEILING_Y + h / 2; //Стена свисает с потолка
 
-        float x = app.width + SPAWN_OFFSET_X;
+        float x = ((GravityShooter) app).logicalWidth() + SPAWN_OFFSET_X;
 
         obstacles.add(new Obstacle(app, x, y, OBSTACLE_WIDTH, h, runState, assets.getObstacleFrames()));
 
@@ -286,8 +286,8 @@ class World {
         app.noStroke();
         app.fill(35, 43, 55);
 
-        app.rect(app.width / 2, CEILING_Y / 2, app.width, CEILING_Y);
-        app.rect(app.width / 2, (FLOOR_Y + app.height) / 2, app.width, app.height - FLOOR_Y);
+        app.rect(((GravityShooter) app).logicalWidth() / 2, CEILING_Y / 2, ((GravityShooter) app).logicalWidth(), CEILING_Y);
+        app.rect(((GravityShooter) app).logicalWidth() / 2, (FLOOR_Y + ((GravityShooter) app).logicalHeight()) / 2, ((GravityShooter) app).logicalWidth(), ((GravityShooter) app).logicalHeight() - FLOOR_Y);
 
         for (Prop p : props) {
             p.render();
@@ -300,8 +300,8 @@ class World {
         app.stroke(100, 180, 220);
         app.strokeWeight(4);
 
-        app.line(0, CEILING_Y, app.width, CEILING_Y);
-        app.line(0, FLOOR_Y, app.width, FLOOR_Y);
+        app.line(0, CEILING_Y, ((GravityShooter) app).logicalWidth(), CEILING_Y);
+        app.line(0, FLOOR_Y, ((GravityShooter) app).logicalWidth(), FLOOR_Y);
     }
 
     public void renderEntities() { //Отдельный слой сущностей, рисуется поверх всего остального
