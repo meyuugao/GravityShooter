@@ -1,28 +1,34 @@
-class Bullet extends Entity {
-    static final float BULLET_RADIUS = 5;
-    static final float OFFSCREEN_MARGIN = 60;
-    final BulletOwner owner;
+/** Снаряд, движущийся по заданному вектору и принадлежащий одной из сторон конфликта. */
+class Bullet extends MovingEntity {
+    // Константы
+    public static final float BULLET_RADIUS = 5; // Радиус снаряда, пиксели.
+    public static final float OFFSCREEN_MARGIN = 60; // Допуск за границей экрана перед удалением, пиксели.
 
-    Bullet(float x, float y, float vx, float vy, BulletOwner owner) {
-        super(x, y, BULLET_RADIUS, 1);
-        this.vx = vx;
-        this.vy = vy;
+    // Неизменяемые параметры
+    public final BulletOwner owner; // Сторона, выпустившая снаряд.
+
+    public Bullet(PApplet app, float x, float y, float vx, float vy, BulletOwner owner) {
+        super(app, x, y, BULLET_RADIUS, 1, vx, vy);
         this.owner = owner;
     }
 
-    void update(float deltaTime) {
+    public void update(float deltaTime) {
+        if (!participatesInWorld()) return;
+
         x += vx * deltaTime;
         y += vy * deltaTime;
+
+        if (isOffScreen()) beginDying();
     }
 
-    boolean isOffScreen() {
-        return x < -OFFSCREEN_MARGIN || x > width + OFFSCREEN_MARGIN
-            || y < -OFFSCREEN_MARGIN || y > height + OFFSCREEN_MARGIN;
+    public boolean isOffScreen() {
+        return x < -OFFSCREEN_MARGIN || x > ((GravityShooter) app).logicalWidth() + OFFSCREEN_MARGIN
+            || y < -OFFSCREEN_MARGIN || y > ((GravityShooter) app).logicalHeight() + OFFSCREEN_MARGIN;
     }
 
-    void render() {
-        noStroke();
-        fill(owner == BulletOwner.PLAYER ? color(120, 220, 255) : color(255, 110, 80));
-        circle(x, y, radius * 2);
+    public void render() {
+        app.noStroke();
+        app.fill(owner == BulletOwner.PLAYER ? app.color(120, 220, 255) : app.color(255, 110, 80));
+        app.circle(x, y, radius * 2);
     }
 }

@@ -1,35 +1,45 @@
+/** Неподвижная частица визуального следа игрока с ограниченным временем жизни. */
 class TrailParticle {
-    final float x;
-    final float y;
-    final float size;
-    float age = 0;
-    final float lifetime = 0.35f;
-    final float SIZE_REDUCTION_FACTOR = 0.4f;
-    final color c;
+    // Константы
+    public static final float LIFETIME = 0.35f; // Время жизни частицы, с.
+    public static final float SIZE_REDUCTION_FACTOR = 0.4f; // Доля исходного размера, теряемая к концу жизни.
 
-    TrailParticle(float x, float y, float size, color c) {
+    // Внешние зависимости
+    private final PApplet app; // Контекст Processing для отрисовки.
+
+    // Неизменяемые параметры частицы
+    public final float x; // Координата частицы по горизонтали, пиксели.
+    public final float y; // Координата частицы по вертикали, пиксели.
+    public final float size; // Начальный размер частицы, пиксели.
+    public final color c; // Исходный цвет частицы.
+
+    // Внутреннее состояние
+    private float age = 0; // Возраст частицы с момента создания, с.
+
+    public TrailParticle(PApplet app, float x, float y, float size, color c) {
+        this.app = app;
         this.x = x;
         this.y = y;
         this.size = size;
         this.c = c;
     }
 
-    void update(float dt) {
+    public void update(float dt) {
         age += dt;
     }
 
-    boolean isDead() {
-        return age >= lifetime;
+    public boolean isDead() {
+        return age >= LIFETIME;
     }
 
     /** Уменьшает размер и прозрачность частицы пропорционально прошедшей доле её жизни. */
-    void render() {
-        float progress = age / lifetime;
+    public void render() {
+        float progress = age / LIFETIME;
         float alpha = 255 * (1.0f - progress);
         float currentSize = size * (1.0f - progress * SIZE_REDUCTION_FACTOR);
 
-        noStroke();
-        fill(red(c), green(c), blue(c), alpha);
-        rect(x, y, currentSize, currentSize);
+        app.noStroke();
+        app.fill(app.red(c), app.green(c), app.blue(c), alpha);
+        app.rect(x, y, currentSize, currentSize);
     }
 }

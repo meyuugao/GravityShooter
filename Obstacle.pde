@@ -1,52 +1,61 @@
+/** Препятствие фиксированного размера, перемещающееся вместе с игровым миром. */
 class Obstacle {
-    float x; //Центр стены по X
-    float y; //Центр стены по Y
-    float w; //Толщина стены
-    float h; //Высота стены
-    Animator animator;
+    // Внешние зависимости
+    private final PApplet app; // Контекст Processing для отрисовки и анимации.
+    private final RunState runState; // Состояние забега для получения скорости мира.
 
+    // Неизменяемые геометрические параметры
+    public final float y; // Координата центра стены по вертикали, пиксели.
+    public final float w; // Толщина стены, пиксели.
+    public final float h; // Высота стены, пиксели.
 
-    Obstacle(float x, float y, float w, float h) {
+    // Внутренние ресурсы
+    private final Animator animator; // Анимация электрического эффекта стены.
+
+    // Изменяемое состояние
+    public float x; // Координата центра стены по горизонтали, пиксели.
+
+    public Obstacle(PApplet app, float x, float y, float w, float h, RunState runState, PImage[] obstacleFrames) {
+        this.app = app;
+        this.runState = runState;
         this.x = x;
         this.y = y;
         this.w = w;
         this.h = h;
-        if (obstacleFrames != null) {
-            animator = new Animator(obstacleFrames, 60);
-        }
+        animator = obstacleFrames == null ? null : new Animator(app, obstacleFrames, 60);
     }
 
-    void update(float deltaTime) {
-        x -= worldSpeed * deltaTime; //Стена едет влево вместе с миром
+    public void update(float deltaTime) {
+        x -= runState.getWorldSpeed() * deltaTime; //Стена едет влево вместе с миром
         if (animator != null) {
             animator.update();   // крутим кадры
         }
     }
 
-    boolean overlaps(Player p) { //Наложение прямоугольника стены и прямоугольника игрока
-        float px = p.x - p.BODY_WIDTH / 2;
-        float py = p.y - p.bodyHeight() / 2;
+    public boolean overlaps(Player p) { //Наложение прямоугольника стены и прямоугольника игрока
+        float px = p.getX() - Player.BODY_WIDTH / 2;
+        float py = p.getY() - p.bodyHeight() / 2;
 
-        return px < x + w / 2 && px + p.BODY_WIDTH > x - w / 2
+        return px < x + w / 2 && px + Player.BODY_WIDTH > x - w / 2
             && py < y + h / 2 && py + p.bodyHeight() > y - h / 2;
     }
 
-    boolean isOffScreen() { //Стена полностью уехала за левый край
+    public boolean isOffScreen() { //Стена полностью уехала за левый край
         return x + w / 2 < 0;
     }
 
-    void render() {
+    public void render() {
         if (animator != null && animator.getCurrentFrame() != null) {
-            noStroke();
-            fill(100, 200, 255, 60);
-            rect(x, y, w + 8, h + 8, 6);
-            imageMode(CENTER);
-            image(animator.getCurrentFrame(), x, y, w, h);
+            app.noStroke();
+            app.fill(100, 200, 255, 60);
+            app.rect(x, y, w + 8, h + 8, 6);
+            app.imageMode(PConstants.CENTER);
+            app.image(animator.getCurrentFrame(), x, y, w, h);
             return;
         }
 
-        noStroke();
-        fill(110, 85, 60);
-        rect(x, y, w, h);
+        app.noStroke();
+        app.fill(110, 85, 60);
+        app.rect(x, y, w, h);
     }
 }

@@ -4,9 +4,9 @@ public enum Direction {
     DOWN(1);
 
     /** Знак ускорения по вертикальной оси. */
-    public final int value;
+    public final int value; // Знак ускорения по вертикальной оси: -1 вверх, +1 вниз.
 
-    Direction(int value) {
+    private Direction(int value) {
         this.value = value;
     }
 }

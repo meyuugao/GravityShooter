@@ -1,13 +1,21 @@
 class Animator {
-    final PImage[] frames;
-    final int frameDelay;
-    final boolean loop;
+    // Константы
+    private static final int INITIAL_TIMER = -1; // Значение таймера до первого обновления, мс.
 
-    int frameIndex = 0;
-    int animationTimer = 0;
+    // Внешние зависимости
+    private final PApplet app; // Контекст Processing для времени и вспомогательных операций.
+    private final PImage[] frames; // Кадры анимации в исходном порядке.
 
-    Animator(PImage[] frames, int frameDelay) {
-        this(frames, frameDelay, true);
+    // Неизменяемые параметры
+    private final int frameDelay; // Интервал переключения кадров, мс.
+    private final boolean loop; // Нужно ли начинать анимацию заново после последнего кадра.
+
+    // Внутреннее состояние
+    private int frameIndex = 0; // Индекс текущего кадра.
+    private int animationTimer = INITIAL_TIMER; // Время последнего переключения кадра, мс.
+
+    public Animator(PApplet app, PImage[] frames, int frameDelay) {
+        this(app, frames, frameDelay, true);
     }
 
     /**
@@ -16,11 +24,18 @@ class Animator {
      * @param frameDelay задержка между кадрами в миллисекундах
      * @param loop true для циклического воспроизведения
      */
-    Animator(PImage[] frames, int frameDelay, boolean loop) {
-        this.frames = frames;
+    public Animator(PApplet app, PImage[] frames, int frameDelay, boolean loop) {
+        if (app == null) throw new IllegalArgumentException("PApplet must not be null");
+        this.app = app;
+        if (frames == null || frames.length == 0) {
+            throw new IllegalArgumentException("Animation frames must not be empty");
+        }
+        if (frameDelay <= 0) {
+            throw new IllegalArgumentException("Frame delay must be positive");
+        }
+        this.frames = frames.clone();
         this.frameDelay = frameDelay;
         this.loop = loop;
-        this.animationTimer = millis();
     }
 
     /**
@@ -28,29 +43,37 @@ class Animator {
      * Отсчёт следующей задержки начинается с момента переключения, поэтому
      * просадка FPS не вызывает ускоренного проигрывания пропущенных кадров.
      */
-    void update() {
+    public void update() {
+        if (animationTimer == -1) {
+            animationTimer = app.millis();
+            return;
+        }
+
         if (!loop && frameIndex == frames.length - 1) return;
 
-        if (millis() - animationTimer >= frameDelay) {
+        if (app.millis() - animationTimer >= frameDelay) {
             if (loop) {
                 frameIndex = (frameIndex + 1) % frames.length;
             } else {
                 frameIndex = min(frameIndex + 1, frames.length - 1);
             }
-            animationTimer = millis();
+            animationTimer = app.millis();
         }
     }
 
-    PImage getCurrentFrame() {
+    public int getFrameCount() { return frames.length; }
+    public int getFrameIndex() { return frameIndex; }
+
+    public PImage getCurrentFrame() {
         return frames[frameIndex];
     }
 
-    void reset() {
+    public void reset() {
         frameIndex = 0;
-        animationTimer = millis();
+        animationTimer = -1;
     }
 
-    boolean isFinished() {
+    public boolean isFinished() {
         return !loop && frameIndex == frames.length - 1;
     }
 }
