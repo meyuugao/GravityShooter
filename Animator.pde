@@ -1,47 +1,84 @@
 class Animator {
-    PImage[] frames;
-    int frameIndex = 0;
-    int animationTimer = 0;
-    int frameDelay;
-    boolean isPlaying = true;
-    boolean loop = true;           
+    // Константы
+    private static final int INITIAL_TIMER = -1; // Значение таймера до первого обновления, мс.
 
-    Animator(PImage[] frames, int frameDelay) {
-        this(frames, frameDelay, true);
+    // Внешние зависимости
+    private final PApplet app; // Контекст Processing для времени и вспомогательных операций.
+    private final PImage[] frames; // Кадры анимации в исходном порядке.
+
+    // Неизменяемые параметры
+    private final int frameDelay; // Интервал переключения кадров, мс.
+    private final boolean loop; // Нужно ли начинать анимацию заново после последнего кадра.
+
+    // Внутреннее состояние
+    private int frameIndex = 0; // Индекс текущего кадра.
+    private int animationTimer = INITIAL_TIMER; // Время последнего переключения кадра, мс.
+
+    public Animator(PApplet app, PImage[] frames, int frameDelay) {
+        this(app, frames, frameDelay, true);
     }
 
-    Animator(PImage[] frames, int frameDelay, boolean loop) {   
-        this.frames = frames;
+    /**
+     * Создаёт анимацию из непустого массива кадров.
+     * @param frames кадры анимации; массив не должен быть null или пустым
+     * @param frameDelay задержка между кадрами в миллисекундах
+     * @param loop true для циклического воспроизведения
+     */
+    public Animator(PApplet app, PImage[] frames, int frameDelay, boolean loop) {
+        if (app == null) throw new IllegalArgumentException("PApplet must not be null");
+        this.app = app;
+        if (frames == null || frames.length == 0) {
+            throw new IllegalArgumentException("Animation frames must not be empty");
+        }
+        if (frameDelay <= 0) {
+            throw new IllegalArgumentException("Frame delay must be positive");
+        }
+        this.frames = frames.clone();
         this.frameDelay = frameDelay;
         this.loop = loop;
-        this.animationTimer = millis();
     }
 
-    void update() {
-        if (!isPlaying || frames == null || frames.length == 0) return;
+    /**
+     * Переключает не более одного кадра за вызов.
+     * Отсчёт следующей задержки начинается с момента переключения, поэтому
+     * просадка FPS не вызывает ускоренного проигрывания пропущенных кадров.
+     */
+    public void update() {
+        if (animationTimer == -1) {
+            animationTimer = app.millis();
+            return;
+        }
+
         if (!loop && frameIndex == frames.length - 1) return;
 
-        if (millis() - animationTimer >= frameDelay) {
+        if (app.millis() - animationTimer >= frameDelay) {
             if (loop) {
                 frameIndex = (frameIndex + 1) % frames.length;
             } else {
                 frameIndex = min(frameIndex + 1, frames.length - 1);
             }
-            animationTimer = millis();
+            animationTimer = app.millis();
         }
     }
 
-    PImage getCurrentFrame() {
-        if (frames == null || frames.length == 0) return null;
+    public int getFrameCount() { return frames.length; }
+    public int getFrameIndex() { return frameIndex; }
+
+    public PImage getCurrentFrame() {
         return frames[frameIndex];
     }
 
-    void reset() {
+    public void reset() {
         frameIndex = 0;
-        animationTimer = millis();
+        animationTimer = -1;
     }
-       boolean isFinished() {
-        if (frames == null || frames.length == 0) return true;
+
+    public boolean isFinished() {
         return !loop && frameIndex == frames.length - 1;
     }
 }
+
+import ddf.minim.*;
+import ddf.minim.ugens.*;
+
+/** Аудиоресурсы игры и единая точка управления воспроизведением звуковых эффектов. */
