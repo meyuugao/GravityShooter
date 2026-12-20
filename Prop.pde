@@ -1,12 +1,25 @@
+/** Декоративный элемент фона с независимой скоростью параллаксного перемещения. */
 class Prop {
-    float x, y, w, h;
-    PImage sprite;
-    float parallax;
-    boolean flipY;   // перевернуть по вертикали (для потолка)
-    boolean isFar;   // дальний план → блёклый
+    // Внешние зависимости
+    private final PApplet app; // Контекст Processing для отрисовки.
+    private final RunState runState; // Состояние забега для получения скорости мира.
 
-    Prop(float x, float y, PImage sprite, float w, float h,
-         float parallax, boolean flipY, boolean isFar) {
+    // Неизменяемые параметры отображения
+    public final float y; // Координата объекта по вертикали, пиксели.
+    public final float w; // Ширина объекта, пиксели.
+    public final float h; // Высота объекта, пиксели.
+    public final float parallax; // Доля скорости мира для эффекта параллакса.
+    public final PImage sprite; // Изображение декоративного объекта.
+    public final boolean flipY; // Нужно ли отразить изображение по вертикали.
+    public final boolean isFar; // Относится ли объект к приглушённому дальнему плану.
+
+    // Изменяемое состояние
+    public float x; // Координата центра объекта по горизонтали, пиксели.
+
+    public Prop(PApplet app, float x, float y, PImage sprite, float w, float h,
+         float parallax, boolean flipY, boolean isFar, RunState runState) {
+        this.app = app;
+        this.runState = runState;
         this.x = x; this.y = y;
         this.sprite = sprite;
         this.w = w; this.h = h;
@@ -15,24 +28,25 @@ class Prop {
         this.isFar = isFar;
     }
 
-    void update(float deltaTime) {
-        x -= worldSpeed * parallax * deltaTime;
+    public void update(float deltaTime) {
+        x -= runState.getWorldSpeed() * parallax * deltaTime;
     }
 
-    boolean isOffScreen() {
+    public boolean isOffScreen() {
         return x + w / 2 < 0;
     }
 
-    void render() {
+    /** Отражает потолочные элементы и приглушает дальний план, сбрасывая app.tint после отрисовки. */
+    public void render() {
         if (sprite == null) return;
 
-        pushMatrix();
-        translate(x, y);
-        if (flipY) scale(1, -1);       // свисает с потолка вниз
-        if (isFar) tint(150);          // приглушённый дальний план
-        imageMode(CENTER);
-        image(sprite, 0, 0, w, h);
-        noTint();                       // обязательно сбросить
-        popMatrix();
+        app.pushMatrix();
+        app.translate(x, y);
+        if (flipY) app.scale(1, -1);       // свисает с потолка вниз
+        if (isFar) app.tint(150);          // приглушённый дальний план
+        app.imageMode(PConstants.CENTER);
+        app.image(sprite, 0, 0, w, h);
+        app.noTint();                       // обязательно сбросить
+        app.popMatrix();
     }
 }
