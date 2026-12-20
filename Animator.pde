@@ -77,8 +77,3 @@ class Animator {
         return !loop && frameIndex == frames.length - 1;
     }
 }
-
-import ddf.minim.*;
-import ddf.minim.ugens.*;
-
-/** Аудиоресурсы игры и единая точка управления воспроизведением звуковых эффектов. */

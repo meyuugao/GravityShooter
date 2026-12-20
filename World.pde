@@ -1,3 +1,4 @@
+/** Состояние и симуляция игрового мира: сущности, препятствия, декорации и отложенное добавление объектов. */
 class World {
     // Константы геометрии и игровой логики
     public static final float CEILING_Y = 100; // Координата линии потолка, пиксели.
@@ -21,9 +22,6 @@ class World {
     public static final float OBSTACLE_TALL_MAX_H = 280; // Максимальная высота высокого препятствия, пиксели.
     public static final float SPHERE_X_RADIUS = 120; // Максимальное горизонтальное смещение сферы от препятствия, пиксели.
     public static final float SPHERE_OFFSET = 45; // Отступ сферы от линии пола или потолка, пиксели.
-    private final ArrayList<Star> stars = new ArrayList<>();
-    private static final int STAR_COUNT = 80;
-    private PImage bgGradient;   // Кэшированный градиент.
 
     // Внешние зависимости
     private final PApplet app; // Контекст Processing для генерации, симуляции и отрисовки мира.
@@ -86,15 +84,10 @@ class World {
         spawnTimer = app.random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
         obstacleTimer = app.random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
         propTimer = app.random(PROP_MIN_INTERVAL, PROP_MAX_INTERVAL);
-        
-        for (int i = 0; i < STAR_COUNT; i++) {
-        stars.add(new Star(app, ((GravityShooter) app).logicalWidth(), ((GravityShooter) app).logicalHeight()));
-        }
 
         spawnDrone();
         spawnProp();   // одна декорация сразу
         spawnProp();   // и ещё одну — чтобы сцена не была пустой на старте
-        buildGradient();
     }
 
     public void update(float deltaTime) { //Логика мира: спавн, обновление и очистка сущностей
@@ -148,16 +141,6 @@ class World {
         for (int i = props.size() - 1; i >= 0; i--) {
             if (props.get(i).isOffScreen()) props.remove(i);
         }
-        float lw = ((GravityShooter) app).logicalWidth();
-        float lh = ((GravityShooter) app).logicalHeight();
-
-        for (Star s : stars) {
-        s.x -= s.speed * deltaTime;
-        if (s.x < -5) {
-        s.x = lw + 5;              
-        s.y = app.random(lh);      
-    }
-}
     }
 
     private void spawnDrone() { //Создание дрона за правым краем экрана
@@ -192,19 +175,13 @@ class World {
     }
 
     /** Создаёт снаряд из заданной точки в направлении цели и ставит его в очередь мира. */
-   public void fireBullet(float x, float y, float targetX, float targetY,
-                       float speed, BulletOwner owner) {
-    float dx = targetX - x;
-    float dy = targetY - y;
-    float len = max(dist(x, y, targetX, targetY), MIN_BULLET_TARGET_DISTANCE);
+    public void fireBullet(float x, float y, float targetX, float targetY, float speed, BulletOwner owner) {
+        float dx = targetX - x;
+        float dy = targetY - y;
+        float len = max(dist(x, y, targetX, targetY), MIN_BULLET_TARGET_DISTANCE);
 
-    //Выбираем спрайт по владельцу пули
-    PImage sprite = (owner == BulletOwner.PLAYER)
-        ? assets.getPlayerBulletSprite()
-        : assets.getEnemyBulletSprite();
-
-    addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, owner, sprite));
-}
+        addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, owner));
+    }
 
     public void addBullet(Bullet b) { //Безопасное добавление: сущность копится в очереди и попадает в entities после обхода (CME-защита)
         pendingEntities.add(b);
@@ -304,38 +281,8 @@ class World {
 
         return false;
     }
-    private void buildGradient() {
-    int w = (int) ((GravityShooter) app).logicalWidth();
-    int h = (int) ((GravityShooter) app).logicalHeight();
-    bgGradient = app.createImage(w, h, PConstants.RGB);
-    bgGradient.loadPixels();
 
-    for (int y = 0; y < h; y++) {
-        float t = (float) y / (h - 1);
-        // Верх: тёмно-синий (10, 14, 28), низ: тёмно-фиолетовый (28, 18, 44)
-        int r = (int) PApplet.lerp(10, 28, t);
-        int g = (int) PApplet.lerp(14, 18, t);
-        int b = (int) PApplet.lerp(28, 44, t);
-        int c = (r << 16) | (g << 8) | b;
-
-        for (int x = 0; x < w; x++) {
-            bgGradient.pixels[y * w + x] = c;
-        }
-    }
-    bgGradient.updatePixels();
-}
-
-    public void draw() {
-        if (bgGradient != null) {
-        app.imageMode(PConstants.CORNER);
-        app.image(bgGradient, 0, 0);
-        }
-        for (Star s : stars) {
-        app.noStroke();
-        app.fill(s.brightness, s.brightness, s.brightness, s.brightness);
-        app.circle(s.x, s.y, s.size);
-        }
-        //Отрисовка геометрии мира
+    public void draw() { //Отрисовка геометрии мира
         app.noStroke();
         app.fill(35, 43, 55);
 
@@ -344,12 +291,6 @@ class World {
 
         for (Prop p : props) {
             p.render();
-        }
-
-        for (Star s : stars) {
-        app.noStroke();
-        app.fill(s.brightness, s.brightness, s.brightness, s.brightness);
-        app.circle(s.x, s.y, s.size);
         }
 
         for (Obstacle o : obstacles) {
