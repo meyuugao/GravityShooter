@@ -54,14 +54,3 @@ class Bullet extends MovingEntity {
     app.circle(x, y, radius * 2);
 }
 }
-/** Сторона, выпустившая снаряд. */
-public enum BulletOwner {
-    PLAYER,
-    ENEMY
-}
-public enum ConfirmAction {
-    NONE,
-    EXIT,
-    MENU
-}
-/** Направление действия гравитации. */
