@@ -1,5 +1,6 @@
 /** Игрок: управление перемещением, гравитацией, столкновениями, анимацией и визуальным следом. */
 class Player {
+    private int skinColor = 0xFFFFFFFF;
     // Константы физики и поведения
     private static final float GRAVITY = 1800; // Ускорение свободного падения, пиксели/с².
     private static final float JUMP_SPEED = 650; // Начальная скорость прыжка, пиксели/с.
@@ -261,17 +262,17 @@ class Player {
         footstepsActive = false;
     }
 
+    public void setSkinColor(int value) { skinColor = value; }
+
     public void render() {
         app.noStroke();
 
-        // Если активна неуязвимость — включаем мигание
+        float alpha = 255;
         if (isImmune()) {
-            // Частота мигания: ~10 раз в секунду (период 0.1 с)
-            // Используем синус для плавного «дыхания» прозрачности
             float blink = 0.5 + 0.5 * (float) Math.sin(app.millis() * 0.03);
-            float alpha = 80 + 175 * blink;
-            app.tint(255, alpha);
+            alpha = 80 + 175 * blink;
         }
+        app.tint(skinColor, alpha);
 
         if (currentAnimator != null && currentAnimator.getCurrentFrame() != null) {
             app.pushMatrix();
@@ -285,7 +286,7 @@ class Player {
             app.image(currentAnimator.getCurrentFrame(), 0, 0, BODY_WIDTH, bodyHeight());
             app.popMatrix();
         } else {
-            app.fill(gravityDirection == Direction.DOWN ? app.color(75, 185, 240) : app.color(255, 170, 80));
+            app.fill(skinColor, alpha);
             app.rect(x, y, BODY_WIDTH, bodyHeight(), 8);
         }
 
