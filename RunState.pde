@@ -50,9 +50,8 @@ class RunState {
 
         float scaledFrameTime = frameTime * slowFactor;
         float distanceDelta = worldSpeed * scaledFrameTime * DISTANCE_SCORE_SCALE;
-        float oldDistance = distance;
         distance += distanceDelta;
-        score += scoreForDistance(oldDistance, distance, getComboMultiplier());
+        score += distanceDelta;
 
         updateDifficulty();
         return scaledFrameTime;
@@ -65,37 +64,12 @@ class RunState {
         worldSpeed = BASE_WORLD_SPEED + (MAX_WORLD_SPEED - BASE_WORLD_SPEED) * progress;
     }
 
-    public void onPlayerDamaged() {
-        hitSlowTimer = HIT_SLOWDOWN_TIME;
-        combo = Math.max(0, combo - 1);
-        comboTimer = combo > 0 ? COMBO_WINDOW : 0;
-    }
-
-    /** Начисляет очки за каждый пройденный метр с ростом базовой награды
-     * на 1 очко после каждой полной тысячи метров. */
-    private float scoreForDistance(float from, float to, int multiplier) {
-        float total = 0;
-        float cursor = from;
-        while (cursor < to) {
-            int thousandBand = (int)Math.floor(cursor / 1000.0f);
-            float nextBoundary = (thousandBand + 1) * 1000.0f;
-            float segmentEnd = Math.min(to, nextBoundary);
-            float pointsPerMeter = 1 + thousandBand;
-            total += (segmentEnd - cursor) * pointsPerMeter * multiplier;
-            cursor = segmentEnd;
-        }
-        return total;
-    }
-
+    public void onPlayerDamaged() { hitSlowTimer = HIT_SLOWDOWN_TIME; }
     public void registerKill() {
-        combo = comboTimer > 0 ? Math.min(2, combo + 1) : 1;
+        combo = comboTimer > 0 ? combo + 1 : 1;
         comboTimer = COMBO_WINDOW;
         killCount++;
-        score += 5 * getComboMultiplier();
     }
-
-    /** Множитель отображается и применяется в диапазоне x1–x3. */
-    public int getComboMultiplier() { return Math.min(3, 1 + combo); }
 
     public void resetCombo() {
         combo = 0;
