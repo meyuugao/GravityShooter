@@ -1,57 +1,54 @@
+/** Одноразовый визуальный эффект, завершающий жизненный цикл после проигрывания анимации. */
 class Explosion extends Entity {
-    Animator animator;
+    // Константы
+    public static final int ANIMATION_FRAME_DELAY = 50; // Интервал кадров анимации взрыва, мс.
+    public static final float RENDER_SIZE = 100; // Размер изображения взрыва, пиксели.
 
-    Explosion(float x, float y) {
-        super(x, y, 0, 0);
-        this.alive = false; // Пули не могут попасть во взрыв
-        
-        if (explosionFrames != null) {
-            // 50 мс задержка, false = без цикла
-            animator = new Animator(explosionFrames, 50, false); 
+    // Внутренние ресурсы
+    public final Animator animator; // Одноразовая анимация взрыва.
+
+    public Explosion(PApplet app, float x, float y, PImage[] explosionFrames) {
+        super(app, x, y, 0, 0);
+        animator = explosionFrames == null ? null : new Animator(app, explosionFrames, ANIMATION_FRAME_DELAY, false);
+        beginDying();
+    }
+
+    @Override
+    protected void onDying() {
+        if (animator == null) {
+            finishDying();
+            return;
         }
+
+        animator.reset();
     }
 
     @Override
-    void update(float deltaTime) {
-        if (animator != null) {
-            animator.update();
-        }
+    public void update(float deltaTime) {
+        if (state != EntityState.DYING) return;
+
+        animator.update();
+        if (animator.isFinished()) finishDying();
     }
 
+    /** Плавно гасит взрыв по мере продвижения одноразовой анимации к последнему кадру. */
     @Override
-    void render() {
-        if (animator != null && animator.getCurrentFrame() != null) {
-            pushMatrix();
-            translate(x, y);
-            imageMode(CENTER);
+    public void render() {
+        if (animator == null || animator.getCurrentFrame() == null) return;
 
-            float progress = 0;
-            if (animator.frames != null && animator.frames.length > 1) {
+        app.pushMatrix();
+        app.translate(x, y);
+        app.imageMode(PConstants.CENTER);
 
-                progress = (float) animator.frameIndex / (animator.frames.length - 1);
-            } else {
-                progress = 1.0;
-            }
-            
-            float alpha = 255 * (1.0 - progress);
-            
+        float progress = animator.getFrameCount() > 1
+            ? (float) animator.getFrameIndex() / (animator.getFrameCount() - 1)
+            : 1.0f;
+        float alpha = 255 * (1.0f - progress);
 
-            tint(255, alpha); 
-
-            image(animator.getCurrentFrame(), 0, 0, 100, 100); 
-            
-            noTint(); 
-            
-            popMatrix();
-        }
+        app.tint(255, alpha);
+        app.image(animator.getCurrentFrame(), 0, 0, RENDER_SIZE, RENDER_SIZE);
+        app.noTint();
+        app.popMatrix();
     }
 
-    @Override
-    boolean isDead() {
-        return animator == null || animator.isFinished();
-    }
-
-    @Override
-    void takeDamage(int amount) {
-    }
 }
