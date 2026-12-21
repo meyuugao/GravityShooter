@@ -98,6 +98,15 @@ public void draw() {
     previousFrameMillis = currentTime;
 
     if (frameTime > MAX_FRAMETIME) frameTime = MAX_FRAMETIME;
+    
+    boolean musicShouldPlay = (screen == Screen.GAME) && (gamePhase == GamePhase.RUNNING);
+    if (musicShouldPlay) {
+    audio.stopMenuMusic();
+    audio.startMusic();
+    } else {
+    audio.stopMusic();
+    audio.startMenuMusic();
+    }
 
     if (screen != Screen.GAME) {
         drawCurrentScreen();

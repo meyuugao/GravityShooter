@@ -1,5 +1,6 @@
 public enum ConfirmAction {
     NONE,
     EXIT,
-    MENU
+    MENU,
+    NEW_GAME
 }
