@@ -1,0 +1,69 @@
+/* Базовый контракт игровой сущности: положение, столкновения, здоровье и жизненный цикл.
+ * Конкретные сущности определяют обновление и отрисовку.
+ */
+abstract class Entity {
+    // Внешние зависимости
+    protected final PApplet app; // Контекст Processing для обновления и отрисовки.
+
+    // Неизменяемые параметры
+    public final float radius; // Радиус сущности для визуализации и столкновений, пиксели.
+
+    // Внутреннее состояние
+    public float x; // Координата центра сущности по горизонтали, пиксели.
+    public float y; // Координата центра сущности по вертикали, пиксели.
+    public int hp; // Оставшееся здоровье сущности, единицы здоровья.
+    protected EntityState state = EntityState.ALIVE; // Текущее состояние жизненного цикла.
+
+    public Entity(PApplet app, float x, float y, float radius, int hp) {
+        this.app = app;
+        this.x = x;
+        this.y = y;
+        this.radius = radius;
+        this.hp = hp;
+    }
+
+    public abstract void update(float deltaTime);
+
+    public abstract void render();
+
+    /** Уменьшает здоровье и запускает единый переход жизненного цикла при его исчерпании. */
+    public final void takeDamage(int amount) {
+        if (amount <= 0 || !participatesInWorld()) return;
+
+        hp -= amount;
+        if (hp <= 0) beginDying();
+    }
+
+    /** Переводит сущность в фазу завершения жизненного цикла ровно один раз. */
+    protected final void beginDying() {
+        if (state != EntityState.ALIVE) return;
+
+        state = EntityState.DYING;
+        onDying();
+    }
+
+    /** Реакция сущности на начало завершения жизненного цикла. По умолчанию завершает его сразу. */
+    protected void onDying() {
+        finishDying();
+    }
+
+    /** Завершает фазу DYING; повторный вызов не меняет состояние. */
+    protected final void finishDying() {
+        if (state == EntityState.DYING) state = EntityState.DEAD;
+    }
+
+    /** Запускает обычное удаление сущности без отдельной анимации смерти. */
+    public final void despawn() {
+        beginDying();
+    }
+
+    /** Определяет, должна ли сущность участвовать в игровой логике. */
+    public final boolean participatesInWorld() {
+        return state == EntityState.ALIVE;
+    }
+
+    /** Определяет, завершён ли жизненный цикл и можно ли удалить сущность из мира. */
+    public final boolean isRemovalReady() {
+        return state == EntityState.DEAD;
+    }
+}
