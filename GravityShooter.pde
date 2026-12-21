@@ -32,9 +32,10 @@ public final String[] storyDialogue = {
     "Орбитальная станция «Аэгис-9» — гигантский индустриальный мегаполис, который медленно разрушается из-за сбоя гравитационных генераторов.",
     "Одному из бывших инженеров, как и многим другим, компания внушила модернизировать свои тела в пользу современных технологий, обманом заставив попасть под недоплачиваемые долги перед корпорацией.",
     "Чтобы расплатиться с долгом, безымянный инженер вынужден участвовать в симуляции — бесконечном забеге по коридорам станции, вырабатывая энергию для гравитационных генераторов.",
-    "Система: «Инициализация протокола „Бегун“. Ваш долг: 4 500 кредитов. Данные о ваших достижениях будут конвертированы в оплату. Удачного забега».",
-    "Безымянный инженер: «4 500? Вчера сумма была в два раза меньше.»",
-    "Система: «Ваше содержание здесь также спонсируется корпорацией. Рекомендация: увеличить свои рабочие часы и начать новый забег»."
+    "Система: Инициализация протокола „Бегун“. Ваш долг: 4 500 кредитов. Данные о ваших достижениях будут конвертированы в оплату. Удачного забега.",
+    "Безымянный инженер: 4 500? Вчера сумма была в два раза меньше.",
+    "Система: Ваше содержание здесь также спонсируется корпорацией. Рекомендация: увеличить свои рабочие часы и начать новый забег.",
+    "Безымянный инженер: ..."
 };
 
 /** Настраивает окно приложения и графический рендерер. */
@@ -147,7 +148,7 @@ public void draw() {
     while (accumulator >= PHYSICS_DT) {
         float oldDistance = runState.getDistance();
         float scaledStep = runState.update(PHYSICS_DT);
-        if (storyMode && runState.getScore() >= 4500) {
+        if (storyMode && runState.getScore() >= 200) {
             storyEndingReady = true;
             gamePhase = GamePhase.GAME_OVER;
             player.stopFootsteps();
@@ -328,14 +329,77 @@ public void drawAchievementPopup() {
     fill(255); textSize(18); text(achievementMessage,width/2,height*0.88);
 }
 public void drawStoryIntro() {
-    float x=logicalWidth()/2, y=logicalHeight()-82;
-    fill(12,20,32,245); rect(x,y,logicalWidth()*0.88,118,12);
-    stroke(0,255,190); noFill(); rect(x,y,logicalWidth()*0.88,118,12); noStroke();
-    fill(0,255,190); textSize(18); textAlign(LEFT,CENTER);
-    String line=storyDialogue[min(dialogueIndex,storyDialogue.length-1)];
-    text(line,x-logicalWidth()*0.40,y-10,logicalWidth()*0.78,62);
-    fill(180); textAlign(RIGHT,CENTER); textSize(14);
-    text("Нажмите ЛКМ, чтобы продолжить",x+logicalWidth()*0.40,y+42);
+    // Размеры окна относительно логической области игры
+    float boxW = logicalWidth() * 0.86f;
+    float boxH = 150;
+
+    // Положение окна: по центру, немного выше нижнего края
+    float boxX = logicalWidth() * 0.5f;
+    float boxY = logicalHeight() - boxH * 0.5f - 28;
+
+    float left = boxX - boxW * 0.5f;
+    float top = boxY - boxH * 0.5f;
+
+    // Фон диалогового окна
+    noStroke();
+    fill(12, 20, 32, 245);
+    rect(boxX, boxY, boxW, boxH, 12);
+
+    // Обводка
+    stroke(0, 255, 190);
+    strokeWeight(2);
+    noFill();
+    rect(boxX, boxY, boxW, boxH, 12);
+    noStroke();
+
+    // Получаем текущую реплику
+    String line = storyDialogue[
+        min(dialogueIndex, storyDialogue.length - 1)
+    ];
+
+    // Разделяем имя говорящего и сам текст
+    int separator = line.indexOf(":");
+
+    String speaker;
+    String message;
+
+    if (separator > 0) {
+        speaker = line.substring(0, separator).trim();
+        message = line.substring(separator + 1).trim();
+    } else {
+        speaker = "ПЕРЕДАЧА";
+        message = line;
+    }
+
+    // Имя говорящего
+    fill(0, 255, 190);
+    textAlign(LEFT, TOP);
+    textSize(15);
+    text(speaker, left + 28, top + 18);
+
+    // Основной текст
+    fill(255);
+    textSize(19);
+    textLeading(24);
+
+    text(
+        message,
+        left * 7.2,
+        top + 90,
+        boxW - 56,
+        boxH - 78
+    );
+
+    // Подсказка управления
+    fill(180);
+    textAlign(RIGHT, BOTTOM);
+    textSize(13);
+
+    text(
+        "ЛКМ — продолжить | ПКМ — пропустить диалог",
+        boxX + boxW / 2 - 22,
+        boxY + boxH / 2 - 12
+    );
 }
 public void drawStoryDecision() {
     background(0,0,0,220); fill(0,255,190); textSize(46); textAlign(CENTER,CENTER);
