@@ -1,3 +1,7 @@
+import ddf.minim.*;
+import ddf.minim.ugens.*;
+
+/** Аудиоресурсы игры и единая точка управления воспроизведением звуковых эффектов. */
 class Audio {
     // Константы
     public static final float EXPLOSION_VOLUME = 0.8f; // Базовая громкость звука взрыва.
