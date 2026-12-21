@@ -31,7 +31,7 @@ class Audio {
         minim = new Minim(app);
         output = minim.getLineOut();
 
-        footsteps = new Sampler("footsteps.MP3", 1, minim);
+        footsteps = new Sampler("footsteps.wav", 1, minim);
         explosion = new Sampler("explosion.wav", EFFECT_VOICES, minim);
         hit = new Sampler("hit.wav", EFFECT_VOICES, minim);
 

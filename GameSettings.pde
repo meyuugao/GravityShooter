@@ -19,12 +19,15 @@ public enum GameSettings {
     private int frameRate = DEFAULT_FRAME_RATE; // Целевая частота кадров, кадры/с.
 
     public void initialize(PApplet app) {
-        if (app == null) throw new IllegalArgumentException("PApplet must not be null");
-        if (this.app != null && this.app != app) {
-            throw new IllegalStateException("GameSettings is already initialized");
-        }
-        this.app = app;
+    if (app == null) {
+        throw new IllegalArgumentException(
+            "PApplet must not be null"
+        );
     }
+
+    // Привязываем настройки к текущему экземпляру игры
+    this.app = app;
+}
 
     public void load() {
         ensureInitialized();

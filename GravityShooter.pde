@@ -78,7 +78,22 @@ public void setup() {
     assets = new GameAssets(this);
 
     frameRate(gameSettings.getFrameRate());
-    surface.setSize(windowPresets[gameSettings.getWindowPreset()][0], windowPresets[gameSettings.getWindowPreset()][1]);
+    
+    int windowW = windowPresets[gameSettings.getWindowPreset()][0];
+    int windowH = windowPresets[gameSettings.getWindowPreset()][1];
+
+    // Устанавливаем размер окна
+    surface.setSize(windowW, windowH);
+
+    // Центрируем окно при каждом запуске
+    int posX = (displayWidth - windowW) / 2;
+    int posY = (displayHeight - windowH) / 2;
+
+    surface.setLocation(
+        Math.max(0, posX),
+        Math.max(0, posY)
+    );
+    
     rectMode(CENTER);
     textAlign(CENTER, CENTER);
 
