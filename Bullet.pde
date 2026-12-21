@@ -31,26 +31,32 @@ class Bullet extends MovingEntity {
     }
 
     public void render() {
-    if (sprite != null) {
-        app.pushMatrix();
-        app.pushStyle();
-        app.translate(x, y);
+        // ▶ Спрайтовый вариант с ореолом и поворотом по вектору скорости
+        if (sprite != null) {
+            app.pushMatrix();
+            app.pushStyle();
+            app.translate(x, y);
 
+            // Ореол под спрайтом (круглый, поэтому рисуется ДО поворота)
+            app.noStroke();
+            app.fill(owner == BulletOwner.PLAYER ? app.color(120, 200, 255, 70)
+                                                  : app.color(255, 110, 80, 70));
+            app.circle(0, 0, SPRITE_SIZE * 1.1f);
+
+            // Поворот и сам спрайт (острие смотрит по направлению полёта)
+            app.rotate(atan2(vy, vx) + PI);
+            app.imageMode(PConstants.CENTER);
+            app.image(sprite, 0, 0, SPRITE_SIZE, SPRITE_SIZE);
+
+            app.popStyle();
+            app.popMatrix();
+            return;
+        }
+
+        // ▶ Запасной вариант — геометрический кружок
         app.noStroke();
-        app.fill(owner == BulletOwner.PLAYER ? app.color(120, 200, 255, 70)
-                                              : app.color(255, 110, 80, 70));
-        app.circle(0, 0, SPRITE_SIZE * 1.1f);
-        app.rotate(atan2(vy, vx) + PI);
-        app.imageMode(PConstants.CENTER);
-        app.image(sprite, 0, 0, SPRITE_SIZE, SPRITE_SIZE);
-
-        app.popStyle();
-        app.popMatrix();
-        return;
+        app.fill(owner == BulletOwner.PLAYER ? app.color(120, 220, 255)
+                                              : app.color(255, 110, 80));
+        app.circle(x, y, radius * 2);
     }
-
-    app.noStroke();
-    app.fill(owner == BulletOwner.PLAYER ? app.color(120, 220, 255) : app.color(255, 110, 80));
-    app.circle(x, y, radius * 2);
-}
 }

@@ -15,6 +15,7 @@ class Audio {
     private static final float MUSIC_BASE_VOLUME = 0.12f; // Доля от общей громкости.
     private final AudioPlayer menuMusic;                      // Музыка меню и неигровых экранов.
     private static final float MENU_MUSIC_BASE_VOLUME = 0.05f; // Доля от общей громкости.
+    private MusicTrack currentTrack = MusicTrack.NONE; // Текущий играющий трек.
 
     // Внешние зависимости
     private final PApplet app; // Контекст Processing для случайных значений.
@@ -64,33 +65,41 @@ class Audio {
 
         applyVolume();
     }
-    /** Запускает фоновую музыку забега */
-    public void startMusic() {
-    if (bgMusic != null && !bgMusic.isPlaying()) {
-        bgMusic.loop();       // бесконечный цикл
-        applyVolume();        // применить текущую громкость
+   /** Переключает музыку на указанный трек. Если трек уже играет — ничего не делает. */
+public void setMusicTrack(MusicTrack track) {
+    if (track == null) track = MusicTrack.NONE;
+    if (track == currentTrack) return; // уже играет нужное — не перезапускаем
+
+    currentTrack = track;
+
+    // ▶ Останавливаем оба плеера (позиция не важна — новый трек начнём с начала)
+    if (bgMusic != null && bgMusic.isPlaying()) bgMusic.pause();
+    if (menuMusic != null && menuMusic.isPlaying()) menuMusic.pause();
+
+    // ▶ Запускаем нужный трек с начала
+    switch (track) {
+        case GAME:
+            if (bgMusic != null) {
+                bgMusic.rewind();   // сброс позиции на 0
+                bgMusic.loop();
+            }
+            break;
+        case MENU:
+            if (menuMusic != null) {
+                menuMusic.rewind();
+                menuMusic.loop();
+            }
+            break;
+        case NONE:
+        default:
+            break;
     }
+
+    applyVolume();
 }
 
-    /** Останавливает фоновую музыку. */
-    public void stopMusic() {
-    if (bgMusic != null && bgMusic.isPlaying()) {
-        bgMusic.pause();
-    }
-    }
-    /** Запускает фоновую музыку меню (если ещё не играет). */
-    public void startMenuMusic() {
-    if (menuMusic != null && !menuMusic.isPlaying()) {
-        menuMusic.loop();
-        applyVolume();
-    }
-}
-
-    /** Останавливает фоновую музыку меню. */
-    public void stopMenuMusic() {
-    if (menuMusic != null && menuMusic.isPlaying()) {
-        menuMusic.pause();
-    }
+public MusicTrack getCurrentTrack() {
+    return currentTrack;
 }
 public void applyVolume() {
     float volume = settings.getVolume();

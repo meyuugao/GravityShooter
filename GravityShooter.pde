@@ -91,22 +91,13 @@ public void resetGame() {
  * обновления после долгой задержки кадра.
  */
 public void draw() {
-
     int currentTime = millis();
     float frameTime = (currentTime - previousFrameMillis) / 1000.0f;
-
     previousFrameMillis = currentTime;
-
     if (frameTime > MAX_FRAMETIME) frameTime = MAX_FRAMETIME;
-    
-    boolean musicShouldPlay = (screen == Screen.GAME) && (gamePhase == GamePhase.RUNNING);
-    if (musicShouldPlay) {
-    audio.stopMenuMusic();
-    audio.startMusic();
-    } else {
-    audio.stopMusic();
-    audio.startMenuMusic();
-    }
+
+    // ▶ Единая точка управления музыкой
+    audio.setMusicTrack(desiredMusicTrack());
 
     if (screen != Screen.GAME) {
         drawCurrentScreen();
@@ -170,6 +161,12 @@ public void draw() {
     popMatrix();
 
     applyBrightness();
+}
+
+/** Какой трек должен играть в текущем состоянии приложения. */
+private MusicTrack desiredMusicTrack() {
+    boolean inGame = (screen == Screen.GAME) && (gamePhase == GamePhase.RUNNING);
+    return inGame ? MusicTrack.GAME : MusicTrack.MENU;
 }
 
 /** Отрисовывает текущий экран вне игрового процесса. */
