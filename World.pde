@@ -1,28 +1,28 @@
 /** Состояние и симуляция игрового мира: сущности, препятствия, декорации и отложенное добавление объектов. */
 class World {
     // Константы геометрии и игровой логики
-    public static final float CEILING_Y = 100;                        // Координата линии потолка, пиксели.
-    public static final float FLOOR_Y = 500;                          // Координата линии пола, пиксели.
-    private static final int DRONE_CONTACT_DAMAGE = 1;                // Урон игроку при касании дрона, единицы здоровья.
-    private static final float DRONE_CONTACT_RADIUS = 24.0f;          // Дополнительный радиус проверки касания дрона, пиксели.
-    private static final float PLAYER_BULLET_SPEED = 900;             // Скорость снаряда игрока, пиксели/с.
-    private static final float MIN_BULLET_TARGET_DISTANCE = 1.0f;     // Минимальная длина вектора при расчёте направления снаряда, пиксели.
-    public static final float PROP_MIN_INTERVAL = 0.7f;               // Минимальный интервал появления декораций, с.
-    public static final float PROP_MAX_INTERVAL = 2.8f;               // Максимальный интервал появления декораций, с.
-    public static final float SPAWN_MIN_INTERVAL = 5.0f;              // Минимальный интервал появления дронов, с.
-    public static final float SPAWN_MAX_INTERVAL = 8.0f;              // Максимальный интервал появления дронов, с.
-    public static final float SPAWN_OFFSET_X = 40;                    // Смещение новых объектов за правую границу экрана, пиксели.
-    public static final float SPAWN_MARGIN_Y = 60;                    // Вертикальный отступ точки появления дрона от пола и потолка, пиксели.
-    public static final float OBSTACLE_MIN_INTERVAL = 2.0f;           // Минимальный интервал появления препятствий, с.
-    public static final float OBSTACLE_MAX_INTERVAL = 4.0f;           // Максимальный интервал появления препятствий, с.
-    public static final float OBSTACLE_WIDTH = 30;                    // Толщина препятствий, пиксели.
-    public static final float OBSTACLE_JUMPABLE_MIN_H = 60;           // Минимальная высота перепрыгиваемого препятствия, пиксели.
-    public static final float OBSTACLE_JUMPABLE_MAX_H = 80;           // Максимальная высота перепрыгиваемого препятствия, пиксели.
-    public static final float OBSTACLE_TALL_MIN_H = 150;              // Минимальная высота высокого препятствия, пиксели.
-    public static final float OBSTACLE_TALL_MAX_H = 280;              // Максимальная высота высокого препятствия, пиксели.
-    public static final float SPHERE_X_RADIUS = 120;                  // Максимальное горизонтальное смещение сферы от препятствия, пиксели.
-    public static final float SPHERE_OFFSET = 45;                     // Отступ сферы от линии пола или потолка, пиксели.
-    private static final int STAR_COUNT = 80;                         // Количество звёзд фонового слоя.
+    public static final float CEILING_Y = 100; // Координата линии потолка, пиксели.
+    public static final float FLOOR_Y = 500; // Координата линии пола, пиксели.
+    public static final float PROP_MIN_INTERVAL = 0.7f; // Минимальный интервал появления декораций, с.
+    public static final float PROP_MAX_INTERVAL = 2.8f; // Максимальный интервал появления декораций, с.
+    public static final float SPAWN_MIN_INTERVAL = 5.0f; // Минимальный интервал появления дронов, с.
+    public static final float SPAWN_MAX_INTERVAL = 8.0f; // Максимальный интервал появления дронов, с.
+    public static final float SPAWN_OFFSET_X = 40; // Смещение новых объектов за правую границу экрана, пиксели.
+    public static final float SPAWN_MARGIN_Y = 60; // Вертикальный отступ точки появления дрона от пола и потолка, пиксели.
+    public static final float OBSTACLE_MIN_INTERVAL = 2.0f; // Минимальный интервал появления препятствий, с.
+    public static final float OBSTACLE_MAX_INTERVAL = 4.0f; // Максимальный интервал появления препятствий, с.
+    public static final float OBSTACLE_WIDTH = 30; // Толщина препятствий, пиксели.
+    public static final float OBSTACLE_JUMPABLE_MIN_H = 60; // Минимальная высота перепрыгиваемого препятствия, пиксели.
+    public static final float OBSTACLE_JUMPABLE_MAX_H = 80; // Максимальная высота перепрыгиваемого препятствия, пиксели.
+    public static final float OBSTACLE_TALL_MIN_H = 150; // Минимальная высота высокого препятствия, пиксели.
+    public static final float OBSTACLE_TALL_MAX_H = 280; // Максимальная высота высокого препятствия, пиксели.
+    public static final float SPHERE_X_RADIUS = 120; // Максимальное горизонтальное смещение сферы от препятствия, пиксели.
+    public static final float SPHERE_OFFSET = 45; // Отступ сферы от линии пола или потолка, пиксели.
+    private static final int DRONE_CONTACT_DAMAGE = 1; // Урон игроку при касании дрона, единицы здоровья.
+    private static final float DRONE_CONTACT_RADIUS = 24.0f; // Дополнительный радиус проверки касания дрона, пиксели.
+    private static final float PLAYER_BULLET_SPEED = 900; // Скорость снаряда игрока, пиксели/с.
+    private static final float MIN_BULLET_TARGET_DISTANCE = 1.0f; // Минимальная длина вектора при расчёте направления снаряда, пиксели.
+    private static final int STAR_COUNT = 80; // Количество звёзд фонового слоя.
 
     // Внешние зависимости
     private final PApplet app;                // Контекст Processing для генерации, симуляции и отрисовки мира.
