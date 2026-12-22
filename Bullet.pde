@@ -22,10 +22,11 @@ class Bullet extends MovingEntity {
     }
 
     public boolean isOffScreen() {
+
         return x < -OFFSCREEN_MARGIN || x > ((GravityShooter) app).logicalWidth() + OFFSCREEN_MARGIN
             || y < -OFFSCREEN_MARGIN || y > ((GravityShooter) app).logicalHeight() + OFFSCREEN_MARGIN;
-    }
 
+    }
     public void render() {
         app.noStroke();
         app.fill(owner == BulletOwner.PLAYER ? app.color(120, 220, 255) : app.color(255, 110, 80));

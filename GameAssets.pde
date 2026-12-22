@@ -50,17 +50,38 @@ class GameAssets {
         return frames;
     }
 
-    public PImage getGravitySphereSprite() { return gravitySphereSprite; }
-    public PImage getHealthSprite() { return healthSprite; }
-    public PImage[] getIdleFrames() { return idleFrames == null ? null : idleFrames.clone(); }
-    public PImage[] getJumpFrames() { return jumpFrames == null ? null : jumpFrames.clone(); }
-    public PImage[] getCrouchFrames() { return crouchFrames == null ? null : crouchFrames.clone(); }
-    public PImage[] getDroneFrames() { return droneFrames == null ? null : droneFrames.clone(); }
-    public PImage[] getDroneDeathFrames() { return droneDeathFrames == null ? null : droneDeathFrames.clone(); }
-    public PImage[] getExplosionFrames() { return explosionFrames == null ? null : explosionFrames.clone(); }
-    public PImage[] getObstacleFrames() { return obstacleFrames == null ? null : obstacleFrames.clone(); }
-    public PImage[] getPropSprites() { return propSprites == null ? null : propSprites.clone(); }
+    public PImage getGravitySphereSprite() {
 
+        return gravitySphereSprite;
+
+    }
+    public PImage getHealthSprite() {
+        return healthSprite;
+    }
+    public PImage[] getIdleFrames() {
+        return idleFrames == null ? null : idleFrames.clone();
+    }
+    public PImage[] getJumpFrames() {
+        return jumpFrames == null ? null : jumpFrames.clone();
+    }
+    public PImage[] getCrouchFrames() {
+        return crouchFrames == null ? null : crouchFrames.clone();
+    }
+    public PImage[] getDroneFrames() {
+        return droneFrames == null ? null : droneFrames.clone();
+    }
+    public PImage[] getDroneDeathFrames() {
+        return droneDeathFrames == null ? null : droneDeathFrames.clone();
+    }
+    public PImage[] getExplosionFrames() {
+        return explosionFrames == null ? null : explosionFrames.clone();
+    }
+    public PImage[] getObstacleFrames() {
+        return obstacleFrames == null ? null : obstacleFrames.clone();
+    }
+    public PImage[] getPropSprites() {
+        return propSprites == null ? null : propSprites.clone();
+    }
     /**
      * Нарезает кадры персонажа из спрайтового листа с фиксированной сеткой.
      * startX и y задают левый верхний угол первого кадра; шаг 32 пикселя

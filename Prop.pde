@@ -29,13 +29,15 @@ class Prop {
     }
 
     public void update(float deltaTime) {
+
         x -= runState.getWorldSpeed() * parallax * deltaTime;
-    }
 
+    }
     public boolean isOffScreen() {
-        return x + w / 2 < 0;
-    }
 
+        return x + w / 2 < 0;
+
+    }
     /** Отражает потолочные элементы и приглушает дальний план, сбрасывая app.tint после отрисовки. */
     public void render() {
         if (sprite == null) return;

@@ -44,32 +44,37 @@ public final String[] storyDialogue = {
 public void settings() {
     size(1280, 720, P2D);
 }
-
 /** Масштабирует игровую сцену относительно базового разрешения 1280×720. */
 public float gameScale() {
     return min(width / 1280.0f, height / 720.0f);
 }
-
 /** Смещение сцены для центрирования при несовпадении пропорций окна. */
 public float gameOffsetX() {
     return (width - logicalWidth() * gameScale()) / 2.0f;
 }
-
 public float gameOffsetY() {
+
     return (height - logicalHeight() * gameScale()) / 2.0f;
+
 }
+public float logicalWidth() {
 
-public float logicalWidth() { return 1280.0f; }
-public float logicalHeight() { return 720.0f; }
+    return 1280.0f;
 
+}
+public float logicalHeight() {
+    return 720.0f;
+}
 public float logicalMouseX() {
+
     return (mouseX - gameOffsetX()) / gameScale();
-}
 
+}
 public float logicalMouseY() {
-    return (mouseY - gameOffsetY()) / gameScale();
-}
 
+    return (mouseY - gameOffsetY()) / gameScale();
+
+}
 /** Загружает ресурсы и инициализирует начальное состояние приложения. */
 public void setup() {
     gameSettings = GameSettings.INSTANCE;
@@ -80,7 +85,7 @@ public void setup() {
     assets = new GameAssets(this);
 
     frameRate(gameSettings.getFrameRate());
-    
+
     int windowW = windowPresets[gameSettings.getWindowPreset()][0];
     int windowH = windowPresets[gameSettings.getWindowPreset()][1];
 
@@ -95,7 +100,7 @@ public void setup() {
         Math.max(0, posX),
         Math.max(0, posY)
     );
-    
+
     rectMode(CENTER);
     textAlign(CENTER, CENTER);
 
@@ -305,12 +310,10 @@ public void keyPressed() {
 public boolean gameActive() {
     return screen == Screen.GAME && gamePhase == GamePhase.RUNNING && !startPromptActive && !introActive;
 }
-
 /** Передаёт отпускание клавиши контроллеру, в том числе вне игрового экрана. */
 public void keyReleased() {
     inputController.keyReleased(key, keyCode, key == CODED);
 }
-
 /** Передаёт нажатие мыши обработчику текущего экрана или игровому действию. */
 public void mousePressed() {
     if (achievementPopup) { achievementPopup=false; return; }
@@ -359,7 +362,6 @@ public void mousePressed() {
         world.firePlayerShot(logicalMouseX(), logicalMouseY());
     }
 }
-
 
 public void startStory() {
     storyMode=true; resetGame(); screen=Screen.GAME;

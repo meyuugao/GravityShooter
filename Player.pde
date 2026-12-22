@@ -64,19 +64,45 @@ class Player {
         currentAnimator = idleAnimator;
     }
 
-    public float getX() { return x; }
-    public float getY() { return y; }
-    public Direction getGravityDirection() { return gravityDirection; }
-    public int getLives() { return lives; }
-    public boolean hasTripleShot() { return tripleShotTimer > 0; }
-    public float getTripleShotRemaining() { return tripleShotTimer; }
-    public void activateTripleShot() { tripleShotTimer = 5.0f; }
+    public float getX() {
+
+        return x;
+
+    }
+    public float getY() {
+        return y;
+    }
+    public Direction getGravityDirection() {
+        return gravityDirection;
+    }
+    public int getLives() {
+        return lives;
+    }
+    public boolean hasTripleShot() {
+        return tripleShotTimer > 0;
+    }
+    public float getTripleShotRemaining() {
+        return tripleShotTimer;
+    }
+    public void activateTripleShot() {
+        tripleShotTimer = 5.0f;
+    }
     public boolean healOne() { if (lives >= 3) return false; lives = Math.min(3, lives + 1); return true; }
-    public void setExtractionInvulnerable(boolean value) { extractionInvulnerable = value; }
-    public void clearTemporaryBuffs() { tripleShotTimer = 0; }
-    public float getGravityFlash() { return gravityFlash; }
-    public void setMovingLeft(boolean moving) { moveLeft = moving; }
-    public void setMovingRight(boolean moving) { moveRight = moving; }
+    public void setExtractionInvulnerable(boolean value) {
+        extractionInvulnerable = value;
+    }
+    public void clearTemporaryBuffs() {
+        tripleShotTimer = 0;
+    }
+    public float getGravityFlash() {
+        return gravityFlash;
+    }
+    public void setMovingLeft(boolean moving) {
+        moveLeft = moving;
+    }
+    public void setMovingRight(boolean moving) {
+        moveRight = moving;
+    }
     public void updateGravityFlash(float deltaTime) {
         gravityFlash = Math.max(0, gravityFlash - GRAVITY_FLASH_FADE_SPEED * deltaTime);
     }
@@ -119,9 +145,10 @@ class Player {
     }
 
     public float bodyHeight() {
-        return crouching ? CROUCH_HEIGHT : STANDING_HEIGHT;
-    }
 
+        return crouching ? CROUCH_HEIGHT : STANDING_HEIGHT;
+
+    }
     public void update(float deltaTime) {
         float height = bodyHeight();
 
@@ -211,18 +238,23 @@ class Player {
         grounded = false;
     }
 
-    public void hitObstacle() { //Врезание в стену, полсекунды иммунитета и проход насквозь
+    public void hitObstacle() {
+
+        //Врезание в стену, полсекунды иммунитета и проход насквозь
         immunityTimer = OBSTACLE_IMMUNITY_TIME;
-    }
 
-    public boolean isImmune() { //Проверка неуязвимости
+    }
+    public boolean isImmune() {
+
+        //Проверка неуязвимости
         return extractionInvulnerable || immunityTimer > 0;
-    }
 
+    }
     public boolean canTakeDamage() {
-        return damageTimer <= 0 && !isImmune() && lives > 0;
-    }
 
+        return damageTimer <= 0 && !isImmune() && lives > 0;
+
+    }
     public boolean takeDamage(int amount) { //Получение урона, снижает жизни с кулдауном
         if (amount <= 0 || !canTakeDamage()) return false;
 
@@ -272,8 +304,11 @@ class Player {
         footstepsActive = false;
     }
 
-    public void setSkinColor(int value) { skinColor = value; }
+    public void setSkinColor(int value) {
 
+        skinColor = value;
+
+    }
     public void render() {
         app.noStroke();
 

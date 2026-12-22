@@ -35,17 +35,31 @@ class Progression {
         d.setJSONArray("ownedSkins", skins); d.setJSONArray("achievements", ach);
         app.saveJSONObject(d, FILE);
     }
-    public int getCoins() { return coins; }
-    public float getEndlessBest() { return endlessBest; }
-    public int getCompletedRuns() { return completedRuns; }
-    public boolean isEndlessUnlocked() { return endlessUnlocked; }
-    public int getSelectedSkin() { return selectedSkin; }
+    public int getCoins() {
+        return coins;
+    }
+    public float getEndlessBest() {
+        return endlessBest;
+    }
+    public int getCompletedRuns() {
+        return completedRuns;
+    }
+    public boolean isEndlessUnlocked() {
+        return endlessUnlocked;
+    }
+    public int getSelectedSkin() {
+        return selectedSkin;
+    }
     public int getSkinColor() {
         int[] colors={app.color(220,230,240),app.color(0,220,190),app.color(170,100,255),app.color(255,190,40)};
         return colors[selectedSkin];
     }
-    public boolean isSkinOwned(int i) { return i>=0 && i<4 && ownedSkins[i]; }
-    public boolean hasAchievement(int i) { return i>=0 && i<3 && achievements[i]; }
+    public boolean isSkinOwned(int i) {
+        return i>=0 && i<4 && ownedSkins[i];
+    }
+    public boolean hasAchievement(int i) {
+        return i>=0 && i<3 && achievements[i];
+    }
     public boolean award(int i) { if (i<0 || i>=3 || achievements[i]) return false; achievements[i]=true; save(); return true; }
     public void addCoins(int value) { coins += max(0,value); save(); }
     public boolean buyOrSelectSkin(int i) {

@@ -25,13 +25,15 @@ class TrailParticle {
     }
 
     public void update(float dt) {
+
         age += dt;
-    }
 
+    }
     public boolean isDead() {
-        return age >= LIFETIME;
-    }
 
+        return age >= LIFETIME;
+
+    }
     /** Уменьшает размер и прозрачность частицы пропорционально прошедшей доле её жизни. */
     public void render() {
         float progress = age / LIFETIME;

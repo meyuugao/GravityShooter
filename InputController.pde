@@ -8,9 +8,10 @@ class InputController {
     private boolean crouchHeld; // Удерживается ли клавиша приседания.
 
     public InputController(Player player) {
-        this.player = player;
-    }
 
+        this.player = player;
+
+    }
     /** Обрабатывает нажатие игровой клавиши, если управление сейчас разрешено. */
     public void keyPressed(char key, int keyCode, boolean coded, boolean gameActive) {
         if (!gameActive) return;
@@ -68,22 +69,27 @@ class InputController {
     }
 
     private boolean isJumpKey(char key, int keyCode, boolean coded) {
+
         return key == 'w' || key == 'W' || key == 'ц' || key == 'Ц'
             || key == ' ' || (coded && keyCode == PConstants.UP);
-    }
 
+    }
     private boolean isCrouchKey(char key, int keyCode, boolean coded) {
+
         return key == 's' || key == 'S' || key == 'ы' || key == 'Ы'
             || (coded && keyCode == PConstants.DOWN);
-    }
 
+    }
     private boolean isLeftKey(char key, int keyCode, boolean coded) {
+
         return key == 'a' || key == 'A' || key == 'ф' || key == 'Ф'
             || (coded && keyCode == PConstants.LEFT);
-    }
 
+    }
     private boolean isRightKey(char key, int keyCode, boolean coded) {
+
         return key == 'd' || key == 'D' || key == 'в' || key == 'В'
             || (coded && keyCode == PConstants.RIGHT);
+
     }
 }

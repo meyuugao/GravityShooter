@@ -40,10 +40,12 @@ class Obstacle {
             && py < y + h / 2 && py + p.bodyHeight() > y - h / 2;
     }
 
-    public boolean isOffScreen() { //Стена полностью уехала за левый край
-        return x + w / 2 < 0;
-    }
+    public boolean isOffScreen() {
 
+        //Стена полностью уехала за левый край
+        return x + w / 2 < 0;
+
+    }
     public void render() {
         if (animator != null && animator.getCurrentFrame() != null) {
             app.noStroke();
