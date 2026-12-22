@@ -21,6 +21,8 @@ public int previousFrameMillis; // Время предыдущего кадра 
 public GamePhase gamePhase = GamePhase.RUNNING; // Текущая фаза игрового забега.
 public boolean storyMode = false;
 public boolean introActive = false;
+public boolean startPromptActive = false;
+public float extractionTimer = 0;
 public int dialogueIndex = 0;
 public boolean storyDecision = false;
 public boolean storyEndingReady = false;
@@ -117,6 +119,8 @@ public void resetGame() {
     hud = new Hud(this, runState, player, assets.getHealthSprite());
 
     gamePhase = GamePhase.RUNNING;
+    startPromptActive = false;
+    extractionTimer = 0;
     accumulator = 0;
     previousFrameMillis = millis();
 }
@@ -142,12 +146,36 @@ public void draw() {
         return;
     }
 
+    if (gamePhase == GamePhase.EXTRACTING) {
+        world.updateExtraction();
+        if (world.isCleared()) extractionTimer += frameTime;
+        background(12, 16, 24);
+        pushMatrix(); translate(gameOffsetX(), gameOffsetY()); scale(gameScale());
+        world.draw(); player.render(); world.renderEntities();
+        hud.draw();
+        fill(0, 255, 190); textAlign(CENTER, CENTER); textSize(28);
+        text("ИЗВЛЕЧЕНИЕ ДАННЫХ...", logicalWidth()/2, logicalHeight()/2);
+        popMatrix(); applyBrightness();
+        if (world.isCleared() && extractionTimer >= 1.2f) {
+            gamePhase = GamePhase.GAME_OVER;
+            storyEndingReady = true;
+        }
+        return;
+    }
+
     if (gamePhase == GamePhase.GAME_OVER) {
         pushMatrix(); translate(gameOffsetX(), gameOffsetY()); scale(gameScale());
         if (storyMode && storyEndingReady) drawStoryDecision();
         else drawGameOver(runState);
         popMatrix(); applyBrightness(); return;
     }
+    if (startPromptActive) {
+        background(12, 16, 24);
+        pushMatrix(); translate(gameOffsetX(), gameOffsetY()); scale(gameScale());
+        world.draw(); player.render(); hud.drawStartControls();
+        popMatrix(); applyBrightness(); return;
+    }
+
     if (storyMode && introActive) {
         background(12,16,24);
         pushMatrix(); translate(gameOffsetX(),gameOffsetY()); scale(gameScale());
@@ -164,9 +192,13 @@ public void draw() {
         float oldDistance = runState.getDistance();
         float scaledStep = runState.update(PHYSICS_DT);
         if (storyMode && runState.getScore() >= 200) {
-            storyEndingReady = true;
-            gamePhase = GamePhase.GAME_OVER;
+            gamePhase = GamePhase.EXTRACTING;
+            player.setExtractionInvulnerable(true);
+            player.clearTemporaryBuffs();
+            runState.clearTemporaryBuffs();
             player.stopFootsteps();
+            world.beginExtraction();
+            extractionTimer = 0;
             accumulator = 0;
             break;
         }
@@ -215,7 +247,7 @@ public void draw() {
     hud.draw();
     if (!storyMode) {
         fill(255,220,120); textAlign(RIGHT,CENTER); textSize(18);
-        text("Рекорд: " + nf(progression.getEndlessBest(),1,1) + " м", logicalWidth()-25, 105);
+        text("Рекорд: " + nf(progression.getEndlessBest(),1,1) + " м", logicalWidth()-300, 77);
     }
     popMatrix();
     drawAchievementPopup();
@@ -258,12 +290,20 @@ public void keyPressed() {
         return;
     }
 
+    if (screen == Screen.GAME && startPromptActive) {
+        startPromptActive = false;
+        world.beginRun();
+        accumulator = 0;
+        previousFrameMillis = millis();
+        return;
+    }
+    if (screen == Screen.GAME && gamePhase == GamePhase.EXTRACTING) return;
     inputController.keyPressed(key, keyCode, key == CODED, gameActive());
 }
 
 /** Проверяет, разрешены ли сейчас управление и игровая симуляция. */
 public boolean gameActive() {
-    return screen == Screen.GAME && gamePhase == GamePhase.RUNNING;
+    return screen == Screen.GAME && gamePhase == GamePhase.RUNNING && !startPromptActive && !introActive;
 }
 
 /** Передаёт отпускание клавиши контроллеру, в том числе вне игрового экрана. */
@@ -282,6 +322,7 @@ public void mousePressed() {
     if (screen == Screen.SHOP) { handleShopClick(); return; }
     if (screen == Screen.ACHIEVEMENTS) { if (btnBackToMenu.clicked()) screen=Screen.MENU; return; }
 
+    if (startPromptActive || gamePhase == GamePhase.EXTRACTING) return;
     if (gamePhase == GamePhase.GAME_OVER) {
         if (storyMode && storyEndingReady) {
             float mx=logicalMouseX(), my=logicalMouseY();
@@ -299,9 +340,13 @@ public void mousePressed() {
     if (storyMode && introActive) {
         if (mouseButton == RIGHT) {
             introActive = false;
+            startPromptActive = true;
         } else if (mouseButton == LEFT) {
             dialogueIndex++;
-            if (dialogueIndex >= storyDialogue.length) introActive=false;
+            if (dialogueIndex >= storyDialogue.length) {
+                introActive = false;
+                startPromptActive = true;
+            }
         }
         return;
     }
@@ -311,18 +356,19 @@ public void mousePressed() {
     }
 
     if (mouseButton == LEFT) {
-        world.fireBullet(player.getX(), player.getY(), logicalMouseX(), logicalMouseY(), World.PLAYER_BULLET_SPEED, BulletOwner.PLAYER);
+        world.firePlayerShot(logicalMouseX(), logicalMouseY());
     }
 }
 
 
 public void startStory() {
     storyMode=true; resetGame(); screen=Screen.GAME;
-    introActive=true; dialogueIndex=0; storyDecision=false; storyEndingReady=false;
+    introActive=true; startPromptActive=false; dialogueIndex=0; storyDecision=false; storyEndingReady=false;
 }
 public void startEndless() {
     if (!progression.isEndlessUnlocked()) return;
     storyMode=false; storyEndingReady=false; resetGame(); screen=Screen.GAME;
+    startPromptActive = true;
 }
 public void finishStory(int ending) {
     endingChoice=ending;

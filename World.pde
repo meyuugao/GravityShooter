@@ -35,6 +35,9 @@ class World {
     private final ArrayList<Entity> entities; // Активные игровые сущности.
     private final ArrayList<Entity> pendingEntities; // Очередь добавления сущностей после обхода основного списка.
     private final ArrayList<Obstacle> obstacles; // Активные препятствия.
+    private final ArrayList<BuffPickup> pickups = new ArrayList<BuffPickup>(); // Подбираемые усиления.
+    private float pickupTimer = 12.0f;
+    private boolean extracting = false;
 
     // Внутренние таймеры генерации
     private float propTimer; // Время до появления следующей декорации, с.
@@ -81,16 +84,26 @@ class World {
         pendingEntities = new ArrayList<Entity>();
         obstacles = new ArrayList<Obstacle>();
 
+        spawnTimer = SPAWN_MIN_INTERVAL;
+        obstacleTimer = OBSTACLE_MIN_INTERVAL;
+        propTimer = PROP_MIN_INTERVAL;
+        pickupTimer = 12.0f;
+    }
+
+    /** Начинает генерацию объектов после экрана ожидания старта. */
+    public void beginRun() {
+        extracting = false;
         spawnTimer = app.random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
         obstacleTimer = app.random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
         propTimer = app.random(PROP_MIN_INTERVAL, PROP_MAX_INTERVAL);
-
+        pickupTimer = app.random(10.0f, 15.0f);
         spawnDrone();
-        spawnProp();   // одна декорация сразу
-        spawnProp();   // и ещё одну — чтобы сцена не была пустой на старте
+        spawnProp();
+        spawnProp();
     }
 
-    public void update(float deltaTime) { //Логика мира: спавн, обновление и очистка сущностей
+    public void update(float deltaTime) {
+        if (extracting) return;
         spawnTimer -= deltaTime;
 
         if (spawnTimer <= 0) { //Пора заспавнить нового дрона
@@ -141,6 +154,64 @@ class World {
         for (int i = props.size() - 1; i >= 0; i--) {
             if (props.get(i).isOffScreen()) props.remove(i);
         }
+
+        updatePickups(deltaTime);
+    }
+
+    private void updatePickups(float dt) {
+        int runs = ((GravityShooter) app).progression.getCompletedRuns();
+        if (runs >= 2) {
+            pickupTimer -= dt;
+            if (pickupTimer <= 0) {
+                spawnPickup(runs);
+                pickupTimer = app.random(12.0f, 18.0f);
+            }
+        }
+        for (int i = pickups.size() - 1; i >= 0; i--) {
+            BuffPickup pickup = pickups.get(i);
+            pickup.update(dt, runState.getWorldSpeed());
+            if (dist(player.getX(), player.getY(), pickup.x, pickup.y) <= pickup.radius + 22) {
+                boolean collected = false;
+                if (pickup.type == BuffType.HEALTH) collected = player.healOne();
+                else if (pickup.type == BuffType.TRIPLE_SHOT) { player.activateTripleShot(); collected = true; }
+                else if (pickup.type == BuffType.TIME_SLOW) { runState.activateTimeSlow(); collected = true; }
+                if (collected) pickups.remove(i);
+            } else if (pickup.x < -40) pickups.remove(i);
+        }
+    }
+
+    private void spawnPickup(int completedRuns) {
+        ArrayList<BuffType> available = new ArrayList<BuffType>();
+        if (completedRuns >= 2) available.add(BuffType.HEALTH);
+        if (completedRuns >= 3) available.add(BuffType.TRIPLE_SHOT);
+        if (completedRuns >= 4 && runState.getWorldSpeed() >= 231.8f) available.add(BuffType.TIME_SLOW);
+        if (available.isEmpty()) return;
+        BuffType type = available.get((int) app.random(available.size()));
+        float y = app.random(150, 455);
+        pickups.add(new BuffPickup(app, ((GravityShooter) app).logicalWidth() + 35, y, type));
+    }
+
+    /** Включает фазу очистки: новые объекты больше не появляются. */
+    public void beginExtraction() {
+        extracting = true;
+        spawnTimer = obstacleTimer = propTimer = pickupTimer = Float.MAX_VALUE;
+    }
+
+    /** Удаляет ограниченное число объектов за шаг, не создавая тяжёлого кадра. */
+    public void updateExtraction() {
+        int budget = 4;
+        while (budget-- > 0 && !entities.isEmpty()) entities.remove(entities.size() - 1);
+        budget = 2;
+        while (budget-- > 0 && !obstacles.isEmpty()) obstacles.remove(obstacles.size() - 1);
+        budget = 2;
+        while (budget-- > 0 && !props.isEmpty()) props.remove(props.size() - 1);
+        budget = 4;
+        while (budget-- > 0 && !pickups.isEmpty()) pickups.remove(pickups.size() - 1);
+        pendingEntities.clear();
+    }
+
+    public boolean isCleared() {
+        return entities.isEmpty() && obstacles.isEmpty() && props.isEmpty() && pickups.isEmpty() && pendingEntities.isEmpty();
     }
 
     private void spawnDrone() { //Создание дрона за правым краем экрана
@@ -181,6 +252,24 @@ class World {
         float len = max(dist(x, y, targetX, targetY), MIN_BULLET_TARGET_DISTANCE);
 
         addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, owner));
+    }
+
+    /** Выпускает обычную пулю или веер из трёх пуль при активном усилении. */
+    public void firePlayerShot(float targetX, float targetY) {
+        float dx = targetX - player.getX();
+        float dy = targetY - player.getY();
+        float angle = (float)Math.atan2(dy, dx);
+        float speed = PLAYER_BULLET_SPEED;
+        fireBullet(player.getX(), player.getY(), player.getX() + (float)Math.cos(angle) * 100,
+            player.getY() + (float)Math.sin(angle) * 100, speed, BulletOwner.PLAYER);
+        if (player.hasTripleShot()) {
+            float spread = 0.18f;
+            for (int sign = -1; sign <= 1; sign += 2) {
+                float a = angle + spread * sign;
+                fireBullet(player.getX(), player.getY(), player.getX() + (float)Math.cos(a) * 100,
+                    player.getY() + (float)Math.sin(a) * 100, speed, BulletOwner.PLAYER);
+            }
+        }
     }
 
     public void addBullet(Bullet b) { //Безопасное добавление: сущность копится в очереди и попадает в entities после обхода (CME-защита)
@@ -307,8 +396,8 @@ class World {
     public void renderEntities() { //Отдельный слой сущностей, рисуется поверх всего остального
         for (Entity e : entities) {
             if (e.isRemovalReady()) continue;
-
             e.render();
         }
+        for (BuffPickup pickup : pickups) pickup.render();
     }
 }

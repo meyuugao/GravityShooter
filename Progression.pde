@@ -4,6 +4,7 @@ class Progression {
     private PApplet app;
     private int coins = 0;
     private float endlessBest = 0;
+    private int completedRuns = 0;
     private boolean endlessUnlocked = false;
     private int selectedSkin = 0;
     private boolean[] ownedSkins = {true, false, false, false};
@@ -15,6 +16,7 @@ class Progression {
         if (d == null) { save(); return; }
         coins = max(0, d.getInt("coins", 0));
         endlessBest = max(0, d.getFloat("endlessBest", 0));
+        completedRuns = max(0, d.getInt("completedRuns", d.getBoolean("endlessUnlocked", false) ? 1 : 0));
         endlessUnlocked = d.getBoolean("endlessUnlocked", false);
         selectedSkin = constrain(d.getInt("selectedSkin", 0), 0, 3);
         JSONArray skins = d.getJSONArray("ownedSkins");
@@ -25,7 +27,7 @@ class Progression {
     }
     public void save() {
         JSONObject d = new JSONObject();
-        d.setInt("coins", coins); d.setFloat("endlessBest", endlessBest);
+        d.setInt("coins", coins); d.setFloat("endlessBest", endlessBest); d.setInt("completedRuns", completedRuns);
         d.setBoolean("endlessUnlocked", endlessUnlocked); d.setInt("selectedSkin", selectedSkin);
         JSONArray skins = new JSONArray(), ach = new JSONArray();
         for (boolean v: ownedSkins) skins.append(v);
@@ -35,6 +37,7 @@ class Progression {
     }
     public int getCoins() { return coins; }
     public float getEndlessBest() { return endlessBest; }
+    public int getCompletedRuns() { return completedRuns; }
     public boolean isEndlessUnlocked() { return endlessUnlocked; }
     public int getSelectedSkin() { return selectedSkin; }
     public int getSkinColor() {
@@ -52,6 +55,7 @@ class Progression {
         selectedSkin=i; save(); return true;
     }
     public void completeStory(float distance, int ending) {
+        completedRuns++;
         endlessUnlocked=true;
         addCoins(round(max(0, distance * 0.4f)));
         if (ending==0) award(0); else award(1);
@@ -63,6 +67,7 @@ class Progression {
     public void resetAll() {
         coins = 0;
         endlessBest = 0;
+        completedRuns = 0;
         endlessUnlocked = false;
         selectedSkin = 0;
         for (int i = 0; i < ownedSkins.length; i++) ownedSkins[i] = (i == 0);
@@ -71,6 +76,7 @@ class Progression {
     }
 
     public void finishEndless(float distance, int earned) {
+        completedRuns++;
         endlessBest=max(endlessBest,distance);
         addCoins(earned);
         if (distance>=250) award(2);

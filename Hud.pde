@@ -13,6 +13,27 @@ class Hud {
         this.healthSprite = healthSprite;
     }
 
+
+    /** Подсказки управления для безопасного экрана перед стартом забега. */
+    public void drawStartControls() {
+        app.pushStyle();
+        app.fill(230);
+        app.textAlign(PConstants.LEFT, PConstants.CENTER);
+        app.textSize(19);
+        app.text("A/D или ←/→ — движение", 28, 40);
+        app.text("ПРОБЕЛ / ↑ — прыжок", 28, 70);
+        app.text("S / ↓ — присесть", 290, 40);
+        app.text("ПКМ — сменить гравитацию", 290, 70);
+        app.textAlign(PConstants.CENTER, PConstants.CENTER);
+        app.textSize(34);
+        app.fill(0, 255, 190);
+        app.text("НАЖМИТЕ ЛЮБУЮ КЛАВИШУ, ЧТОБЫ НАЧАТЬ", 640, 345);
+        app.fill(160);
+        app.textSize(16);
+        app.text("Esc — настройки", 640, 390);
+        app.popStyle();
+    }
+
     public void draw() {
         app.textAlign(PConstants.LEFT, PConstants.CENTER);
         app.fill(255);
@@ -55,6 +76,17 @@ class Hud {
         app.fill(120, 180, 255);
         app.textSize(18);
         app.text("Скорость: " + nf(runState.getWorldSpeed(), 1, 1), ((GravityShooter) app).logicalWidth() - 197, 77);
+
+        app.textAlign(PConstants.RIGHT, PConstants.CENTER);
+        app.textSize(14);
+        if (player.getTripleShotRemaining() > 0) {
+            app.fill(205, 145, 255);
+            app.text("Тройной выстрел " + nf(player.getTripleShotRemaining(), 1, 1) + "с", ((GravityShooter) app).logicalWidth() - 25, 112);
+        }
+        if (runState.getTimeSlowRemaining() > 0) {
+            app.fill(90, 215, 255);
+            app.text("Замедление " + nf(runState.getTimeSlowRemaining(), 1, 1) + "с", ((GravityShooter) app).logicalWidth() - 25, 132);
+        }
     }
 }
 

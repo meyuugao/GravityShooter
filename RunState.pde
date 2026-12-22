@@ -15,6 +15,7 @@ class RunState {
     private float score; // Накопленные очки.
     private float hitSlowTimer; // Оставшееся время замедления после урона, с.
     private float comboTimer; // Оставшееся время для продолжения серии убийств, с.
+    private float timeSlowTimer; // Remaining time for the temporary world slowdown.
     private float difficulty; // Текущий множитель сложности.
     private float worldSpeed; // Текущая скорость движения мира, пиксели/с.
     private int combo; // Текущая серия последовательных убийств.
@@ -27,6 +28,7 @@ class RunState {
         score = 0;
         hitSlowTimer = 0;
         comboTimer = 0;
+        timeSlowTimer = 0;
         difficulty = 1.0f;
         worldSpeed = BASE_WORLD_SPEED;
         combo = 0;
@@ -39,6 +41,7 @@ class RunState {
 
         hitSlowTimer = Math.max(0, hitSlowTimer - frameTime);
         comboTimer = Math.max(0, comboTimer - frameTime);
+        timeSlowTimer = Math.max(0, timeSlowTimer - frameTime);
         if (comboTimer == 0) combo = 0;
 
         float slowFactor = 1.0f;
@@ -49,7 +52,7 @@ class RunState {
         }
 
         float scaledFrameTime = frameTime * slowFactor;
-        float distanceDelta = worldSpeed * scaledFrameTime * DISTANCE_SCORE_SCALE;
+        float distanceDelta = getWorldSpeed() * scaledFrameTime * DISTANCE_SCORE_SCALE;
         float oldDistance = distance;
         distance += distanceDelta;
         score += scoreForDistance(oldDistance, distance, getComboMultiplier());
@@ -107,6 +110,9 @@ class RunState {
     public int getCombo() { return combo; }
     public int getKillCount() { return killCount; }
     public float getDifficulty() { return difficulty; }
-    public float getWorldSpeed() { return worldSpeed; }
+    public float getWorldSpeed() { return worldSpeed * (timeSlowTimer > 0 ? 0.95f : 1.0f); }
+    public void activateTimeSlow() { timeSlowTimer = 5.0f; }
+    public float getTimeSlowRemaining() { return timeSlowTimer; }
+    public void clearTemporaryBuffs() { timeSlowTimer = 0; }
 
 }
