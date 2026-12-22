@@ -1,17 +1,17 @@
 {
-  "endlessBest": 0,
+  "endlessBest": 181.58135986328125,
   "achievements": [
-    false,
-    false,
-    true
-  ],
-  "selectedSkin": 0,
-  "coins": 0,
-  "ownedSkins": [
     true,
-    false,
-    false,
+    true,
     false
   ],
-  "endlessUnlocked": false
+  "selectedSkin": 3,
+  "coins": 298,
+  "ownedSkins": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "endlessUnlocked": true
 }
