@@ -5,12 +5,17 @@ import ddf.minim.ugens.*;
 class Audio {
     // Константы
     public static final float EXPLOSION_VOLUME = 0.8f; // Базовая громкость звука взрыва.
-    public static final float HIT_VOLUME = 0.9f; // Базовая громкость звука попадания.
+    public static final float HIT_VOLUME = 0.2f; // Базовая громкость звука попадания.
     public static final float EXPLOSION_RATE_MIN = 0.8f; // Минимальная скорость воспроизведения взрыва.
     public static final float EXPLOSION_RATE_MAX = 1.0f; // Максимальная скорость воспроизведения взрыва.
     public static final float HIT_RATE_MIN = 0.9f; // Минимальная скорость воспроизведения попадания.
     public static final float HIT_RATE_MAX = 1.0f; // Максимальная скорость воспроизведения попадания.
     private static final int EFFECT_VOICES = 8; // Максимальное число одновременных воспроизведений одного эффекта.
+    private final AudioPlayer bgMusic; // Фоновая музыка забега.
+    private static final float MUSIC_BASE_VOLUME = 0.12f; // Доля от общей громкости.
+    private final AudioPlayer menuMusic;                      // Музыка меню и неигровых экранов.
+    private static final float MENU_MUSIC_BASE_VOLUME = 0.05f; // Доля от общей громкости.
+    private MusicTrack currentTrack = MusicTrack.NONE; // Текущий играющий трек.
 
     // Внешние зависимости
     private final PApplet app; // Контекст Processing для случайных значений.
@@ -29,6 +34,23 @@ class Audio {
         this.settings = settings;
 
         minim = new Minim(app);
+        
+        AudioPlayer tempMenu = null;
+        try {
+        tempMenu = minim.loadFile("menu_music.mp3");   // файл из папки data/
+        } catch (Exception e) {
+        println("Не удалось загрузить menu_music.mp3: " + e.getMessage());
+        }
+        menuMusic = tempMenu;
+        
+        AudioPlayer temp = null;
+        try {
+        temp = minim.loadFile("bg_music.mp3");   // файл из папки data/
+        } catch (Exception e) {
+        println("Не удалось загрузить bg_music.mp3: " + e.getMessage());
+        }
+        
+        bgMusic = temp;
         output = minim.getLineOut();
 
         footsteps = new Sampler("footsteps.MP3", 1, minim);
@@ -43,14 +65,59 @@ class Audio {
 
         applyVolume();
     }
+   /** Переключает музыку на указанный трек. Если трек уже играет — ничего не делает. */
+public void setMusicTrack(MusicTrack track) {
+    if (track == null) track = MusicTrack.NONE;
+    if (track == currentTrack) return; // уже играет нужное — не перезапускаем
 
-    /** Применяет общую громкость и индивидуальные уровни звуков. */
-    public void applyVolume() {
-        float volume = settings.getVolume();
-        footsteps.amplitude.setLastValue(volume);
-        explosion.amplitude.setLastValue(EXPLOSION_VOLUME * volume);
-        hit.amplitude.setLastValue(HIT_VOLUME * volume);
+    currentTrack = track;
+
+    // ▶ Останавливаем оба плеера (позиция не важна — новый трек начнём с начала)
+    if (bgMusic != null && bgMusic.isPlaying()) bgMusic.pause();
+    if (menuMusic != null && menuMusic.isPlaying()) menuMusic.pause();
+
+    // ▶ Запускаем нужный трек с начала
+    switch (track) {
+        case GAME:
+            if (bgMusic != null) {
+                bgMusic.rewind();   // сброс позиции на 0
+                bgMusic.loop();
+            }
+            break;
+        case MENU:
+            if (menuMusic != null) {
+                menuMusic.rewind();
+                menuMusic.loop();
+            }
+            break;
+        case NONE:
+        default:
+            break;
     }
+
+    applyVolume();
+}
+
+public MusicTrack getCurrentTrack() {
+    return currentTrack;
+}
+public void applyVolume() {
+    float volume = settings.getVolume();
+    footsteps.amplitude.setLastValue(volume);
+    explosion.amplitude.setLastValue(EXPLOSION_VOLUME * volume);
+    hit.amplitude.setLastValue(HIT_VOLUME * volume);
+
+    if (bgMusic != null) {
+        float effective = volume * MUSIC_BASE_VOLUME;
+        float dB = (effective <= 0.01f) ? -80f : 20f * (float) Math.log10(effective);
+        bgMusic.setGain(dB);
+    }
+     if (menuMusic != null) {
+        float effective = volume * MENU_MUSIC_BASE_VOLUME;
+        float dB = (effective <= 0.01f) ? -80f : 20f * (float) Math.log10(effective);
+        menuMusic.setGain(dB);
+    }
+}
 
     public void playExplosion() {
         explosion.rate.setLastValue(app.random(EXPLOSION_RATE_MIN, EXPLOSION_RATE_MAX));
@@ -78,6 +145,17 @@ class Audio {
         footsteps.stop();
         explosion.stop();
         hit.stop();
+        
+        if (bgMusic != null) {
+        bgMusic.pause();
+        bgMusic.close();
+        }
+        
+        if (menuMusic != null) {
+        menuMusic.pause();
+        menuMusic.close();
+        }
+        
         output.close();
         minim.stop();
     }

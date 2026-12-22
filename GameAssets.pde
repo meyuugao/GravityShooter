@@ -13,10 +13,14 @@ class GameAssets {
     private final PImage[] explosionFrames; // Кадры анимации взрыва.
     private final PImage[] obstacleFrames; // Кадры анимации препятствия.
     private final PImage[] propSprites; // Изображения декоративных объектов.
+    private final PImage playerBulletSprite; // Спрайт снаряда игрока.
+    private final PImage enemyBulletSprite;  // Спрайт снаряда врага.
 
     public GameAssets(PApplet app) {
         gravitySphereSprite = loadImageLogged(app, "gravity_sphere.png");
         healthSprite = loadImageLogged(app, "health.png");
+        playerBulletSprite = loadImageLogged(app, "bullet_player.png");
+        enemyBulletSprite  = loadImageLogged(app, "bullet_enemy.png");
 
         PImage characterSheet = loadImageLogged(app, "AnimationSheet_Character.png");
         idleFrames = sliceCharacterFrames(characterSheet, 0, 100, 8);
@@ -52,6 +56,8 @@ class GameAssets {
 
     public PImage getGravitySphereSprite() { return gravitySphereSprite; }
     public PImage getHealthSprite() { return healthSprite; }
+    public PImage getPlayerBulletSprite() { return playerBulletSprite; }
+    public PImage getEnemyBulletSprite()  { return enemyBulletSprite; }
     public PImage[] getIdleFrames() { return idleFrames == null ? null : idleFrames.clone(); }
     public PImage[] getJumpFrames() { return jumpFrames == null ? null : jumpFrames.clone(); }
     public PImage[] getCrouchFrames() { return crouchFrames == null ? null : crouchFrames.clone(); }
