@@ -232,8 +232,8 @@ public void drawGearIcon(float cx, float cy, float r, boolean hover) {
 
         bezierVertex(
             -toothWidthOuter / 2, -outerR - r * 0.1,
-             toothWidthOuter / 10, -outerR - r * 0.1,
-             toothWidthOuter / 5, -outerR
+            toothWidthOuter / 10, -outerR - r * 0.1,
+            toothWidthOuter / 5, -outerR
         );
 
         vertex(toothWidthOuter / 1, -innerR);
@@ -446,7 +446,7 @@ public float gearY() { return height * 0.70; }
 public float gearR() { return height * 0.04; }
 
 public void drawGearIconAtDefault() {
-  drawGearIcon(gearX(), gearY(), gearR(), gearHover());
+    drawGearIcon(gearX(), gearY(), gearR(), gearHover());
 }
 
 /** Отображает модальный диалог поверх экрана настроек. */

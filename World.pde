@@ -3,10 +3,6 @@ class World {
     // Константы геометрии и игровой логики
     public static final float CEILING_Y = 100; // Координата линии потолка, пиксели.
     public static final float FLOOR_Y = 500; // Координата линии пола, пиксели.
-    private static final int DRONE_CONTACT_DAMAGE = 1; // Урон игроку при касании дрона, единицы здоровья.
-    private static final float DRONE_CONTACT_RADIUS = 24.0f; // Дополнительный радиус проверки касания дрона, пиксели.
-    private static final float PLAYER_BULLET_SPEED = 900; // Скорость снаряда игрока, пиксели/с.
-    private static final float MIN_BULLET_TARGET_DISTANCE = 1.0f; // Минимальная длина вектора при расчёте направления снаряда, пиксели.
     public static final float PROP_MIN_INTERVAL = 0.7f; // Минимальный интервал появления декораций, с.
     public static final float PROP_MAX_INTERVAL = 2.8f; // Максимальный интервал появления декораций, с.
     public static final float SPAWN_MIN_INTERVAL = 5.0f; // Минимальный интервал появления дронов, с.
@@ -22,6 +18,10 @@ class World {
     public static final float OBSTACLE_TALL_MAX_H = 280; // Максимальная высота высокого препятствия, пиксели.
     public static final float SPHERE_X_RADIUS = 120; // Максимальное горизонтальное смещение сферы от препятствия, пиксели.
     public static final float SPHERE_OFFSET = 45; // Отступ сферы от линии пола или потолка, пиксели.
+    private static final int DRONE_CONTACT_DAMAGE = 1; // Урон игроку при касании дрона, единицы здоровья.
+    private static final float DRONE_CONTACT_RADIUS = 24.0f; // Дополнительный радиус проверки касания дрона, пиксели.
+    private static final float PLAYER_BULLET_SPEED = 900; // Скорость снаряда игрока, пиксели/с.
+    private static final float MIN_BULLET_TARGET_DISTANCE = 1.0f; // Минимальная длина вектора при расчёте направления снаряда, пиксели.
 
     // Внешние зависимости
     private final PApplet app; // Контекст Processing для генерации, симуляции и отрисовки мира.

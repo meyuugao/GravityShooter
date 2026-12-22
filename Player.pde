@@ -1,10 +1,6 @@
 /** Игрок: управление перемещением, гравитацией, столкновениями, анимацией и визуальным следом. */
 class Player {
     // Константы физики и поведения
-    private static final float GRAVITY = 1800; // Ускорение свободного падения, пиксели/с².
-    private static final float JUMP_SPEED = 650; // Начальная скорость прыжка, пиксели/с.
-    private static final float OBSTACLE_IMMUNITY_TIME = 0.5f; // Длительность неуязвимости после столкновения со стеной, с.
-    private static final float GRAVITY_FLASH_FADE_SPEED = 400.0f; // Скорость затухания вспышки смены гравитации, ед./с.
     public static final float BODY_WIDTH = 40; // Ширина тела игрока, пиксели.
     public static final float STANDING_HEIGHT = 50; // Высота тела игрока стоя, пиксели.
     public static final float CROUCH_HEIGHT = 40; // Высота тела игрока в приседе, пиксели.
@@ -13,6 +9,10 @@ class Player {
     public static final float MIDDLE_GAP = 40; // Отступ игрока от середины экрана, пиксели.
     public static final float DAMAGE_COOLDOWN = 1.0f; // Интервал между получениями урона, с.
     public static final float TRAIL_SPAWN_INTERVAL = 0.05f; // Интервал создания частиц следа, с.
+    private static final float GRAVITY = 1800; // Ускорение свободного падения, пиксели/с².
+    private static final float JUMP_SPEED = 650; // Начальная скорость прыжка, пиксели/с.
+    private static final float OBSTACLE_IMMUNITY_TIME = 0.5f; // Длительность неуязвимости после столкновения со стеной, с.
+    private static final float GRAVITY_FLASH_FADE_SPEED = 400.0f; // Скорость затухания вспышки смены гравитации, ед./с.
 
     // Внешние зависимости
     private final PApplet app; // Контекст Processing для физики и отрисовки.
@@ -48,7 +48,7 @@ class Player {
     private boolean moveRight = false; // Удерживается ли команда движения вправо.
 
     public Player(PApplet app, Audio audio, float x, float y, float ceilingY, float floorY,
-                  PImage[] idleFrames, PImage[] jumpFrames, PImage[] crouchFrames) {
+        PImage[] idleFrames, PImage[] jumpFrames, PImage[] crouchFrames) {
         this.app = app;
         this.audio = audio;
         this.x = x;
