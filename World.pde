@@ -211,10 +211,9 @@ class World {
     }
 
     public boolean isCleared() {
-
         return entities.isEmpty() && obstacles.isEmpty() && props.isEmpty() && pickups.isEmpty() && pendingEntities.isEmpty();
-
     }
+
     private void spawnDrone() { //Создание дрона за правым краем экрана
         float x = ((GravityShooter) app).logicalWidth() + SPAWN_OFFSET_X;
         float y = app.random(CEILING_Y + SPAWN_MARGIN_Y, FLOOR_Y - SPAWN_MARGIN_Y);
@@ -273,18 +272,14 @@ class World {
         }
     }
 
-    public void addBullet(Bullet b) {
-
-        //Безопасное добавление: сущность копится в очереди и попадает в entities после обхода (CME-защита)
+    public void addBullet(Bullet b) { //Безопасное добавление: сущность копится в очереди и попадает в entities после обхода (CME-защита)
         pendingEntities.add(b);
-
     }
-    private void addExplosion(Explosion e) {
 
-        //То же для взрывов, созданных при обработке попаданий
+    private void addExplosion(Explosion e) { //То же для взрывов, созданных при обработке попаданий
         pendingEntities.add(e);
-
     }
+
     /** Переносит отложенные сущности после обхода списка, предотвращая ConcurrentModificationException. */
     private void flushPendingEntities() { //Перенос отложенных сущностей в общий список — вызывается вне циклов обхода entities
         if (pendingEntities.isEmpty()) return;

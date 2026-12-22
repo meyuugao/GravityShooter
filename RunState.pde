@@ -21,11 +21,8 @@ class RunState {
     private int combo; // Текущая серия последовательных убийств.
     private int killCount; // Общее количество уничтоженных противников.
 
-    public RunState() {
+    public RunState() { reset(); }
 
-        reset();
-
-    }
     public void reset() {
         distance = 0;
         score = 0;
@@ -101,41 +98,21 @@ class RunState {
     }
 
     /** Множитель отображается и применяется в диапазоне x1–x3. */
-    public int getComboMultiplier() {
-        return Math.min(3, 1 + combo);
-    }
+    public int getComboMultiplier() { return Math.min(3, 1 + combo); }
+
     public void resetCombo() {
         combo = 0;
         comboTimer = 0;
     }
 
-    public float getDistance() {
+    public float getDistance() { return distance; }
+    public float getScore() { return score; }
+    public int getCombo() { return combo; }
+    public int getKillCount() { return killCount; }
+    public float getDifficulty() { return difficulty; }
+    public float getWorldSpeed() { return worldSpeed * (timeSlowTimer > 0 ? 0.95f : 1.0f); }
+    public void activateTimeSlow() { timeSlowTimer = 5.0f; }
+    public float getTimeSlowRemaining() { return timeSlowTimer; }
+    public void clearTemporaryBuffs() { timeSlowTimer = 0; }
 
-        return distance;
-
-    }
-    public float getScore() {
-        return score;
-    }
-    public int getCombo() {
-        return combo;
-    }
-    public int getKillCount() {
-        return killCount;
-    }
-    public float getDifficulty() {
-        return difficulty;
-    }
-    public float getWorldSpeed() {
-        return worldSpeed * (timeSlowTimer > 0 ? 0.95f : 1.0f);
-    }
-    public void activateTimeSlow() {
-        timeSlowTimer = 5.0f;
-    }
-    public float getTimeSlowRemaining() {
-        return timeSlowTimer;
-    }
-    public void clearTemporaryBuffs() {
-        timeSlowTimer = 0;
-    }
 }

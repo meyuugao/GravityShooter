@@ -65,43 +65,34 @@ public enum GameSettings {
     }
 
     public float getBrightness() {
-
         return brightness;
-
     }
+
     public float getVolume() {
-
         return volume;
-
     }
+
     public int getWindowPreset() {
-
         return windowPreset;
-
     }
+
     public int getFrameRate() {
-
         return frameRate;
-
     }
+
     public void setBrightness(float value) {
-
         brightness = clamp(value, 0, 1, DEFAULT_BRIGHTNESS);
-
     }
+
     public void setVolume(float value) {
-
         volume = clamp(value, 0, 1, DEFAULT_VOLUME);
-
     }
+
     public void setWindowPreset(int value) {
-
         windowPreset = Math.max(0, Math.min(4, value));
-
     }
+
     public void setFrameRate(int value) {
-
         frameRate = Math.max(30, Math.min(240, value));
-
     }
 }

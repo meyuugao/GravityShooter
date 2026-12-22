@@ -30,25 +30,17 @@ class Button {
         this.rx = rx; this.ry = ry; this.rw = rw; this.rh = rh; this.label = label;
     }
 
-    public float x() {
+    public float x() { return rx * width; }
+    public float y() { return ry * height; }
+    public float w() { return rw * width; }
+    public float h() { return rh * height; }
 
-        return rx * width;
-
-    }
-    public float y() {
-        return ry * height;
-    }
-    public float w() {
-        return rw * width;
-    }
-    public float h() {
-        return rh * height;
-    }
     /** Проверяет, находится ли указатель внутри прямоугольника кнопки. */
     public boolean isHover() {
         return mouseX > x() - w()/2 && mouseX < x() + w()/2
             && mouseY > y() - h()/2 && mouseY < y() + h()/2;
     }
+
     public void display() {
         hover = isHover();
 
@@ -74,11 +66,7 @@ class Button {
         text(label, x(), y());
     }
 
-    public boolean clicked() {
-
-        return isHover();
-
-    }
+    public boolean clicked() { return isHover(); }
 }
 
 // Неизменяемые кнопки экранов
@@ -303,23 +291,16 @@ public void drawGearIcon(float cx, float cy, float r, boolean hover) {
 }
 
 public boolean gearHover() {
-
     return dist(mouseX, mouseY, gearX(), gearY()) < gearR() + 10;
-
 }
-public float sliderW() {
 
-    return width * 0.4;
+public float sliderW() { return width * 0.4; }
+public float sliderH() { return height * 0.018; }
 
-}
-public float sliderH() {
-    return height * 0.018;
-}
 public void drawSliderRow(String label, float value, float cx, float y) {
-
     drawSliderRow(label, value, cx, y, int(value * 100) + "%");
-
 }
+
 public void drawSliderRow(String label, float value, float cx, float y, String valueLabel) {
 
     fill(200);
@@ -498,22 +479,14 @@ public void applyBrightness() {
     popStyle();
 }
 
-public float gearX() {
+public float gearX() { return width * 0.92; }
+public float gearY() { return height * 0.88; }
+public float gearR() { return height * 0.04; }
 
-    return width * 0.92;
-
-}
-public float gearY() {
-    return height * 0.88;
-}
-public float gearR() {
-    return height * 0.04;
-}
 public void drawGearIconAtDefault() {
-
-    drawGearIcon(gearX(), gearY(), gearR(), gearHover());
-
+  drawGearIcon(gearX(), gearY(), gearR(), gearHover());
 }
+
 /** Отображает модальный диалог поверх экрана настроек. */
 public void drawConfirmDialog() {
 
@@ -548,6 +521,7 @@ public void drawConfirmDialog() {
     btnConfirmYes.display();
     btnConfirmNo.display();
 }
+
 
 public void drawAchievementsScreen() {
     background(12,14,22); drawTitle("ДОСТИЖЕНИЯ",0.18);

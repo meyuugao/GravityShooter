@@ -47,6 +47,7 @@ abstract class Entity {
     protected void onDying() {
         finishDying();
     }
+
     /** Завершает фазу DYING; повторный вызов не меняет состояние. */
     protected final void finishDying() {
         if (state == EntityState.DYING) state = EntityState.DEAD;

@@ -13,6 +13,7 @@ class Hud {
         this.healthSprite = healthSprite;
     }
 
+
     /** Подсказки управления для безопасного экрана перед стартом забега. */
     public void drawStartControls() {
         app.pushStyle();
