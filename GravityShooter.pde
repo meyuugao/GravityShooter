@@ -382,7 +382,7 @@ public void drawStoryIntro() {
         speaker = line.substring(0, separator).trim();
         message = line.substring(separator + 1).trim();
     } else {
-        speaker = "ПЕРЕДАЧА";
+        speaker = "Рассказчик";
         message = line;
     }
 
