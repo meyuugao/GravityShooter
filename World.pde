@@ -152,9 +152,14 @@ class World {
             if (props.get(i).isOffScreen()) props.remove(i);
         }
 
-        // Обновление звёзд: сдвиг влево и перерождение у правого края
+        updateStars(deltaTime);
+    }
+
+    /** Обновляет положение звёзд и переносит их к правому краю после выхода за экран. */
+    private void updateStars(float deltaTime) {
         float lw = ((GravityShooter) app).logicalWidth();
         float lh = ((GravityShooter) app).logicalHeight();
+
         for (Star s : stars) {
             s.x -= s.speed * deltaTime;
             if (s.x < -5) {
