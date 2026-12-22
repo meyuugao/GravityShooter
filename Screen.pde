@@ -1,9 +1,2 @@
-/** Экраны, между которыми переключается приложение. */
-public enum Screen {
-    MENU,
-    SETTINGS,
-    MODES,
-    TRAINING,
-    SHOP,
-    GAME
-}
+/** Экраны приложения. */
+public enum Screen { MENU, SETTINGS, MODES, STORY, SHOP, ACHIEVEMENTS, GAME }

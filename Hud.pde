@@ -13,22 +13,45 @@ class Hud {
         this.healthSprite = healthSprite;
     }
 
-    public void draw() {
+
+    /** Подсказки управления для безопасного экрана перед стартом забега. */
+    public void drawStartControls() {
+        app.pushStyle();
+        app.fill(230);
+        app.textAlign(PConstants.LEFT, PConstants.CENTER);
+        app.textSize(19);
+        app.text("A/D или ←/→ — движение", 28, 40);
+        app.text("ПРОБЕЛ / ↑ — прыжок", 28, 70);
+        app.text("S / ↓ — присесть", 290, 40);
+        app.text("ПКМ — сменить гравитацию", 290, 70);
         app.textAlign(PConstants.CENTER, PConstants.CENTER);
+        app.textSize(34);
+        app.fill(0, 255, 190);
+        app.text("НАЖМИТЕ ЛЮБУЮ КЛАВИШУ, ЧТОБЫ НАЧАТЬ", 640, 345);
+        app.fill(160);
+        app.textSize(16);
+        app.text("Esc — настройки", 640, 390);
+        app.popStyle();
+    }
+
+    public void draw() {
+        app.textAlign(PConstants.LEFT, PConstants.CENTER);
         app.fill(255);
-        app.textSize(20);
+        app.textSize(18);
         app.noStroke();
 
-        app.text("SPACE / UP - Jump", 115, 45);
-        app.text("DOWN / S - Crouch", 115, 70);
-        app.text("A/D or Arrows - Move", 325, 45);
-        app.text("RMB - Change gravity", 325, 70);
+        app.text("A/D или ←/→ — движение", 28, 40);
+        app.text("ПРОБЕЛ / ↑ — прыжок", 28, 70);
+        app.text("S / ↓ — присесть", 290, 40);
+        app.text("ПКМ — сменить гравитацию", 290, 70);
 
         app.textSize(18);
-        app.text("Dist: " + nf(runState.getDistance(), 1, 1) + " m", 77, 125);
-        app.text("Score: " + round(runState.getScore()), 68, 150);
-        app.text("Kills: " + runState.getKillCount(), 63, 175);
-        app.text("Combo x" + runState.getCombo(), 77, 200);
+        // Левое выравнивание фиксирует начало строк: рост числа разрядов
+        // больше не сдвигает подписи относительно HUD.
+        app.text("Дистанция: " + nf(runState.getDistance(), 1, 1) + " м", 28, 130);
+        app.text("Уничтожено: " + runState.getKillCount(), 28, 155);
+        app.text("Очки: " + round(runState.getScore()), 28, 180);
+        app.text("Комбо x" + runState.getComboMultiplier(), 28, 205);
 
         for (int i = 0; i < 3; i++) {
             float hx = ((GravityShooter) app).logicalWidth() - 110 - i * 35;
@@ -52,7 +75,18 @@ class Hud {
 
         app.fill(120, 180, 255);
         app.textSize(18);
-        app.text("Speed: " + nf(runState.getWorldSpeed(), 1, 1), ((GravityShooter) app).logicalWidth() - 138, 70);
+        app.text("Скорость: " + nf(runState.getWorldSpeed(), 1, 1), ((GravityShooter) app).logicalWidth() - 197, 77);
+
+        app.textAlign(PConstants.RIGHT, PConstants.CENTER);
+        app.textSize(14);
+        if (player.getTripleShotRemaining() > 0) {
+            app.fill(205, 145, 255);
+            app.text("Тройной выстрел " + nf(player.getTripleShotRemaining(), 1, 1) + "с", ((GravityShooter) app).logicalWidth() - 25, 112);
+        }
+        if (runState.getTimeSlowRemaining() > 0) {
+            app.fill(90, 215, 255);
+            app.text("Замедление " + nf(runState.getTimeSlowRemaining(), 1, 1) + "с", ((GravityShooter) app).logicalWidth() - 25, 132);
+        }
     }
 }
 
@@ -62,15 +96,15 @@ public void drawGameOver(RunState runState) {
     fill(255, 60, 80);
     textAlign(CENTER, CENTER);
     textSize(64);
-    text("GAME OVER", logicalWidth()/2, logicalHeight()/2 - 120);
+    text("ЗАБЕГ ОКОНЧЕН", logicalWidth()/2, logicalHeight()/2 - 120);
 
     fill(255);
     textSize(28);
-    text("Дистанция: " + nf(runState.getDistance(), 1, 1) + " m", logicalWidth()/2, logicalHeight()/2 - 30);
+    text("Дистанция: " + nf(runState.getDistance(), 1, 1) + " м", logicalWidth()/2, logicalHeight()/2 - 30);
     text("Очки: " + round(runState.getScore()), logicalWidth()/2, logicalHeight()/2 + 10);
 
     textSize(20);
     fill(180);
     textAlign(CENTER, CENTER);
-    text("ЛКМ — новый забег   |   ПКМ — в главное меню", logicalWidth()/2, logicalHeight()/2 + 140);
+    text("ЛКМ — повторить   |   ПКМ — в меню", logicalWidth()/2, logicalHeight()/2 + 140);
 }

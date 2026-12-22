@@ -1,6 +1,11 @@
 /** Игрок: управление перемещением, гравитацией, столкновениями, анимацией и визуальным следом. */
 class Player {
+    private int skinColor = 0xFFFFFFFF;
     // Константы физики и поведения
+    private static final float GRAVITY = 1800; // Ускорение свободного падения, пиксели/с².
+    private static final float JUMP_SPEED = 650; // Начальная скорость прыжка, пиксели/с.
+    private static final float OBSTACLE_IMMUNITY_TIME = 0.5f; // Длительность неуязвимости после столкновения со стеной, с.
+    private static final float GRAVITY_FLASH_FADE_SPEED = 400.0f; // Скорость затухания вспышки смены гравитации, ед./с.
     public static final float BODY_WIDTH = 40; // Ширина тела игрока, пиксели.
     public static final float STANDING_HEIGHT = 50; // Высота тела игрока стоя, пиксели.
     public static final float CROUCH_HEIGHT = 40; // Высота тела игрока в приседе, пиксели.
@@ -9,10 +14,6 @@ class Player {
     public static final float MIDDLE_GAP = 40; // Отступ игрока от середины экрана, пиксели.
     public static final float DAMAGE_COOLDOWN = 1.0f; // Интервал между получениями урона, с.
     public static final float TRAIL_SPAWN_INTERVAL = 0.05f; // Интервал создания частиц следа, с.
-    private static final float GRAVITY = 1800; // Ускорение свободного падения, пиксели/с².
-    private static final float JUMP_SPEED = 650; // Начальная скорость прыжка, пиксели/с.
-    private static final float OBSTACLE_IMMUNITY_TIME = 0.5f; // Длительность неуязвимости после столкновения со стеной, с.
-    private static final float GRAVITY_FLASH_FADE_SPEED = 400.0f; // Скорость затухания вспышки смены гравитации, ед./с.
 
     // Внешние зависимости
     private final PApplet app; // Контекст Processing для физики и отрисовки.
@@ -36,7 +37,9 @@ class Player {
     private float gravityFlash = 0; // Текущая интенсивность вспышки смены гравитации, ед.
     private float trailSpawnTimer = 0; // Время до создания следующей частицы следа, с.
     private float immunityTimer = 0; // Оставшееся время неуязвимости после столкновения со стеной, с.
-    private float damageTimer = 0; // Оставшееся время до возможности получить следующий урон, с.
+    private float damageTimer = 0;
+    private float tripleShotTimer = 0;
+    private boolean extractionInvulnerable = false; // Неуязвимость на этапе сюжетного извлечения.
     private Direction gravityDirection = Direction.DOWN; // Текущее направление действия гравитации.
     private Animator currentAnimator; // Анимация, выбранная для текущего состояния игрока.
 
@@ -48,7 +51,7 @@ class Player {
     private boolean moveRight = false; // Удерживается ли команда движения вправо.
 
     public Player(PApplet app, Audio audio, float x, float y, float ceilingY, float floorY,
-        PImage[] idleFrames, PImage[] jumpFrames, PImage[] crouchFrames) {
+                  PImage[] idleFrames, PImage[] jumpFrames, PImage[] crouchFrames) {
         this.app = app;
         this.audio = audio;
         this.x = x;
@@ -65,6 +68,12 @@ class Player {
     public float getY() { return y; }
     public Direction getGravityDirection() { return gravityDirection; }
     public int getLives() { return lives; }
+    public boolean hasTripleShot() { return tripleShotTimer > 0; }
+    public float getTripleShotRemaining() { return tripleShotTimer; }
+    public void activateTripleShot() { tripleShotTimer = 5.0f; }
+    public boolean healOne() { if (lives >= 3) return false; lives = Math.min(3, lives + 1); return true; }
+    public void setExtractionInvulnerable(boolean value) { extractionInvulnerable = value; }
+    public void clearTemporaryBuffs() { tripleShotTimer = 0; }
     public float getGravityFlash() { return gravityFlash; }
     public void setMovingLeft(boolean moving) { moveLeft = moving; }
     public void setMovingRight(boolean moving) { moveRight = moving; }
@@ -120,6 +129,8 @@ class Player {
         if (moveRight) x += MOVE_SPEED * deltaTime; //Перемещение вправо при зажатой клавише
 
         x = constrain(x, LEFT_MARGIN, ((GravityShooter) app).logicalWidth() / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
+
+        tripleShotTimer = Math.max(0, tripleShotTimer - deltaTime);
 
         if (immunityTimer > 0) {
             immunityTimer -= deltaTime; //Иммунитет после врезания в стену
@@ -205,7 +216,7 @@ class Player {
     }
 
     public boolean isImmune() { //Проверка неуязвимости
-        return immunityTimer > 0;
+        return extractionInvulnerable || immunityTimer > 0;
     }
 
     public boolean canTakeDamage() {
@@ -261,17 +272,17 @@ class Player {
         footstepsActive = false;
     }
 
+    public void setSkinColor(int value) { skinColor = value; }
+
     public void render() {
         app.noStroke();
 
-        // Если активна неуязвимость — включаем мигание
+        float alpha = 255;
         if (isImmune()) {
-            // Частота мигания: ~10 раз в секунду (период 0.1 с)
-            // Используем синус для плавного «дыхания» прозрачности
             float blink = 0.5 + 0.5 * (float) Math.sin(app.millis() * 0.03);
-            float alpha = 80 + 175 * blink;
-            app.tint(255, alpha);
+            alpha = 80 + 175 * blink;
         }
+        app.tint(skinColor, alpha);
 
         if (currentAnimator != null && currentAnimator.getCurrentFrame() != null) {
             app.pushMatrix();
@@ -285,7 +296,7 @@ class Player {
             app.image(currentAnimator.getCurrentFrame(), 0, 0, BODY_WIDTH, bodyHeight());
             app.popMatrix();
         } else {
-            app.fill(gravityDirection == Direction.DOWN ? app.color(75, 185, 240) : app.color(255, 170, 80));
+            app.fill(skinColor, alpha);
             app.rect(x, y, BODY_WIDTH, bodyHeight(), 8);
         }
 
