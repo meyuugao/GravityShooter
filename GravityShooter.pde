@@ -81,8 +81,13 @@ public void setup() {
 
     frameRate(gameSettings.getFrameRate());
     
-    int windowW = windowPresets[gameSettings.getWindowPreset()][0];
-    int windowH = windowPresets[gameSettings.getWindowPreset()][1];
+    int[] windowDimensions = windowPresets.get(gameSettings.getWindowPreset());
+    if (windowDimensions == null) {
+        windowDimensions = windowPresets.get("1280×720");
+        gameSettings.setWindowPreset("1280×720");
+    }
+    int windowW = windowDimensions[0];
+    int windowH = windowDimensions[1];
 
     // Устанавливаем размер окна
     surface.setSize(windowW, windowH);
