@@ -37,23 +37,23 @@ class Audio {
         
         AudioPlayer tempMenu = null;
         try {
-        tempMenu = minim.loadFile("menu_music.mp3");   // файл из папки data/
+        tempMenu = minim.loadFile("menu_music.wav");   // файл из папки data/
         } catch (Exception e) {
-        println("Не удалось загрузить menu_music.mp3: " + e.getMessage());
+        println("Не удалось загрузить menu_music.wav: " + e.getMessage());
         }
         menuMusic = tempMenu;
         
         AudioPlayer temp = null;
         try {
-        temp = minim.loadFile("bg_music.mp3");   // файл из папки data/
+        temp = minim.loadFile("bg_music.wav");   // файл из папки data/
         } catch (Exception e) {
-        println("Не удалось загрузить bg_music.mp3: " + e.getMessage());
+        println("Не удалось загрузить bg_music.wav: " + e.getMessage());
         }
         
         bgMusic = temp;
         output = minim.getLineOut();
 
-        footsteps = new Sampler("footsteps.MP3", 1, minim);
+        footsteps = new Sampler("footsteps.wav", 1, minim);
         explosion = new Sampler("explosion.wav", EFFECT_VOICES, minim);
         hit = new Sampler("hit.wav", EFFECT_VOICES, minim);
 
