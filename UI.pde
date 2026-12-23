@@ -1,5 +1,5 @@
 // Константы интерфейса
-public final LinkedHashMap<String, int[][]> windowPresets = new LinkedHashMap<String, int[][]>() {{
+public final java.util.LinkedHashMap<String, int[][]> windowPresets = new java.util.LinkedHashMap<String, int[][]>() {{
     put("1280×720", new int[][] {{1280, 720}});
     put("1920×1080", new int[][] {{1920, 1080}});
     put("1366×768", new int[][] {{1366, 768}});
