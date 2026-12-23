@@ -1,10 +1,10 @@
 // Константы интерфейса
-public final LinkedHashMap<String, int[][]> windowPresets = new LinkedHashMap<String, int[]>() {{
-    put("1280×720", new int[] {1280, 720});
-    put("1920×1080", new int[] {1920, 1080});
-    put("1366×768", new int[] {1366, 768});
-    put("1600×900", new int[] {1600, 900});
-    put("2560×1440", new int[] {2560, 1440});
+public final LinkedHashMap<String, int[][]> windowPresets = new LinkedHashMap<String, int[][]>() {{
+    put("1280×720", new int[][] {{1280, 720}});
+    put("1920×1080", new int[][] {{1920, 1080}});
+    put("1366×768", new int[][] {{1366, 768}});
+    put("1600×900", new int[][] {{1600, 900}});
+    put("2560×1440", new int[][] {{2560, 1440}});
 }}; // Имя каждого пресета хранится вместе с его разрешением.
 
 // Внутреннее состояние интерфейса
