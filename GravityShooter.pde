@@ -18,6 +18,9 @@ public RunState runState; // Изменяемые показатели теку�
 public float accumulator = 0; // Накопленное время для выполнения фиксированных шагов физики, с.
 public int previousFrameMillis; // Время предыдущего кадра по millis(), мс.
 public GamePhase gamePhase = GamePhase.RUNNING; // Текущая фаза игрового забега.
+public GameMode gameMode = GameMode.ENDLESS; // Режим текущего забега.
+public float extractionTimer = 0; // Время отображения экрана извлечения данных, с.
+public int selectedEnding = -1; // Выбранная заглушка концовки; -1 означает отсутствие выбора.
 
 /** Настраивает окно приложения и графический рендерер. */
 public void settings() {
@@ -73,7 +76,13 @@ public void stop() {
 }
 
 public void resetGame() {
-    runState = new RunState();
+    resetGame(GameMode.ENDLESS);
+}
+
+/** Запускает новый забег в заданном режиме; используется точка входа для будущего сюжетного меню. */
+public void resetGame(GameMode mode) {
+    gameMode = mode == null ? GameMode.ENDLESS : mode;
+    runState = new RunState(gameMode);
     player = new Player(this, audio, 180, World.FLOOR_Y - 32, World.CEILING_Y, World.FLOOR_Y,
         assets.getIdleFrames(), assets.getJumpFrames(), assets.getCrouchFrames());
     inputController = new InputController(player);
@@ -81,6 +90,8 @@ public void resetGame() {
     hud = new Hud(this, runState, player, assets.getHealthSprite());
 
     gamePhase = GamePhase.RUNNING;
+    extractionTimer = 0;
+    selectedEnding = -1;
     accumulator = 0;
     previousFrameMillis = millis();
 }
@@ -102,6 +113,25 @@ public void draw() {
     if (screen != Screen.GAME) {
         drawCurrentScreen();
         if (screen != Screen.SETTINGS) applyBrightness();
+        return;
+    }
+
+    if (gamePhase == GamePhase.DATA_EXTRACTION || gamePhase == GamePhase.ENDING_SELECTION) {
+        if (gamePhase == GamePhase.DATA_EXTRACTION) {
+            extractionTimer -= frameTime;
+            if (extractionTimer <= 0) {
+                extractionTimer = 0;
+                gamePhase = GamePhase.ENDING_SELECTION;
+            }
+        }
+
+        pushMatrix();
+        translate(gameOffsetX(), gameOffsetY());
+        scale(gameScale());
+        if (gamePhase == GamePhase.DATA_EXTRACTION) drawDataExtraction();
+        else drawEndingSelection();
+        popMatrix();
+        applyBrightness();
         return;
     }
 
@@ -133,9 +163,17 @@ public void draw() {
             accumulator = 0;
             break;
         }
+
+        if (runState.shouldExtractData()) {
+            gamePhase = GamePhase.DATA_EXTRACTION;
+            extractionTimer = 3.0f;
+            player.stopFootsteps();
+            accumulator = 0;
+            break;
+        }
     }
 
-    if (gamePhase == GamePhase.GAME_OVER) return;
+    if (gamePhase != GamePhase.RUNNING) return;
 
     background(12, 16, 24);
 
@@ -181,6 +219,7 @@ public void keyPressed() {
             confirmAction = ConfirmAction.NONE;
             return;
         }
+        if (screen == Screen.GAME && (gamePhase == GamePhase.DATA_EXTRACTION || gamePhase == GamePhase.ENDING_SELECTION)) return;
         if (screen == Screen.GAME) {
             settingsReturnScreen = Screen.GAME;
             inputController.reset();
@@ -214,9 +253,16 @@ public void mousePressed() {
     if (screen == Screen.TRAINING) { handleTrainingClick(); return; }
     if (screen == Screen.SHOP)     { handleShopClick(); return; }
 
+    if (gamePhase == GamePhase.DATA_EXTRACTION) return;
+
+    if (gamePhase == GamePhase.ENDING_SELECTION) {
+        handleEndingSelectionClick();
+        return;
+    }
+
     if (gamePhase == GamePhase.GAME_OVER) {
-        if (mouseButton == LEFT) { resetGame(); }
-        if (mouseButton == RIGHT) { resetGame(); screen = Screen.MENU; }
+        if (mouseButton == LEFT) { resetGame(gameMode); }
+        if (mouseButton == RIGHT) { resetGame(gameMode); screen = Screen.MENU; }
         return;
     }
 

@@ -477,3 +477,110 @@ public void drawConfirmDialog() {
     btnConfirmYes.display();
     btnConfirmNo.display();
 }
+
+
+/** Экран короткой анимации извлечения данных перед выбором сюжетного исхода. */
+public void drawDataExtraction() {
+    background(5, 9, 18);
+    fill(0, 255, 210);
+    textAlign(CENTER, CENTER);
+    textSize(42);
+    text("Извлечение данных...", logicalWidth() / 2, logicalHeight() / 2 - 45);
+
+    float barWidth = 460;
+    float barHeight = 14;
+    float progress = constrain(1.0f - extractionTimer / 3.0f, 0.0f, 1.0f);
+    noStroke();
+    fill(35, 50, 65);
+    rect(logicalWidth() / 2, logicalHeight() / 2 + 25, barWidth, barHeight, 7);
+    fill(0, 220, 180);
+    rect(logicalWidth() / 2 - barWidth / 2 + barWidth * progress / 2,
+        logicalHeight() / 2 + 25, barWidth * progress, barHeight, 7);
+
+    fill(150);
+    textSize(16);
+    text("Синхронизация архива", logicalWidth() / 2, logicalHeight() / 2 + 65);
+}
+
+/** Функциональная заглушка будущего экрана выбора концовки. */
+public void drawEndingSelection() {
+    background(7, 11, 20);
+    fill(0, 255, 200);
+    textAlign(CENTER, CENTER);
+    textSize(48);
+    text("АРХИВ ВОССТАНОВЛЕН", logicalWidth() / 2, 130);
+    stroke(0, 255, 200, 120);
+    strokeWeight(2);
+    line(logicalWidth() * 0.25f, 170, logicalWidth() * 0.75f, 170);
+    noStroke();
+
+    fill(190);
+    textAlign(CENTER, CENTER);
+    textSize(22);
+    text("Выбор концовки — временная заглушка", logicalWidth() / 2, 235);
+
+    if (selectedEnding < 0) {
+        drawEndingOption(0, "КОНЦОВКА A", 0.38);
+        drawEndingOption(1, "КОНЦОВКА B", 0.52);
+        fill(130);
+        textSize(16);
+        text("Нажмите на вариант, чтобы зафиксировать выбор", logicalWidth() / 2, 465);
+    } else {
+        fill(0, 255, 200);
+        textSize(28);
+        text("Выбрана: " + (selectedEnding == 0 ? "КОНЦОВКА A" : "КОНЦОВКА B"),
+            logicalWidth() / 2, 350);
+        fill(160);
+        textSize(18);
+        text("Сюжетный экран будет подключён отдельным обновлением.", logicalWidth() / 2, 395);
+        drawEndingOption(2, "В ГЛАВНОЕ МЕНЮ", 0.70);
+    }
+}
+
+/** Рисует вариант выбора концовки или кнопку выхода из заглушки. */
+private void drawEndingOption(int option, String label, float yFraction) {
+    float cx = logicalWidth() / 2;
+    float cy = logicalHeight() * yFraction;
+    float w = option == 2 ? 340 : 420;
+    float h = 62;
+    boolean hover = logicalMouseX() >= cx - w / 2 && logicalMouseX() <= cx + w / 2
+        && logicalMouseY() >= cy - h / 2 && logicalMouseY() <= cy + h / 2;
+
+    noStroke();
+    fill(hover ? color(0, 180, 155) : color(28, 42, 58));
+    rect(cx, cy, w, h, 10);
+    stroke(0, 255, 200, 180);
+    strokeWeight(2);
+    noFill();
+    rect(cx, cy, w, h, 10);
+    noStroke();
+    fill(235);
+    textAlign(CENTER, CENTER);
+    textSize(21);
+    text(label, cx, cy);
+}
+
+/** Обрабатывает выбор заглушки и возврат в меню. */
+public void handleEndingSelectionClick() {
+    if (mouseButton != LEFT) return;
+
+    float mx = logicalMouseX();
+    float my = logicalMouseY();
+    float cx = logicalWidth() / 2;
+
+    if (selectedEnding < 0) {
+        if (mx >= cx - 210 && mx <= cx + 210 && my >= 0.38f * logicalHeight() - 31
+            && my <= 0.38f * logicalHeight() + 31) {
+            selectedEnding = 0;
+        } else if (mx >= cx - 210 && mx <= cx + 210 && my >= 0.52f * logicalHeight() - 31
+            && my <= 0.52f * logicalHeight() + 31) {
+            selectedEnding = 1;
+        }
+        return;
+    }
+
+    if (mx >= cx - 170 && mx <= cx + 170
+        && my >= 0.70f * logicalHeight() - 31 && my <= 0.70f * logicalHeight() + 31) {
+        screen = Screen.MENU;
+    }
+}
