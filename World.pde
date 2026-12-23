@@ -25,7 +25,7 @@ class World {
     public static final float SPHERE_OFFSET = 45; // Отступ сферы от линии пола или потолка, пиксели.
 
     // Внешние зависимости
-    private final PApplet app; // Контекст Processing для генерации, симуляции и отрисовки мира.
+    private final GravityShooter app; // Контекст Processing для генерации, симуляции и отрисовки мира.
     private final Player player; // Игрок, участвующий в столкновениях и получающий эффекты мира.
     private final RunState runState; // Состояние забега, задающее скорость и сложность.
     private final Audio audio; // Аудиосистема для звуков игровых событий.
@@ -34,9 +34,9 @@ class World {
     // Внутренние коллекции объектов мира
     private final ArrayList<Prop> props = new ArrayList<>(); // Декоративные объекты фонового слоя.
     private final ArrayList<Star> stars = new ArrayList<Star>();
-    private final ArrayList<Entity> entities; // Активные игровые сущности.
-    private final ArrayList<Entity> pendingEntities; // Очередь добавления сущностей после обхода основного списка.
-    private final ArrayList<Obstacle> obstacles; // Активные препятствия.
+    private final ArrayList<Entity> entities = new ArrayList<Entity>(); // Активные игровые сущности.
+    private final ArrayList<Entity> pendingEntities = new ArrayList<Entity>(); // Очередь добавления сущностей после обхода основного списка.
+    private final ArrayList<Obstacle> obstacles = new ArrayList<Obstacle>(); // Активные препятствия.
     private PImage bgGradient;
     private final ArrayList<BuffPickup> pickups = new ArrayList<BuffPickup>(); // Подбираемые усиления.
     private float pickupTimer = 12.0f;
@@ -48,8 +48,8 @@ class World {
     private float obstacleTimer; // Время до появления следующего препятствия, с.
 
     private void spawnStars() {
-        float lw = ((GravityShooter) app).logicalWidth();
-        float lh = ((GravityShooter) app).logicalHeight();
+        float lw = app.logicalWidth();
+        float lh = app.logicalHeight();
         for (int i = 0; i < STAR_COUNT; i++) stars.add(new Star(app, lw, lh));
     }
 
@@ -77,21 +77,18 @@ class World {
             ? FLOOR_Y - h / 2
             : CEILING_Y + h / 2;
 
-        float x = ((GravityShooter) app).logicalWidth() + w;
+        float x = app.logicalWidth() + w;
 
         // ▶ flipY = true для потолка
         props.add(new Prop(app, x, y, sprite, w, h, parallax, !toFloor, isFar, runState));
     }
 
-    public World(PApplet app, Player player, RunState runState, Audio audio, GameAssets assets) {
+    public World(GravityShooter app, Player player, RunState runState, Audio audio, GameAssets assets) {
         this.app = app;
         this.player = player;
         this.runState = runState;
         this.audio = audio;
         this.assets = assets;
-        entities = new ArrayList<Entity>();
-        pendingEntities = new ArrayList<Entity>();
-        obstacles = new ArrayList<Obstacle>();
 
         spawnTimer = SPAWN_MIN_INTERVAL;
         obstacleTimer = OBSTACLE_MIN_INTERVAL;
@@ -172,7 +169,7 @@ class World {
     }
 
     private void updatePickups(float dt) {
-        int runs = ((GravityShooter) app).progression.getCompletedRuns();
+        int runs = app.progression.getCompletedRuns();
         if (runs >= 2) {
             pickupTimer -= dt;
             if (pickupTimer <= 0) {
@@ -201,7 +198,7 @@ class World {
         if (available.isEmpty()) return;
         BuffType type = available.get((int) app.random(available.size()));
         float y = app.random(150, 455);
-        pickups.add(new BuffPickup(app, ((GravityShooter) app).logicalWidth() + 35, y, type));
+        pickups.add(new BuffPickup(app, app.logicalWidth() + 35, y, type));
     }
 
     /** Включает фазу очистки: новые объекты больше не появляются. */
@@ -228,8 +225,8 @@ class World {
     }
 
     private void updateStars(float deltaTime) {
-        float lw = ((GravityShooter) app).logicalWidth();
-        float lh = ((GravityShooter) app).logicalHeight();
+        float lw = app.logicalWidth();
+        float lh = app.logicalHeight();
         for (Star s : stars) {
             s.x -= s.speed * deltaTime;
             if (s.x < -5) { s.x = lw + 5; s.y = app.random(lh); }
@@ -237,7 +234,7 @@ class World {
     }
 
     private void spawnDrone() { //Создание дрона за правым краем экрана
-        float x = ((GravityShooter) app).logicalWidth() + SPAWN_OFFSET_X;
+        float x = app.logicalWidth() + SPAWN_OFFSET_X;
         float y = app.random(CEILING_Y + SPAWN_MARGIN_Y, FLOOR_Y - SPAWN_MARGIN_Y);
 
         entities.add(new Drone(app, x, y, player, runState, this, assets.getDroneFrames(), assets.getDroneDeathFrames()));
@@ -255,7 +252,7 @@ class World {
             ? FLOOR_Y - h / 2 //Стена стоит на полу
             : CEILING_Y + h / 2; //Стена свисает с потолка
 
-        float x = ((GravityShooter) app).logicalWidth() + SPAWN_OFFSET_X;
+        float x = app.logicalWidth() + SPAWN_OFFSET_X;
 
         obstacles.add(new Obstacle(app, x, y, OBSTACLE_WIDTH, h, runState, assets.getObstacleFrames()));
 
@@ -399,8 +396,8 @@ class World {
 
     /** Кэширует вертикальный градиент фона в логическом разрешении. */
     private void buildGradient() {
-        int w = (int) ((GravityShooter) app).logicalWidth();
-        int h = (int) ((GravityShooter) app).logicalHeight();
+        int w = (int) app.logicalWidth();
+        int h = (int) app.logicalHeight();
         bgGradient = app.createImage(w, h, PConstants.RGB);
         bgGradient.loadPixels();
 
@@ -435,12 +432,12 @@ class World {
         // 3. Потолок и пол
         app.noStroke();
         app.fill(35, 43, 55);
-        app.rect(((GravityShooter) app).logicalWidth() / 2, CEILING_Y / 2,
-                 ((GravityShooter) app).logicalWidth(), CEILING_Y);
-        app.rect(((GravityShooter) app).logicalWidth() / 2,
-                 (FLOOR_Y + ((GravityShooter) app).logicalHeight()) / 2,
-                 ((GravityShooter) app).logicalWidth(),
-                 ((GravityShooter) app).logicalHeight() - FLOOR_Y);
+        app.rect(app.logicalWidth() / 2, CEILING_Y / 2,
+                 app.logicalWidth(), CEILING_Y);
+        app.rect(app.logicalWidth() / 2,
+                 (FLOOR_Y + app.logicalHeight()) / 2,
+                 app.logicalWidth(),
+                 app.logicalHeight() - FLOOR_Y);
 
         // 4. Декорации
         for (Prop p : props) {
@@ -455,8 +452,8 @@ class World {
         // 6. Линии пола и потолка
         app.stroke(100, 180, 220);
         app.strokeWeight(4);
-        app.line(0, CEILING_Y, ((GravityShooter) app).logicalWidth(), CEILING_Y);
-        app.line(0, FLOOR_Y, ((GravityShooter) app).logicalWidth(), FLOOR_Y);
+        app.line(0, CEILING_Y, app.logicalWidth(), CEILING_Y);
+        app.line(0, FLOOR_Y, app.logicalWidth(), FLOOR_Y);
     }
 
     public void renderEntities() { //Отдельный слой сущностей, рисуется поверх всего остального
