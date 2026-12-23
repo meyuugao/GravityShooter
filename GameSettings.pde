@@ -25,7 +25,6 @@ public enum GameSettings {
         }
     }
 
-    private static final WindowPreset DEFAULT_WINDOW_PRESET = WindowPreset.HD_1280_720;
     private static final int DEFAULT_FRAME_RATE = 60;
 
     // Внешние зависимости
@@ -34,7 +33,7 @@ public enum GameSettings {
     // Внутреннее изменяемое состояние настроек
     private float brightness = DEFAULT_BRIGHTNESS;
     private float volume = DEFAULT_VOLUME;
-    private WindowPreset windowPreset = DEFAULT_WINDOW_PRESET;
+    private WindowPreset windowPreset = WindowPreset.HD_1280_720;
     private int frameRate = DEFAULT_FRAME_RATE;
 
     public void initialize(PApplet app) {
@@ -61,7 +60,7 @@ public enum GameSettings {
         setBrightness(data.getFloat("brightness", DEFAULT_BRIGHTNESS));
         setVolume(data.getFloat("volume", DEFAULT_VOLUME));
         Object savedPreset = data.get("windowPreset");
-        setWindowPreset(WindowPreset.fromLabel(savedPreset instanceof String ? (String) savedPreset : DEFAULT_WINDOW_PRESET.label));
+        setWindowPreset(WindowPreset.fromLabel(savedPreset instanceof String ? (String) savedPreset : WindowPreset.HD_1280_720.label));
         setFrameRate(data.getInt("frameRate", DEFAULT_FRAME_RATE));
     }
 
@@ -113,7 +112,7 @@ public enum GameSettings {
     }
 
     public void setWindowPreset(WindowPreset value) {
-        windowPreset = value == null ? DEFAULT_WINDOW_PRESET : value;
+        windowPreset = value == null ? WindowPreset.HD_1280_720 : value;
     }
 
     public void setFrameRate(int value) {
