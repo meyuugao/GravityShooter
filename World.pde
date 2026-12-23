@@ -273,7 +273,11 @@ class World {
         float dy = targetY - y;
         float len = max(dist(x, y, targetX, targetY), MIN_BULLET_TARGET_DISTANCE);
 
-        addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, owner));
+        PImage sprite = (owner == BulletOwner.PLAYER)
+            ? assets.getPlayerBulletSprite()
+            : assets.getEnemyBulletSprite();
+
+        addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, owner, sprite));
     }
 
     /** Выпускает обычную пулю или веер из трёх пуль при активном усилении. */
