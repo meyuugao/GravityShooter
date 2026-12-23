@@ -27,6 +27,7 @@ class RammingDrone extends Enemy {
     private enum Phase { APPROACHING, CIRCLING, RAMMING }
 
     private final Player player; // Игрок, за которым противник следит до начала тарана.
+    private final RunState runState; // Сложность забега для ускорения подготовки тарана.
     private final float approachSpeed; // Индивидуальная скорость сближения.
     private final float anchorRadius; // Радиус зоны кружения.
     private final float hoverGap; // Расстояние по вертикали до игрока.
@@ -39,10 +40,11 @@ class RammingDrone extends Enemy {
     private float turnTimer; // Время до следующей рандомизации движения.
     private float circlingTimer; // Таймер до начала тарана.
 
-    public RammingDrone(PApplet app, float x, float y, Player player,
+    public RammingDrone(PApplet app, float x, float y, Player player, RunState runState,
                         PImage[] droneFrames, PImage[] droneDeathFrames) {
         super(app, x, y, 12, 1, 0, 0, droneFrames, droneDeathFrames);
         this.player = player;
+        this.runState = runState;
         approachSpeed = app.random(MIN_APPROACH_SPEED, MAX_APPROACH_SPEED);
         anchorRadius = app.random(MIN_ANCHOR_RADIUS, MAX_ANCHOR_RADIUS);
         hoverGap = app.random(MIN_HOVER_GAP, MAX_HOVER_GAP);
@@ -82,7 +84,7 @@ class RammingDrone extends Enemy {
         if (phase == Phase.CIRCLING) {
             updateCircling(deltaTime, leftBound, rightBound);
             // Таймер не зависит от движения игрока и положения зоны кружения.
-            circlingTimer -= deltaTime;
+            circlingTimer -= deltaTime * runState.getDifficulty();
             if (circlingTimer <= 0) beginRamming();
             return;
         }

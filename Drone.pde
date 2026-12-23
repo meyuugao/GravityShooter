@@ -91,9 +91,9 @@ class Drone extends Enemy {
         bobPhase += bobSpeed * deltaTime;
         y = baseY + sin(bobPhase) * bobAmplitude;
 
-        fireTimer -= deltaTime;
+        fireTimer -= deltaTime * runState.getDifficulty();
         if (fireTimer <= 0) { //Дрон стреляет в игрока
-            fireTimer = app.random(FIRE_MIN_INTERVAL, FIRE_MAX_INTERVAL) / runState.getDifficulty(); //Частота выстрелов растёт со сложностью
+            fireTimer = app.random(FIRE_MIN_INTERVAL, FIRE_MAX_INTERVAL); // Частота выстрелов растёт вместе со сложностью
 
             fireAtPlayer();
         }
