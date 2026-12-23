@@ -51,7 +51,7 @@ class Hud {
         app.text("Дистанция: " + nf(runState.getDistance(), 1, 1) + " м", 28, 130);
         app.text("Уничтожено: " + runState.getKillCount(), 28, 155);
         app.text("Очки: " + round(runState.getScore()), 28, 180);
-        app.text("Комбо x" + runState.getComboMultiplier(), 28, 205);
+        app.text("Комбо x" + Math.min(3, 1 + runState.getCombo()), 28, 205);
 
         for (int i = 0; i < 3; i++) {
             float hx = ((GravityShooter) app).logicalWidth() - 110 - i * 35;
