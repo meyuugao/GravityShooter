@@ -1,12 +1,11 @@
 // Константы интерфейса
-public final int[][] windowPresets = { // Поддерживаемые размеры окна, пиксели.
-    {1280, 720},
-    {1920, 1080},
-    {1366, 768},
-    {1600, 900},
-    {2560, 1440}
-};
-public final String[] presetNames = {"1280×720", "1920×1080", "1366×768", "1600×900", "2560×1440"}; // Подписи вариантов разрешения.
+public final LinkedHashMap<String, int[]> windowPresets = new LinkedHashMap<String, int[]>() {{
+    put("1280×720", new int[] {1280, 720});
+    put("1920×1080", new int[] {1920, 1080});
+    put("1366×768", new int[] {1366, 768});
+    put("1600×900", new int[] {1600, 900});
+    put("2560×1440", new int[] {2560, 1440});
+}}; // Имя каждого пресета хранится вместе с его разрешением.
 
 // Внутреннее состояние интерфейса
 public Screen screen = Screen.MENU; // Текущий отображаемый экран.
@@ -147,7 +146,7 @@ public void drawSettingsScreen() {
 
     fill(200);
     textSize(height * 0.028);
-    text("Размер окна: " + presetNames[gameSettings.getWindowPreset()], cx, y);
+    text("Размер окна: " + gameSettings.getWindowPreset(), cx, y);
     y += rowH * 0.7;
 
     drawPresetButtons(cx, y);
@@ -340,20 +339,21 @@ public float sliderValueAt(float cx) {
 }
 
 public void drawPresetButtons(float cx, float y) {
-    int n = windowPresets.length;
+    int n = windowPresets.size();
     float bw = width * 0.16;
     float bh = height * 0.06;
     float gap = width * 0.01;
     float totalW = n * bw + (n - 1) * gap;
     float startX = cx - totalW/2 + bw/2;
+    int i = 0;
 
-    for (int i = 0; i < n; i++) {
+    for (String presetName : windowPresets.keySet()) {
         float bx = startX + i * (bw + gap);
         boolean hov = mouseX > bx - bw/2 && mouseX < bx + bw/2
             && mouseY > y - bh/2 && mouseY < y + bh/2;
 
         noStroke();
-        fill(i == gameSettings.getWindowPreset() ? color(0, 200, 170) : (hov ? color(60, 80, 110) : color(30, 40, 60)));
+        fill(presetName.equals(gameSettings.getWindowPreset()) ? color(0, 200, 170) : (hov ? color(60, 80, 110) : color(30, 40, 60)));
         rect(bx, y, bw, bh, 8);
         stroke(0, 255, 200, 160);
         strokeWeight(2);
@@ -362,7 +362,8 @@ public void drawPresetButtons(float cx, float y) {
         noStroke();
         fill(220);
         textSize(height * 0.02);
-        text(presetNames[i], bx, y);
+        text(presetName, bx, y);
+        i++;
     }
 }
 
@@ -411,20 +412,23 @@ public void handleSettingsClick() {
     y += rowH * 1.2;
 
     y += rowH * 0.7;
-    int n = windowPresets.length;
+    int n = windowPresets.size();
     float bw = width * 0.16;
     float bh = height * 0.06;
     float gap = width * 0.01;
     float totalW = n * bw + (n - 1) * gap;
     float startX = cx - totalW/2 + bw/2;
-    for (int i = 0; i < n; i++) {
+    int i = 0;
+    for (String presetName : windowPresets.keySet()) {
         float bx = startX + i * (bw + gap);
         if (mouseX > bx - bw/2 && mouseX < bx + bw/2
             && mouseY > y - bh/2 && mouseY < y + bh/2) {
-            gameSettings.setWindowPreset(i);
-            surface.setSize(windowPresets[i][0], windowPresets[i][1]);
+            gameSettings.setWindowPreset(presetName);
+            int[] dimensions = windowPresets.get(presetName);
+            surface.setSize(dimensions[0], dimensions[1]);
             gameSettings.save();
         }
+        i++;
     }
 
     if (settingsReturnScreen != Screen.GAME && btnBackToMenu.clicked()) {
