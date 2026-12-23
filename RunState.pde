@@ -55,7 +55,7 @@ class RunState {
         float distanceDelta = getWorldSpeed() * scaledFrameTime * DISTANCE_SCORE_SCALE;
         float oldDistance = distance;
         distance += distanceDelta;
-        score += scoreForDistance(oldDistance, distance, getComboMultiplier());
+        score += scoreForDistance(oldDistance, distance, Math.min(3, 1 + combo));
 
         updateDifficulty();
         return scaledFrameTime;
@@ -94,7 +94,7 @@ class RunState {
         combo = comboTimer > 0 ? Math.min(2, combo + 1) : 1;
         comboTimer = COMBO_WINDOW;
         killCount++;
-        score += 5 * getComboMultiplier();
+        score += 5 * Math.min(3, 1 + combo);
     }
 
     /** Множитель отображается и применяется в диапазоне x1–x3. */
