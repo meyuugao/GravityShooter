@@ -24,8 +24,6 @@ class RammingDrone extends Enemy {
     private static final float BOUNDARY_MARGIN = 30; // Отступ от пола и потолка, пиксели.
     private static final float OFFSCREEN_MARGIN = 80; // Допуск за границей экрана, пиксели.
 
-    private enum Phase { APPROACHING, CIRCLING, RAMMING }
-
     private final Player player; // Игрок, за которым противник следит до начала тарана.
     private final RunState runState; // Сложность забега для ускорения подготовки тарана.
     private final float approachSpeed; // Индивидуальная скорость сближения.
