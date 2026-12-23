@@ -1,5 +1,5 @@
 // Константы интерфейса
-public final LinkedHashMap<String, int[]> windowPresets = new LinkedHashMap<String, int[]>() {{
+public final LinkedHashMap<String, int[][]> windowPresets = new LinkedHashMap<String, int[]>() {{
     put("1280×720", new int[] {1280, 720});
     put("1920×1080", new int[] {1920, 1080});
     put("1366×768", new int[] {1366, 768});
@@ -424,7 +424,7 @@ public void handleSettingsClick() {
         if (mouseX > bx - bw/2 && mouseX < bx + bw/2
             && mouseY > y - bh/2 && mouseY < y + bh/2) {
             gameSettings.setWindowPreset(presetName);
-            int[] dimensions = windowPresets.get(presetName);
+            int[] dimensions = windowPresets.get(presetName)[0];
             surface.setSize(dimensions[0], dimensions[1]);
             gameSettings.save();
         }
