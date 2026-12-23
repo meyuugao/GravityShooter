@@ -41,7 +41,8 @@ public enum GameSettings {
 
         setBrightness(data.getFloat("brightness", DEFAULT_BRIGHTNESS));
         setVolume(data.getFloat("volume", DEFAULT_VOLUME));
-        setWindowPreset(data.getString("windowPreset", DEFAULT_WINDOW_PRESET));
+        Object savedPreset = data.get("windowPreset");
+        setWindowPreset(savedPreset instanceof String ? (String) savedPreset : DEFAULT_WINDOW_PRESET);
         setFrameRate(data.getInt("frameRate", DEFAULT_FRAME_RATE));
     }
 
