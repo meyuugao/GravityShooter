@@ -97,9 +97,6 @@ class RunState {
         score += 5 * Math.min(3, 1 + combo);
     }
 
-    /** Множитель отображается и применяется в диапазоне x1–x3. */
-    public int getComboMultiplier() { return Math.min(3, 1 + combo); }
-
     public void resetCombo() {
         combo = 0;
         comboTimer = 0;
