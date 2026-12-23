@@ -18,7 +18,7 @@ class RunState {
     private float timeSlowTimer; // Remaining time for the temporary world slowdown.
     private float difficulty; // Текущий множитель сложности.
     private float worldSpeed; // Текущая скорость движения мира, пиксели/с.
-    private int combo; // Текущая серия последовательных убийств.
+    public int combo; // Текущая серия последовательных убийств, доступная HUD напрямую.
     private int killCount; // Общее количество уничтоженных противников.
 
     public RunState() { reset(); }
@@ -104,7 +104,6 @@ class RunState {
 
     public float getDistance() { return distance; }
     public float getScore() { return score; }
-    public int getCombo() { return combo; }
     public int getKillCount() { return killCount; }
     public float getDifficulty() { return difficulty; }
     public float getWorldSpeed() { return worldSpeed * (timeSlowTimer > 0 ? 0.95f : 1.0f); }
