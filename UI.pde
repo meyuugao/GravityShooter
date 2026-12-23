@@ -1,12 +1,11 @@
 // Константы интерфейса
-public final int[][] windowPresets = { // Поддерживаемые размеры окна, пиксели.
-    {1280, 720},
-    {1920, 1080},
-    {1366, 768},
-    {1600, 900},
-    {2560, 1440}
-};
-public final String[] presetNames = {"1280×720", "1920×1080", "1366×768", "1600×900", "2560×1440"}; // Подписи вариантов разрешения.
+public final LinkedHashMap<String, int[][]> windowPresets = new LinkedHashMap<String, int[][]>() {{
+    put("1280×720", new int[][] {{1280, 720}});
+    put("1920×1080", new int[][] {{1920, 1080}});
+    put("1366×768", new int[][] {{1366, 768}});
+    put("1600×900", new int[][] {{1600, 900}});
+    put("2560×1440", new int[][] {{2560, 1440}});
+}}; // Имя каждого пресета хранится вместе с его разрешением.
 
 // Внутреннее состояние интерфейса
 public Screen screen = Screen.MENU; // Текущий отображаемый экран.
@@ -70,11 +69,13 @@ class Button {
 }
 
 // Неизменяемые кнопки экранов
-public final Button btnModes = new Button(0.5, 0.38, 0.25, 0.08, "Режимы"); // Переход к выбору режима.
-public final Button btnShop = new Button(0.5, 0.48, 0.25, 0.08, "Магазин"); // Переход в магазин.
-public final Button btnExit = new Button(0.5, 0.58, 0.25, 0.08, "Выход"); // Запрос выхода из приложения.
-public final Button btnEndless = new Button(0.5, 0.38, 0.25, 0.08, "Бесконечный забег"); // Запуск бесконечного забега.
-public final Button btnTraining = new Button(0.5, 0.48, 0.25, 0.08, "Тренировка"); // Переход к тренировке.
+public final Button btnNewGame = new Button(0.5, 0.35, 0.25, 0.07, "Начать новую игру");
+public final Button btnModes = new Button(0.5, 0.44, 0.25, 0.07, "Режимы");
+public final Button btnShop = new Button(0.5, 0.53, 0.25, 0.07, "Магазин");
+public final Button btnExit = new Button(0.5, 0.75, 0.25, 0.07, "Выход");
+public final Button btnStory = new Button(0.5, 0.38, 0.25, 0.08, "Сюжет");
+public final Button btnEndless = new Button(0.5, 0.48, 0.25, 0.08, "Бесконечный забег");
+public final Button btnAchievements = new Button(0.5, 0.62, 0.25, 0.07, "Достижения"); // Открыть список достижений.
 public final Button btnBackToMenu = new Button(0.90, 0.90, 0.13, 0.07, "← Назад"); // Возврат в главное меню.
 public final Button btnBackToModes = new Button(0.90, 0.90, 0.13, 0.07, "← Назад"); // Возврат к выбору режима.
 public final Button btnBackToMainFromPause = new Button(0.50, 0.80, 0.25, 0.08, "В главное меню"); // Выход из паузы в главное меню.
@@ -85,26 +86,33 @@ public final Button btnConfirmNo = new Button(0.58, 0.58, 0.13, 0.08, "Нет");
 public void drawMenu() {
     background(12, 14, 22);
     drawTitle("GRAVITY SHOOTER", 0.20);
-    btnModes.display();
-    btnShop.display();
-    btnExit.display();
-    drawGearIconAtDefault();
+    if (confirmAction == ConfirmAction.NONE) {
+        btnNewGame.display();
+        btnModes.display();
+        btnShop.display();
+        btnAchievements.display();
+        btnExit.display();
+        drawGearIconAtDefault();
+    } else {
+        drawConfirmDialog();
+    }
 }
 
 public void drawModesScreen() {
     background(12, 14, 22);
     drawTitle("ВЫБОР РЕЖИМА", 0.20);
+    btnStory.display();
     btnEndless.display();
-    btnTraining.display();
+    drawLockedEndlessHint();
     btnBackToMenu.display();
 }
 
-public void drawTrainingScreen() {
+public void drawStoryScreen() {
     background(12, 14, 22);
-    drawTitle("ТРЕНИРОВКА", 0.20);
-    fill(180);
-    textSize(20);
-    text("(Скоро здесь будет режим тренировки)", width/2, height/2);
+    drawTitle("СЮЖЕТ", 0.20);
+    fill(180); textSize(height * 0.025);
+    text("Пройдите сюжет и выберите концовку, чтобы открыть бесконечный забег.",
+        width/2, height*0.34, width*0.76, height*0.12);
     btnBackToModes.display();
 }
 
@@ -112,9 +120,10 @@ public void drawShopScreen() {
     background(12, 14, 22);
     drawTitle("МАГАЗИН", 0.20);
     fill(180);
-    textSize(20);
-    text("(Скоро здесь будет магазин улучшений)", width/2, height/2);
-    btnBackToModes.display();
+    textSize(height * 0.028);
+    text("Очки: " + progression.getCoins(), width/2, height*0.30);
+    drawShopItems();
+    btnBackToMenu.display();
 }
 
 public void drawSettingsScreen() {
@@ -137,7 +146,7 @@ public void drawSettingsScreen() {
 
     fill(200);
     textSize(height * 0.028);
-    text("Размер окна: " + presetNames[gameSettings.getWindowPreset()], cx, y);
+    text("Размер окна: " + gameSettings.getWindowPreset(), cx, y);
     y += rowH * 0.7;
 
     drawPresetButtons(cx, y);
@@ -171,30 +180,56 @@ public void drawTitle(String t, float yFrac) {
 }
 
 public void handleMenuClick() {
-    if (btnModes.clicked())    { screen = Screen.MODES; }
-    if (btnShop.clicked())     { screen = Screen.SHOP; }
+    if (confirmAction != ConfirmAction.NONE) {
+        if (btnConfirmYes.clicked()) {
+            ConfirmAction action = confirmAction;
+            confirmAction = ConfirmAction.NONE;
+            if (action == ConfirmAction.NEW_GAME) {
+                progression.resetAll();
+                resetGame();
+                storyMode = false;
+                introActive = false;
+                screen = Screen.MENU;
+            } else if (action == ConfirmAction.EXIT) {
+                progression.save();
+                gameSettings.save();
+                exit();
+            }
+        } else if (btnConfirmNo.clicked()) {
+            confirmAction = ConfirmAction.NONE;
+        }
+        return;
+    }
+    if (btnNewGame.clicked()) { confirmAction = ConfirmAction.NEW_GAME; return; }
+    if (btnModes.clicked()) { screen = Screen.MODES; return; }
+    if (btnShop.clicked()) { screen = Screen.SHOP; return; }
+    if (btnAchievements.clicked()) { screen = Screen.ACHIEVEMENTS; return; }
+    if (btnExit.clicked()) { confirmAction = ConfirmAction.EXIT; return; }
     if (gearHover()) {
         settingsReturnScreen = Screen.MENU;
         screen = Screen.SETTINGS;
     }
-    if (btnExit.clicked())     { exit(); }
 }
 
 public void handleModesClick() {
-    if (btnEndless.clicked()) {
-        resetGame();
-        screen = Screen.GAME;
-    }
-    if (btnTraining.clicked()) { screen = Screen.TRAINING; }
+    if (btnStory.clicked()) { startStory(); }
+    if (btnEndless.clicked() && progression.isEndlessUnlocked()) { startEndless(); }
     if (btnBackToMenu.clicked()) { screen = Screen.MENU; }
 }
 
-public void handleTrainingClick() {
+public void handleStoryClick() {
     if (btnBackToModes.clicked()) { screen = Screen.MODES; }
 }
 
 public void handleShopClick() {
-    if (btnBackToModes.clicked()) { screen = Screen.MODES; }
+    if (btnBackToMenu.clicked()) { screen = Screen.MENU; return; }
+    int[] prices={0,100,250,500};
+    for(int i=0;i<4;i++){
+        float x=width*(0.20+i*0.20), y=height*0.53;
+        if(dist(mouseX,mouseY,x,y)<48 || (mouseX>x-75 && mouseX<x+75 && mouseY>y+25 && mouseY<y+90)){
+            progression.buyOrSelectSkin(i); return;
+        }
+    }
 }
 
 /**
@@ -304,20 +339,21 @@ public float sliderValueAt(float cx) {
 }
 
 public void drawPresetButtons(float cx, float y) {
-    int n = windowPresets.length;
+    int n = windowPresets.size();
     float bw = width * 0.16;
     float bh = height * 0.06;
     float gap = width * 0.01;
     float totalW = n * bw + (n - 1) * gap;
     float startX = cx - totalW/2 + bw/2;
+    int i = 0;
 
-    for (int i = 0; i < n; i++) {
+    for (String presetName : windowPresets.keySet()) {
         float bx = startX + i * (bw + gap);
         boolean hov = mouseX > bx - bw/2 && mouseX < bx + bw/2
             && mouseY > y - bh/2 && mouseY < y + bh/2;
 
         noStroke();
-        fill(i == gameSettings.getWindowPreset() ? color(0, 200, 170) : (hov ? color(60, 80, 110) : color(30, 40, 60)));
+        fill(presetName.equals(gameSettings.getWindowPreset()) ? color(0, 200, 170) : (hov ? color(60, 80, 110) : color(30, 40, 60)));
         rect(bx, y, bw, bh, 8);
         stroke(0, 255, 200, 160);
         strokeWeight(2);
@@ -326,7 +362,8 @@ public void drawPresetButtons(float cx, float y) {
         noStroke();
         fill(220);
         textSize(height * 0.02);
-        text(presetNames[i], bx, y);
+        text(presetName, bx, y);
+        i++;
     }
 }
 
@@ -334,6 +371,8 @@ public void handleSettingsClick() {
     if (confirmAction != ConfirmAction.NONE) {
         if (btnConfirmYes.clicked()) {
             if (confirmAction == ConfirmAction.EXIT) {
+                progression.save();
+                gameSettings.save();
                 exit();
             } else if (confirmAction == ConfirmAction.MENU) {
                 resetGame();
@@ -373,20 +412,23 @@ public void handleSettingsClick() {
     y += rowH * 1.2;
 
     y += rowH * 0.7;
-    int n = windowPresets.length;
+    int n = windowPresets.size();
     float bw = width * 0.16;
     float bh = height * 0.06;
     float gap = width * 0.01;
     float totalW = n * bw + (n - 1) * gap;
     float startX = cx - totalW/2 + bw/2;
-    for (int i = 0; i < n; i++) {
+    int i = 0;
+    for (String presetName : windowPresets.keySet()) {
         float bx = startX + i * (bw + gap);
         if (mouseX > bx - bw/2 && mouseX < bx + bw/2
             && mouseY > y - bh/2 && mouseY < y + bh/2) {
-            gameSettings.setWindowPreset(i);
-            surface.setSize(windowPresets[i][0], windowPresets[i][1]);
+            gameSettings.setWindowPreset(presetName);
+            int[] dimensions = windowPresets.get(presetName)[0];
+            surface.setSize(dimensions[0], dimensions[1]);
             gameSettings.save();
         }
+        i++;
     }
 
     if (settingsReturnScreen != Screen.GAME && btnBackToMenu.clicked()) {
@@ -441,8 +483,8 @@ public void applyBrightness() {
     popStyle();
 }
 
-public float gearX() { return width * 0.5; }
-public float gearY() { return height * 0.70; }
+public float gearX() { return width * 0.92; }
+public float gearY() { return height * 0.88; }
 public float gearR() { return height * 0.04; }
 
 public void drawGearIconAtDefault() {
@@ -469,15 +511,54 @@ public void drawConfirmDialog() {
     fill(230);
     textAlign(CENTER, CENTER);
     textSize(height * 0.035);
-    String question = confirmAction == ConfirmAction.EXIT
-        ? "Выйти из игры?"
-        : "Выйти в главное меню?\nПрогресс забега будет потерян.";
-    text(question, width/2, height/2 - height * 0.05);
+    String question;
+    if (confirmAction == ConfirmAction.EXIT) {
+        question = "Вы действительно хотите выйти из игры?\nВесь прогресс будет сохранён.";
+    } else if (confirmAction == ConfirmAction.NEW_GAME) {
+        question = "Вы действительно хотите начать сначала?\nВесь полученный прогресс будет утерян.";
+    } else {
+        question = "Выйти в главное меню?\nПрогресс текущего забега будет потерян.";
+    }
+    textSize(height * 0.026);
+    text(question, width/2, height/2 - height * 0.05, width * 0.42, height * 0.13);
 
     btnConfirmYes.display();
     btnConfirmNo.display();
 }
 
+
+public void drawAchievementsScreen() {
+    background(12,14,22); drawTitle("ДОСТИЖЕНИЯ",0.18);
+    String[] names={"Остаться на станции","Уйти со станции","Достигнуть 250 м"};
+    String[] desc={"Выбрать концовку «Остаться»","Выбрать концовку «Уйти»","Преодолеть 250 метров"};
+    for(int i=0;i<3;i++){
+        float y=height*(0.34+i*0.13);
+        fill(progression.hasAchievement(i)?color(0,210,160):color(90,100,115));
+        rect(width/2,y,width*0.58,height*0.09,10);
+        fill(255); textSize(height*0.025);
+        text((progression.hasAchievement(i)?"Получено: ":"Не получено: ")+names[i]+" — "+desc[i],width/2,y);
+    }
+    btnBackToMenu.display();
+}
+public void drawShopItems() {
+    String[] names={"Стандартный","Бирюзовый","Фиолетовый","Золотой"};
+    int[] prices={0,100,250,500};
+    int[] cols={color(220),color(0,220,190),color(170,100,255),color(255,190,40)};
+    for(int i=0;i<4;i++){
+        float x=width*(0.20+i*0.20), y=height*0.53;
+        fill(cols[i]); circle(x,y,42);
+        fill(220); textSize(16);
+        String status=progression.isSkinOwned(i)?(progression.getSelectedSkin()==i?"Выбран":"Выбрать"):("Купить: "+prices[i]);
+        textSize(height * 0.022);
+        text(names[i],x,y+height*0.062); text(status,x,y+height*0.094);
+    }
+}
+public void drawLockedEndlessHint() {
+    if(!progression.isEndlessUnlocked()){
+        fill(255,170,100); textSize(height * 0.022);
+        text("Откроется после прохождения сюжета",width/2,height*0.59);
+    }
+}
 
 /** Экран короткой анимации извлечения данных перед выбором сюжетного исхода. */
 public void drawDataExtraction() {
@@ -533,7 +614,7 @@ public void drawEndingSelection() {
         fill(160);
         textSize(18);
         text("Сюжетный экран будет подключён отдельным обновлением.", logicalWidth() / 2, 395);
-        drawEndingOption(2, "В ГЛАВНОЕ МЕНЮ", 0.70);
+        drawEndingOption(2, "К ВЫБОРУ РЕЖИМА", 0.70);
     }
 }
 
@@ -581,6 +662,6 @@ public void handleEndingSelectionClick() {
 
     if (mx >= cx - 170 && mx <= cx + 170
         && my >= 0.70f * logicalHeight() - 31 && my <= 0.70f * logicalHeight() + 31) {
-        screen = Screen.MENU;
+        finishStory(selectedEnding);
     }
 }

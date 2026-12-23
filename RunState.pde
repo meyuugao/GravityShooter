@@ -1,28 +1,30 @@
 /** Изменяемое состояние текущего забега и источник данных для его представления. */
 class RunState {
-    // Пороги сюжетной прогрессии — настраиваются независимо от формул.
+    // Константы прогрессии
     public static final float STORY_LOCATION_SCORE = 180.0f; // Очки до перехода во вторую локацию.
     public static final float STORY_EXTRACTION_SCORE = 340.0f; // Очки до начала извлечения данных.
-
-    // Константы прогрессии
     private static final float BASE_WORLD_SPEED = 220; // Начальная скорость мира, пиксели/с.
-    private static final float DIFFICULTY_RAMP_START = 150; // Дистанция начала роста сложности в бесконечном режиме, м.
-    private static final float DIFFICULTY_RAMP_END = 1500; // Дистанция достижения максимальной сложности в бесконечном режиме, м.
+    private static final float DIFFICULTY_RAMP_START = 150; // Дистанция начала роста сложности, м.
+    private static final float DIFFICULTY_RAMP_END = 1500; // Дистанция достижения максимальной сложности, м.
     private static final float MAX_WORLD_SPEED = 480; // Максимальная скорость мира, пиксели/с.
     private static final float DISTANCE_SCORE_SCALE = 0.02f; // Коэффициент начисления очков за дистанцию.
     private static final float HIT_SLOWDOWN_TIME = 0.5f; // Длительность замедления после получения урона, с.
     private static final float HIT_SLOWDOWN_FACTOR = 0.55f; // Минимальная доля игрового времени при замедлении.
     private static final float COMBO_WINDOW = 2.5f; // Окно между убийствами для продолжения серии, с.
 
-    private final GameMode mode; // Режим, определяющий правила прогрессии.
-    private float distance;
-    private float score;
-    private float hitSlowTimer;
-    private float comboTimer;
-    private float difficulty;
-    private float worldSpeed;
-    private int combo;
-    private int killCount;
+    // Режим, определяющий правила прогрессии.
+    private final GameMode mode;
+
+    // Внутреннее состояние забега
+    private float distance; // Пройденная дистанция, м.
+    private float score; // Накопленные очки.
+    private float hitSlowTimer; // Оставшееся время замедления после урона, с.
+    private float comboTimer; // Оставшееся время для продолжения серии убийств, с.
+    private float timeSlowTimer; // Remaining time for the temporary world slowdown.
+    private float difficulty; // Текущий множитель сложности.
+    private float worldSpeed; // Текущая скорость движения мира, пиксели/с.
+    private int combo; // Текущая серия последовательных убийств.
+    private int killCount; // Общее количество уничтоженных противников.
 
     public RunState() {
         this(GameMode.ENDLESS);
@@ -38,6 +40,7 @@ class RunState {
         score = 0;
         hitSlowTimer = 0;
         comboTimer = 0;
+        timeSlowTimer = 0;
         difficulty = 1.0f;
         worldSpeed = BASE_WORLD_SPEED;
         combo = 0;
@@ -50,6 +53,7 @@ class RunState {
 
         hitSlowTimer = Math.max(0, hitSlowTimer - frameTime);
         comboTimer = Math.max(0, comboTimer - frameTime);
+        timeSlowTimer = Math.max(0, timeSlowTimer - frameTime);
         if (comboTimer == 0) combo = 0;
 
         float slowFactor = 1.0f;
@@ -60,9 +64,10 @@ class RunState {
         }
 
         float scaledFrameTime = frameTime * slowFactor;
-        float distanceDelta = worldSpeed * scaledFrameTime * DISTANCE_SCORE_SCALE;
+        float distanceDelta = getWorldSpeed() * scaledFrameTime * DISTANCE_SCORE_SCALE;
+        float oldDistance = distance;
         distance += distanceDelta;
-        score += distanceDelta;
+        score += scoreForDistance(oldDistance, distance, Math.min(3, 1 + combo));
 
         updateDifficulty();
         return scaledFrameTime;
@@ -71,7 +76,6 @@ class RunState {
     private void updateDifficulty() {
         float progress;
         if (mode == GameMode.STORY) {
-            // В сюжетном режиме сложность достигает максимума к финальному порогу.
             progress = constrain(score / STORY_EXTRACTION_SCORE, 0.0f, 1.0f);
         } else {
             progress = constrain(
@@ -96,13 +100,37 @@ class RunState {
         return mode == GameMode.ENDLESS || isSecondLocation();
     }
 
-    public GameMode getMode() { return mode; }
-    public void onPlayerDamaged() { hitSlowTimer = HIT_SLOWDOWN_TIME; }
+    public GameMode getMode() {
+        return mode;
+    }
+
+    public void onPlayerDamaged() {
+        hitSlowTimer = HIT_SLOWDOWN_TIME;
+        combo = Math.max(0, combo - 1);
+        comboTimer = combo > 0 ? COMBO_WINDOW : 0;
+    }
+
+    /** Начисляет очки за каждый пройденный метр с ростом базовой награды
+     * на 1 очко после каждой полной тысячи метров. */
+    private float scoreForDistance(float from, float to, int multiplier) {
+        float total = 0;
+        float cursor = from;
+        while (cursor < to) {
+            int thousandBand = (int)Math.floor(cursor / 1000.0f);
+            float nextBoundary = (thousandBand + 1) * 1000.0f;
+            float segmentEnd = Math.min(to, nextBoundary);
+            float pointsPerMeter = 1 + thousandBand;
+            total += (segmentEnd - cursor) * pointsPerMeter * multiplier;
+            cursor = segmentEnd;
+        }
+        return total;
+    }
 
     public void registerKill() {
-        combo = comboTimer > 0 ? combo + 1 : 1;
+        combo = comboTimer > 0 ? Math.min(2, combo + 1) : 1;
         comboTimer = COMBO_WINDOW;
         killCount++;
+        score += 5 * Math.min(3, 1 + combo);
     }
 
     public void resetCombo() {
@@ -115,5 +143,9 @@ class RunState {
     public int getCombo() { return combo; }
     public int getKillCount() { return killCount; }
     public float getDifficulty() { return difficulty; }
-    public float getWorldSpeed() { return worldSpeed; }
+    public float getWorldSpeed() { return worldSpeed * (timeSlowTimer > 0 ? 0.95f : 1.0f); }
+    public void activateTimeSlow() { timeSlowTimer = 5.0f; }
+    public float getTimeSlowRemaining() { return timeSlowTimer; }
+    public void clearTemporaryBuffs() { timeSlowTimer = 0; }
+
 }
