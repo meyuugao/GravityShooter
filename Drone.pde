@@ -30,7 +30,6 @@ class Drone extends Enemy {
     private final float driftSpeed; // Индивидуальная скорость сближения, пиксели/с.
     private final float anchorRadius; // Индивидуальный радиус горизонтальной зоны кружения, пиксели.
     private final float hoverGap; // Индивидуальное расстояние по вертикали до игрока, пиксели.
-    private final Animator deathAnimator; // Одноразовая анимация уничтожения дрона.
 
     // Внутреннее состояние движения
     private float baseY; // Сглаженная целевая высота, вокруг которой происходит покачивание, пиксели.

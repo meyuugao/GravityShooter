@@ -4,7 +4,7 @@ class World {
     public static final float CEILING_Y = 100; // Координата линии потолка, пиксели.
     public static final float FLOOR_Y = 500; // Координата линии пола, пиксели.
     private static final int ENEMY_CONTACT_DAMAGE = 1; // Урон игроку при касании противника, единицы здоровья.
-    private static final float DRONE_CONTACT_RADIUS = 24.0f; // Дополнительный радиус проверки касания дрона, пиксели.
+    private static final float ENEMY_CONTACT_RADIUS = 24.0f; // Дополнительный радиус проверки касания дрона, пиксели.
     private static final float PLAYER_BULLET_SPEED = 900; // Скорость снаряда игрока, пиксели/с.
     private static final float MIN_BULLET_TARGET_DISTANCE = 1.0f; // Минимальная длина вектора при расчёте направления снаряда, пиксели.
     public static final float PROP_MIN_INTERVAL = 0.7f; // Минимальный интервал появления декораций, с.
