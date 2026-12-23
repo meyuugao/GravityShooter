@@ -187,7 +187,6 @@ public void handleMenuClick() {
             if (action == ConfirmAction.NEW_GAME) {
                 progression.resetAll();
                 resetGame();
-                storyMode = false;
                 introActive = false;
                 screen = Screen.MENU;
             } else if (action == ConfirmAction.EXIT) {
