@@ -3,14 +3,17 @@ class World {
     // Константы геометрии и игровой логики
     public static final float CEILING_Y = 100; // Координата линии потолка, пиксели.
     public static final float FLOOR_Y = 500; // Координата линии пола, пиксели.
-    private static final int DRONE_CONTACT_DAMAGE = 1; // Урон игроку при касании дрона, единицы здоровья.
+    private static final int ENEMY_CONTACT_DAMAGE = 1; // Урон игроку при касании противника, единицы здоровья.
     private static final float DRONE_CONTACT_RADIUS = 24.0f; // Дополнительный радиус проверки касания дрона, пиксели.
     private static final float PLAYER_BULLET_SPEED = 900; // Скорость снаряда игрока, пиксели/с.
     private static final float MIN_BULLET_TARGET_DISTANCE = 1.0f; // Минимальная длина вектора при расчёте направления снаряда, пиксели.
     public static final float PROP_MIN_INTERVAL = 0.7f; // Минимальный интервал появления декораций, с.
     public static final float PROP_MAX_INTERVAL = 2.8f; // Максимальный интервал появления декораций, с.
     public static final float SPAWN_MIN_INTERVAL = 5.0f; // Минимальный интервал появления дронов, с.
-    public static final float SPAWN_MAX_INTERVAL = 8.0f; // Максимальный интервал появления дронов, с.
+    public static final float SPAWN_MAX_INTERVAL = 8.0f; // Максимальный интервал появления обычных дронов, с.
+    public static final float RAMMING_SPAWN_MIN_INTERVAL = 3.0f; // Минимальный интервал после появления таранящего дрона, с.
+    public static final float RAMMING_SPAWN_MAX_INTERVAL = 5.0f; // Максимальный интервал после появления таранящего дрона, с.
+    private static final float RAMMING_DRONE_CHANCE = 0.25f; // Вероятность появления таранящего дрона при очередном спавне.
     public static final float SPAWN_OFFSET_X = 40; // Смещение новых объектов за правую границу экрана, пиксели.
     public static final float SPAWN_MARGIN_Y = 60; // Вертикальный отступ точки появления дрона от пола и потолка, пиксели.
     public static final float OBSTACLE_MIN_INTERVAL = 2.0f; // Минимальный интервал появления препятствий, с.
@@ -94,9 +97,14 @@ class World {
         spawnTimer -= deltaTime;
 
         if (spawnTimer <= 0) { //Пора заспавнить нового дрона
-            spawnDrone();
-
-            spawnTimer = app.random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
+            boolean ramming = app.random(1) < RAMMING_DRONE_CHANCE;
+            if (ramming) {
+                spawnRammingDrone();
+                spawnTimer = app.random(RAMMING_SPAWN_MIN_INTERVAL, RAMMING_SPAWN_MAX_INTERVAL);
+            } else {
+                spawnDrone();
+                spawnTimer = app.random(SPAWN_MIN_INTERVAL, SPAWN_MAX_INTERVAL);
+            }
         }
 
         obstacleTimer -= deltaTime;
@@ -143,11 +151,16 @@ class World {
         }
     }
 
-    private void spawnDrone() { //Создание дрона за правым краем экрана
+    private void spawnDrone() { //Создание обычного дрона за правым краем экрана
         float x = ((GravityShooter) app).logicalWidth() + SPAWN_OFFSET_X;
         float y = app.random(CEILING_Y + SPAWN_MARGIN_Y, FLOOR_Y - SPAWN_MARGIN_Y);
-
         entities.add(new Drone(app, x, y, player, runState, this, assets.getDroneFrames(), assets.getDroneDeathFrames()));
+    }
+
+    private void spawnRammingDrone() { //Создание таранящего дрона за правым краем экрана
+        float x = ((GravityShooter) app).logicalWidth() + SPAWN_OFFSET_X;
+        float y = app.random(CEILING_Y + SPAWN_MARGIN_Y, FLOOR_Y - SPAWN_MARGIN_Y);
+        entities.add(new RammingDrone(app, x, y, player, assets.getDroneFrames(), assets.getDroneDeathFrames()));
     }
 
     private void spawnObstacle() { //Процедурная генерация стены: приклеена к полу или потолку
@@ -199,7 +212,7 @@ class World {
         pendingEntities.clear();
     }
 
-    private void onEnemyKilled(Entity e) { //Единый контракт убийства врага: взрыв + звук + счёт. Вызывать после takeDamage при переходе в DYING
+    private void onEnemyKilled(Enemy e) { //Единый контракт убийства врага: взрыв + звук + счёт. Вызывать после takeDamage при переходе в DYING
         addExplosion(new Explosion(app, e.x, e.y, assets.getExplosionFrames())); //Взрыв через очередь: entities нельзя менять во время обхода
         audio.playExplosion();
         runState.registerKill();
@@ -221,12 +234,13 @@ class World {
 
             if (b.owner == BulletOwner.PLAYER) { //Пуля игрока: первый задетый дрон (труп не считается)
                 for (Entity t : entities) {
-                    if (!(t instanceof Drone) || !t.participatesInWorld()) continue;
+                    if (!(t instanceof Enemy) || !t.participatesInWorld()) continue;
 
                     if (dist(b.x, b.y, t.x, t.y) <= t.radius + b.radius) {
-                        t.takeDamage(1);
+                        Enemy enemy = (Enemy) t;
+                        enemy.takeDamage(1);
 
-                        if (!t.participatesInWorld()) onEnemyKilled(t);
+                        if (!enemy.participatesInWorld()) onEnemyKilled(enemy);
 
                         b.despawn();
                         break;
@@ -256,11 +270,11 @@ class World {
         }
 
         for (Entity entity : entities) {
-            if (!(entity instanceof Drone) || !entity.participatesInWorld()) continue;
+            if (!(entity instanceof Enemy) || !entity.participatesInWorld()) continue;
 
             if (dist(player.getX(), player.getY(), entity.x, entity.y)
                 <= entity.radius + World.DRONE_CONTACT_RADIUS) {
-                if (player.takeDamage(DRONE_CONTACT_DAMAGE)) {
+                if (player.takeDamage(ENEMY_CONTACT_DAMAGE)) {
                     runState.onPlayerDamaged();
                     return;
                 }

@@ -1,5 +1,5 @@
 /** Противник, который перемещается относительно игрока, удерживает высоту и периодически стреляет. */
-class Drone extends MovingEntity {
+class Drone extends Enemy {
     // Константы движения и поведения
     public static final float MIN_DRIFT_SPEED = 160; // Минимальная скорость сближения с игроком, пиксели/с.
     public static final float MAX_DRIFT_SPEED = 280; // Максимальная скорость сближения с игроком, пиксели/с.
@@ -19,7 +19,6 @@ class Drone extends MovingEntity {
     private static final float MAX_BOB_AMPLITUDE = 24; // Максимальная амплитуда вертикального покачивания, пиксели.
     private static final float MIN_BOB_SPEED = 2.5f; // Минимальная угловая скорость фазы покачивания, рад/с.
     private static final float MAX_BOB_SPEED = 6.0f; // Максимальная угловая скорость фазы покачивания, рад/с.
-    private static final float DYING_FALL_SPEED = 150; // Скорость падения дрона после уничтожения, пиксели/с.
     private static final float BOUNDARY_MARGIN = 30; // Отступ допустимой высоты от пола и потолка, пиксели.
 
     // Внешние зависимости
@@ -33,9 +32,6 @@ class Drone extends MovingEntity {
     private final float hoverGap; // Индивидуальное расстояние по вертикали до игрока, пиксели.
     private final Animator deathAnimator; // Одноразовая анимация уничтожения дрона.
 
-    // Внутренние ресурсы и состояние анимации
-    private Animator animator; // Текущая анимация движения или уничтожения.
-
     // Внутреннее состояние движения
     private float baseY; // Сглаженная целевая высота, вокруг которой происходит покачивание, пиксели.
     private float bobAmplitude; // Текущая амплитуда вертикального покачивания, пиксели.
@@ -45,7 +41,7 @@ class Drone extends MovingEntity {
     private float fireTimer; // Время до следующего выстрела, с.
 
     public Drone(PApplet app, float x, float y, Player player, RunState runState, World world, PImage[] droneFrames, PImage[] droneDeathFrames) {
-        super(app, x, y, 12, 1, 0, 0);
+        super(app, x, y, 12, 1, 0, 0, droneFrames, droneDeathFrames);
         this.player = player;
         this.runState = runState;
         this.world = world;
@@ -61,22 +57,7 @@ class Drone extends MovingEntity {
         randomizeMovement();
 
         turnTimer = app.random(MIN_TURN_INTERVAL, MAX_TURN_INTERVAL);
-        if (droneFrames != null) {
-            animator = new Animator(app, droneFrames, 100);
-        }
-        deathAnimator = droneDeathFrames == null ? null : new Animator(app, droneDeathFrames, 80, false);
     }
-    @Override
-    protected void onDying() {
-        if (deathAnimator == null) {
-            finishDying();
-            return;
-        }
-
-        animator = deathAnimator;
-        animator.reset();
-    }
-
     /** Случайно задаёт горизонтальное рысканье и параметры синусоидального покачивания. */
     private void randomizeMovement() {
         vx = app.random(-WOBBLE_MAX, WOBBLE_MAX);
@@ -85,17 +66,7 @@ class Drone extends MovingEntity {
     }
 
     public void update(float deltaTime) {
-        if (state == EntityState.DEAD) return;
-
-        if (state == EntityState.DYING) {
-            animator.update();
-            y += DYING_FALL_SPEED * deltaTime;
-
-            if (animator.isFinished()) finishDying();
-            return;
-        }
-
-        if (animator != null) animator.update();
+        if (updateDeath(deltaTime)) return;
 
         // По истечении интервала меняется скорость рысканья и параметры вертикальной волны, чтобы траектория не повторялась.
         turnTimer -= deltaTime;
@@ -144,41 +115,4 @@ class Drone extends MovingEntity {
         world.fireBullet(x, y, player.getX(), player.getY(), speed, BulletOwner.ENEMY);
     }
 
-    public void render() {
-        app.noStroke();
-
-        if (animator != null && animator.getCurrentFrame() != null) {
-            app.pushMatrix();
-            app.translate(x, y);
-            app.imageMode(PConstants.CENTER);
-
-            // Если дрон сейчас умирает, включаем эффект растворения
-            if (state == EntityState.DYING) {
-                float progress = 0;
-                // Вычисляем прогресс от 0.0 (начало) до 1.0 (конец)
-                if (deathAnimator != null && deathAnimator.getFrameCount() > 1) {
-                    progress = (float) deathAnimator.getFrameIndex() / (deathAnimator.getFrameCount() - 1);
-                } else {
-                    progress = 1.0; // Если кадр всего один, сразу исчезает
-                }
-
-                // Переводим прогресс в альфа-канал: 255 -> 0
-                float alpha = 255 * (1.0 - progress);
-
-                // Накладываем прозрачность (Белый цвет, заданная альфа)
-                app.tint(255, alpha);
-            }
-
-            app.image(animator.getCurrentFrame(), 0, 0, radius * 4, radius * 4);
-
-            // ВАЖНО: Сбрасываем прозрачность, чтобы следующие объекты рисовались нормально
-            app.noTint();
-
-            app.popMatrix();
-        } else {
-            // Запасной вариант, если спрайт не загрузился
-            app.fill(255, 90, 90);
-            app.ellipse(x, y, radius * 2, radius * 2);
-        }
-    }
 }
