@@ -11,6 +11,12 @@ class World {
     private static final float RAMMING_DRONE_CHANCE = 0.25f;
     private static final float ORB_MIN_INTERVAL = 4.5f;
     private static final float ORB_MAX_INTERVAL = 6.5f;
+    private static final float ORB_CROUCH_RADIUS = 42.0f;
+    private static final float ORB_JUMP_RADIUS = 28.0f;
+    private static final float ORB_CROUCH_CENTER_OFFSET = 83.0f;
+    private static final float ORB_SPAWN_CLEARANCE = 28.0f;
+    private static final float ORB_SPAWN_RETRY_INTERVAL = 0.65f;
+    private static final int ORB_SPAWN_ATTEMPTS = 16;
     private static final float PLAYER_BULLET_SPEED = 900; // Скорость снаряда игрока, пиксели/с.
     private static final float MIN_BULLET_TARGET_DISTANCE = 1.0f; // Минимальная длина вектора при расчёте направления снаряда, пиксели.
     private static final int STAR_COUNT = 80;
@@ -141,20 +147,20 @@ class World {
             orbTimer = nextOrbInterval();
         }
 
+        // Стены создаются раньше шаров, чтобы проверка учитывала и спавн на этом шаге.
+        obstacleTimer -= deltaTime;
+        if (obstacleTimer <= 0) {
+            spawnObstacle();
+            obstacleTimer = app.random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
+        }
+
         if (advancedContentActive) {
             orbTimer -= deltaTime;
             if (orbTimer <= 0) {
-                spawnElectricalOrb();
-                orbTimer = nextOrbInterval();
+                orbTimer = spawnElectricalOrb()
+                    ? nextOrbInterval()
+                    : ORB_SPAWN_RETRY_INTERVAL;
             }
-        }
-
-        obstacleTimer -= deltaTime;
-
-        if (obstacleTimer <= 0) { //Пора сгенерировать новую стену
-            spawnObstacle();
-
-            obstacleTimer = app.random(OBSTACLE_MIN_INTERVAL, OBSTACLE_MAX_INTERVAL);
         }
 
         for (Entity e : entities) {
@@ -276,16 +282,63 @@ class World {
             assets.getDroneFrames(), assets.getDroneDeathFrames()));
     }
 
-    /** Создаёт электрический шар, требующий прыжка или приседания с учётом текущей гравитации. */
-    private void spawnElectricalOrb() {
-        float x = app.logicalWidth() + SPAWN_OFFSET_X;
-        boolean atGravitySide = app.random(1) < 0.5f;
-        float gravitySign = player.getGravityDirection() == Direction.DOWN ? 1.0f : -1.0f;
-        float groundedY = player.getGravityDirection() == Direction.DOWN
-            ? FLOOR_Y - Player.STANDING_HEIGHT / 2
-            : CEILING_Y + Player.STANDING_HEIGHT / 2;
-        float y = groundedY + gravitySign * (atGravitySide ? 30.0f : -28.0f);
-        entities.add(new ElectricalOrb(app, x, y, runState));
+    /**
+     * Создаёт одно из двух электрических препятствий.
+     * Шар у головы требует присесть и перекрывает траекторию прыжка;
+     * шар у опорной поверхности требует только прыжка.
+     */
+    private boolean spawnElectricalOrb() {
+        boolean crouchRequired = app.random(1) < 0.5f;
+        boolean gravityDown = player.getGravityDirection() == Direction.DOWN;
+        float gravitySign = gravityDown ? 1.0f : -1.0f;
+        float supportY = gravityDown ? FLOOR_Y : CEILING_Y;
+
+        // Четыре фиксированные позиции: 417/500 при гравитации вниз,
+        // зеркальные 183/100 при гравитации вверх.
+        float y = crouchRequired
+            ? supportY - gravitySign * ORB_CROUCH_CENTER_OFFSET
+            : supportY;
+        float radius = crouchRequired ? ORB_CROUCH_RADIUS : ORB_JUMP_RADIUS;
+        float baseX = app.logicalWidth() + SPAWN_OFFSET_X;
+
+        for (int attempt = 0; attempt < ORB_SPAWN_ATTEMPTS; attempt++) {
+            float x = baseX + app.random(-SPHERE_X_RADIUS, SPHERE_X_RADIUS);
+            if (!isOrbSpawnPositionFree(x, y, radius)) continue;
+
+            entities.add(new ElectricalOrb(app, x, y, runState, radius));
+            return true;
+        }
+        return false;
+    }
+
+    /** Не допускает пересечения шара со стеной, другой молнией или гравитационной сферой. */
+    private boolean isOrbSpawnPositionFree(float x, float y, float radius) {
+        float safeRadius = radius + ORB_SPAWN_CLEARANCE;
+
+        for (Obstacle obstacle : obstacles) {
+            float left = obstacle.x - obstacle.w / 2;
+            float right = obstacle.x + obstacle.w / 2;
+            float top = obstacle.y - obstacle.h / 2;
+            float bottom = obstacle.y + obstacle.h / 2;
+
+            float closestX = constrain(x, left, right);
+            float closestY = constrain(y, top, bottom);
+            float dx = x - closestX;
+            float dy = y - closestY;
+            if (dx * dx + dy * dy < safeRadius * safeRadius) return false;
+        }
+
+        for (Entity entity : entities) {
+            if (!entity.participatesInWorld()) continue;
+            if (!(entity instanceof ElectricalOrb) && !(entity instanceof GravitySphere)) continue;
+
+            float minimumDistance = radius + entity.radius + ORB_SPAWN_CLEARANCE;
+            float dx = x - entity.x;
+            float dy = y - entity.y;
+            if (dx * dx + dy * dy < minimumDistance * minimumDistance) return false;
+        }
+
+        return true;
     }
 
     /** Сокращает интервал спавна противников по мере роста сложности. */
@@ -543,7 +596,7 @@ class World {
             app.fill(220, 155, 255, 180);
             app.textAlign(PConstants.RIGHT, PConstants.TOP);
             app.textSize(18);
-            app.text("SECTOR 02", app.logicalWidth() - 28, CEILING_Y + 16);
+            app.text("SECTOR 02", app.logicalWidth() - 28, FLOOR_Y + 24);
         }
     }
 

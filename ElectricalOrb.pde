@@ -3,13 +3,15 @@
  * определяет, нужно ли игроку прыгнуть или пригнуться.
  */
 class ElectricalOrb extends Entity {
-    private static final float GLOW_SIZE = 3.8f;
+    private static final float GLOW_DIAMETER_FACTOR = 2.8f;
+    private static final float INNER_GLOW_DIAMETER_FACTOR = 2.2f;
     private static final float OFFSCREEN_MARGIN = 40;
     private final RunState runState;
     private float phase;
 
-    public ElectricalOrb(PApplet app, float x, float y, RunState runState) {
-        super(app, x, y, 12, 1);
+    public ElectricalOrb(PApplet app, float x, float y, RunState runState, float radius) {
+        super(app, x, y, radius, 1);
+        if (radius <= 0) throw new IllegalArgumentException("Orb radius must be positive");
         this.runState = runState;
         phase = app.random(PConstants.TWO_PI);
     }
@@ -41,20 +43,20 @@ class ElectricalOrb extends Entity {
         float pulse = 0.88f + 0.12f * sin(phase);
         app.noStroke();
         app.fill(80, 190, 255, 35);
-        app.circle(x, y, radius * GLOW_SIZE * pulse);
+        app.circle(x, y, radius * GLOW_DIAMETER_FACTOR * pulse);
         app.fill(90, 210, 255, 95);
-        app.circle(x, y, radius * 2.1f * pulse);
+        app.circle(x, y, radius * INNER_GLOW_DIAMETER_FACTOR * pulse);
         app.fill(215, 250, 255);
-        app.circle(x, y, radius * 0.9f);
+        app.circle(x, y, radius * 2.0f);
 
-        app.stroke(180, 245, 255, 220);
-        app.strokeWeight(2.5f);
+        app.stroke(180, 245, 255, 230);
+        app.strokeWeight(Math.max(2.2f, radius * 0.07f));
         app.noFill();
         app.beginShape();
-        app.vertex(x - 8, y - 15);
-        app.vertex(x + 1, y - 4);
-        app.vertex(x - 4, y + 2);
-        app.vertex(x + 8, y + 15);
+        app.vertex(x - radius * 0.24f, y - radius * 0.62f);
+        app.vertex(x + radius * 0.06f, y - radius * 0.18f);
+        app.vertex(x - radius * 0.12f, y + radius * 0.06f);
+        app.vertex(x + radius * 0.24f, y + radius * 0.62f);
         app.endShape();
         app.noStroke();
     }
