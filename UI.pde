@@ -146,7 +146,7 @@ public void drawSettingsScreen() {
 
     fill(200);
     textSize(height * 0.028);
-    text("Размер окна: " + gameSettings.getWindowPreset(), cx, y);
+    text("Размер окна: " + gameSettings.getWindowPreset().label, cx, y);
     y += rowH * 0.7;
 
     drawPresetButtons(cx, y);
@@ -353,7 +353,7 @@ public void drawPresetButtons(float cx, float y) {
             && mouseY > y - bh/2 && mouseY < y + bh/2;
 
         noStroke();
-        fill(presetName.equals(gameSettings.getWindowPreset()) ? color(0, 200, 170) : (hov ? color(60, 80, 110) : color(30, 40, 60)));
+        fill(presetName.equals(gameSettings.getWindowPreset().label) ? color(0, 200, 170) : (hov ? color(60, 80, 110) : color(30, 40, 60)));
         rect(bx, y, bw, bh, 8);
         stroke(0, 255, 200, 160);
         strokeWeight(2);
@@ -423,7 +423,7 @@ public void handleSettingsClick() {
         float bx = startX + i * (bw + gap);
         if (mouseX > bx - bw/2 && mouseX < bx + bw/2
             && mouseY > y - bh/2 && mouseY < y + bh/2) {
-            gameSettings.setWindowPreset(presetName);
+            gameSettings.setWindowPreset(GameSettings.WindowPreset.fromLabel(presetName));
             int[] dimensions = windowPresets.get(presetName)[0];
             surface.setSize(dimensions[0], dimensions[1]);
             gameSettings.save();
