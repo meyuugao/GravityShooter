@@ -6,7 +6,7 @@ public enum GameSettings {
     private static final String FILE_NAME = "data/settings.json";
     private static final float DEFAULT_BRIGHTNESS = 1.0f;
     private static final float DEFAULT_VOLUME = 0.7f;
-    private static final int DEFAULT_WINDOW_PRESET = 0;
+    private static final String DEFAULT_WINDOW_PRESET = "1280×720";
     private static final int DEFAULT_FRAME_RATE = 60;
 
     // Внешние зависимости
@@ -15,7 +15,7 @@ public enum GameSettings {
     // Внутреннее изменяемое состояние настроек
     private float brightness = DEFAULT_BRIGHTNESS;
     private float volume = DEFAULT_VOLUME;
-    private int windowPreset = DEFAULT_WINDOW_PRESET;
+    private String windowPreset = DEFAULT_WINDOW_PRESET;
     private int frameRate = DEFAULT_FRAME_RATE;
 
     public void initialize(PApplet app) {
@@ -23,7 +23,11 @@ public enum GameSettings {
             throw new IllegalArgumentException("PApplet must not be null");
         }
 
-        // Привязываем настройки к текущему экземпляру игры.
+        if (this.app != null) {
+            throw new IllegalStateException("GameSettings has already been initialized");
+        }
+
+        // Инициализация разрешена только один раз за жизненный цикл приложения.
         this.app = app;
     }
 
@@ -37,7 +41,7 @@ public enum GameSettings {
 
         setBrightness(data.getFloat("brightness", DEFAULT_BRIGHTNESS));
         setVolume(data.getFloat("volume", DEFAULT_VOLUME));
-        setWindowPreset(data.getInt("windowPreset", DEFAULT_WINDOW_PRESET));
+        setWindowPreset(data.getString("windowPreset", DEFAULT_WINDOW_PRESET));
         setFrameRate(data.getInt("frameRate", DEFAULT_FRAME_RATE));
     }
 
@@ -46,7 +50,7 @@ public enum GameSettings {
         JSONObject data = new JSONObject();
         data.setFloat("brightness", brightness);
         data.setFloat("volume", volume);
-        data.setInt("windowPreset", windowPreset);
+        data.setString("windowPreset", windowPreset);
         data.setInt("frameRate", frameRate);
         app.saveJSONObject(data, FILE_NAME);
     }
@@ -72,7 +76,7 @@ public enum GameSettings {
         return volume;
     }
 
-    public int getWindowPreset() {
+    public String getWindowPreset() {
         return windowPreset;
     }
 
@@ -88,8 +92,12 @@ public enum GameSettings {
         volume = clamp(value, 0, 1, DEFAULT_VOLUME);
     }
 
-    public void setWindowPreset(int value) {
-        windowPreset = Math.max(0, Math.min(4, value));
+    public void setWindowPreset(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            windowPreset = DEFAULT_WINDOW_PRESET;
+            return;
+        }
+        windowPreset = value;
     }
 
     public void setFrameRate(int value) {
