@@ -81,11 +81,12 @@ public void setup() {
 
     frameRate(gameSettings.getFrameRate());
     
-    int[] windowDimensions = windowPresets.get(gameSettings.getWindowPreset())[0];
-    if (windowDimensions == null) {
-        windowDimensions = windowPresets.get("1280×720")[0];
+    int[][] presetDimensions = windowPresets.get(gameSettings.getWindowPreset());
+    if (presetDimensions == null) {
         gameSettings.setWindowPreset("1280×720");
+        presetDimensions = windowPresets.get("1280×720");
     }
+    int[] windowDimensions = presetDimensions[0];
     int windowW = windowDimensions[0];
     int windowH = windowDimensions[1];
 
