@@ -583,49 +583,74 @@ public void drawDataExtraction() {
     text("Синхронизация архива", logicalWidth() / 2, logicalHeight() / 2 + 65);
 }
 
-/** Функциональная заглушка будущего экрана выбора концовки. */
+/** Экран выбора сюжетного исхода после извлечения данных. */
 public void drawEndingSelection() {
     background(7, 11, 20);
     fill(0, 255, 200);
     textAlign(CENTER, CENTER);
-    textSize(48);
-    text("АРХИВ ВОССТАНОВЛЕН", logicalWidth() / 2, 130);
-    stroke(0, 255, 200, 120);
-    strokeWeight(2);
-    line(logicalWidth() * 0.25f, 170, logicalWidth() * 0.75f, 170);
-    noStroke();
+    textSize(46);
+    text("АРХИВ ВОССТАНОВЛЕН", logicalWidth() / 2, 125);
 
     fill(190);
-    textAlign(CENTER, CENTER);
     textSize(22);
-    text("Выбор концовки — временная заглушка", logicalWidth() / 2, 235);
+    text("Как поступит бегун?", logicalWidth() / 2, 205);
 
-    if (selectedEnding < 0) {
-        drawEndingOption(0, "КОНЦОВКА A", 0.38);
-        drawEndingOption(1, "КОНЦОВКА B", 0.52);
-        fill(130);
-        textSize(16);
-        text("Нажмите на вариант, чтобы зафиксировать выбор", logicalWidth() / 2, 465);
-    } else {
-        fill(0, 255, 200);
-        textSize(28);
-        text("Выбрана: " + (selectedEnding == 0 ? "КОНЦОВКА A" : "КОНЦОВКА B"),
-            logicalWidth() / 2, 350);
-        fill(160);
-        textSize(18);
-        text("Сюжетный экран будет подключён отдельным обновлением.", logicalWidth() / 2, 395);
-        drawEndingOption(2, "К ВЫБОРУ РЕЖИМА", 0.70);
-    }
+    drawStoryActionButton(logicalWidth() / 2, 310, 620, 72, "ОСТАТЬСЯ НА СТАНЦИИ");
+    drawStoryActionButton(logicalWidth() / 2, 420, 620, 72, "ПОКИНУТЬ СТАНЦИЮ");
+
+    fill(130);
+    textSize(16);
+    text("Выбранный исход повлияет на концовку истории.", logicalWidth() / 2, 520);
 }
 
-/** Рисует вариант выбора концовки или кнопку выхода из заглушки. */
-private void drawEndingOption(int option, String label, float yFraction) {
-    float cx = logicalWidth() / 2;
-    float cy = logicalHeight() * yFraction;
-    float w = option == 2 ? 340 : 420;
-    float h = 62;
-    boolean hover = logicalMouseX() >= cx - w / 2 && logicalMouseX() <= cx + w / 2
-        && logicalMouseY() >= cy - h / 2 && logicalMouseY() <= cy + h / 2;
+/** Предлагает посмотреть концовку или сразу перейти к бесконечному режиму. */
+public void drawPostStoryChoice() {
+    background(7, 11, 20);
+    fill(0, 255, 200);
+    textAlign(CENTER, CENTER);
+    textSize(48);
+    text("ИСТОРИЯ ЗАВЕРШЕНА", logicalWidth() / 2, 135);
+
+    fill(210);
+    textSize(23);
+    text("Что будете делать дальше?", logicalWidth() / 2, 220);
+
+    drawStoryActionButton(logicalWidth() / 2, 335, 620, 76, "ПОСМОТРЕТЬ КОНЦОВОЧКУ");
+    drawStoryActionButton(logicalWidth() / 2, 450, 620, 76, "ПРОДОЛЖИТЬ В БЕСКОНЕЧНОМ РЕЖИМЕ");
+}
+
+/** Показывает выбранный сюжетный исход; после просмотра доступен бесконечный режим. */
+public void drawStoryEndingView() {
+    background(5, 9, 18);
+    fill(0, 255, 200);
+    textAlign(CENTER, CENTER);
+    textSize(46);
+    text("КОНЕЦ ИСТОРИИ", logicalWidth() / 2, 145);
+
+    fill(255, 220, 150);
+    textSize(25);
+    String endingTitle = selectedEnding == 0
+        ? "ОСТАТЬСЯ НА СТАНЦИИ"
+        : "ПОКИНУТЬ СТАНЦИЮ";
+    text(endingTitle, logicalWidth() / 2, 230);
+
+    fill(215);
+    textSize(23);
+    textLeading(34);
+    String endingText = selectedEnding == 0
+        ? "Бегун принимает условия корпорации. Станция продолжает работать, а долг превращает каждый новый забег в ещё одну смену."
+        : "Бегун отказывается от условий корпорации и покидает станцию. Впереди неизвестность — но теперь решение принадлежит ему.";
+    text(endingText, logicalWidth() / 2, 300, 880, 140);
+
+    drawStoryActionButton(logicalWidth() / 2, 520, 620, 76, "ПРОДОЛЖИТЬ В БЕСКОНЕЧНОМ РЕЖИМЕ");
+}
+
+/** Рисует кнопку сюжетного экрана в логических координатах. */
+private void drawStoryActionButton(float cx, float cy, float w, float h, String label) {
+    float mx = logicalMouseX();
+    float my = logicalMouseY();
+    boolean hover = mx >= cx - w / 2 && mx <= cx + w / 2
+        && my >= cy - h / 2 && my <= cy + h / 2;
 
     noStroke();
     fill(hover ? color(0, 180, 155) : color(28, 42, 58));
@@ -641,7 +666,12 @@ private void drawEndingOption(int option, String label, float yFraction) {
     text(label, cx, cy);
 }
 
-/** Обрабатывает выбор заглушки и возврат в меню. */
+private boolean isInsideStoryButton(float mx, float my, float cx, float cy, float w, float h) {
+    return mx >= cx - w / 2 && mx <= cx + w / 2
+        && my >= cy - h / 2 && my <= cy + h / 2;
+}
+
+/** Обрабатывает выбор сюжетного исхода. */
 public void handleEndingSelectionClick() {
     if (mouseButton != LEFT) return;
 
@@ -649,19 +679,32 @@ public void handleEndingSelectionClick() {
     float my = logicalMouseY();
     float cx = logicalWidth() / 2;
 
-    if (selectedEnding < 0) {
-        if (mx >= cx - 210 && mx <= cx + 210 && my >= 0.38f * logicalHeight() - 31
-            && my <= 0.38f * logicalHeight() + 31) {
-            selectedEnding = 0;
-        } else if (mx >= cx - 210 && mx <= cx + 210 && my >= 0.52f * logicalHeight() - 31
-            && my <= 0.52f * logicalHeight() + 31) {
-            selectedEnding = 1;
-        }
-        return;
-    }
+    if (isInsideStoryButton(mx, my, cx, 310, 620, 72)) finishStory(0);
+    else if (isInsideStoryButton(mx, my, cx, 420, 620, 72)) finishStory(1);
+}
 
-    if (mx >= cx - 170 && mx <= cx + 170
-        && my >= 0.70f * logicalHeight() - 31 && my <= 0.70f * logicalHeight() + 31) {
-        finishStory(selectedEnding);
+/** Обрабатывает выбор между просмотром концовки и бесконечным режимом. */
+public void handlePostStoryChoiceClick() {
+    if (mouseButton != LEFT) return;
+
+    float mx = logicalMouseX();
+    float my = logicalMouseY();
+    float cx = logicalWidth() / 2;
+
+    if (isInsideStoryButton(mx, my, cx, 335, 620, 76)) {
+        gamePhase = GamePhase.ENDING_VIEW;
+    } else if (isInsideStoryButton(mx, my, cx, 450, 620, 76)) {
+        startEndless();
+    }
+}
+
+/** После просмотра концовки запускает бесконечный режим. */
+public void handleStoryEndingViewClick() {
+    if (mouseButton != LEFT) return;
+
+    float mx = logicalMouseX();
+    float my = logicalMouseY();
+    if (isInsideStoryButton(mx, my, logicalWidth() / 2, 520, 620, 76)) {
+        startEndless();
     }
 }
