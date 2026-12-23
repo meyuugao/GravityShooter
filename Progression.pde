@@ -8,12 +8,13 @@ class Progression {
         // TODO: Реализовать хранение и загрузку прогресса.
     }
 
+    public void save() { }
     public int getCoins() { return 0; }
     public float getEndlessBest() { return 0; }
     public int getCompletedRuns() { return 0; }
     public boolean isEndlessUnlocked() { return false; }
     public int getSelectedSkin() { return 0; }
-    public int getSkinColor() { return color(220, 230, 240); }
+    public int getSkinColor() { return 0xFFDCE6F0; }
     public boolean isSkinOwned(int id) { return false; }
     public boolean hasAchievement(int id) { return false; }
     public boolean award(int id) { return false; }
