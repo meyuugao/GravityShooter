@@ -273,7 +273,7 @@ class World {
             if (!(entity instanceof Enemy) || !entity.participatesInWorld()) continue;
 
             if (dist(player.getX(), player.getY(), entity.x, entity.y)
-                <= entity.radius + World.DRONE_CONTACT_RADIUS) {
+                <= entity.radius + World.ENEMY_CONTACT_RADIUS) {
                 if (player.takeDamage(ENEMY_CONTACT_DAMAGE)) {
                     runState.onPlayerDamaged();
                     return;
