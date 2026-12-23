@@ -139,6 +139,8 @@ public void draw() {
 
     if (frameTime > MAX_FRAMETIME) frameTime = MAX_FRAMETIME;
 
+    audio.setMusicTrack(desiredMusicTrack());
+
     if (screen != Screen.GAME) {
         drawCurrentScreen();
         drawAchievementPopup();
@@ -253,6 +255,12 @@ public void draw() {
     drawAchievementPopup();
 
     applyBrightness();
+}
+
+/** Выбирает музыку меню или активного игрового забега. */
+private MusicTrack desiredMusicTrack() {
+    boolean inGame = (screen == Screen.GAME) && (gamePhase == GamePhase.RUNNING);
+    return inGame ? MusicTrack.GAME : MusicTrack.MENU;
 }
 
 /** Отрисовывает текущий экран вне игрового процесса. */
