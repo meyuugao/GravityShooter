@@ -25,6 +25,7 @@ class Obstacle {
         animator = obstacleFrames == null ? null : new Animator(app, obstacleFrames, 60);
     }
 
+    /** Перемещает препятствие вместе с игровым миром. */
     public void update(float deltaTime) {
         x -= runState.getWorldSpeed() * deltaTime; //Стена едет влево вместе с миром
         if (animator != null) {
@@ -32,6 +33,7 @@ class Obstacle {
         }
     }
 
+    /** Проверяет пересечение прямоугольников препятствия и игрока. */
     public boolean overlaps(Player p) { //Наложение прямоугольника стены и прямоугольника игрока
         float px = p.getX() - Player.BODY_WIDTH / 2;
         float py = p.getY() - p.bodyHeight() / 2;
@@ -40,10 +42,12 @@ class Obstacle {
             && py < y + h / 2 && py + p.bodyHeight() > y - h / 2;
     }
 
+    /** Проверяет, полностью ли препятствие покинуло игровую область. */
     public boolean isOffScreen() { //Стена полностью уехала за левый край
         return x + w / 2 < 0;
     }
 
+    /** Отрисовывает препятствие и его анимацию. */
     public void render() {
         if (animator != null && animator.getCurrentFrame() != null) {
             app.noStroke();
