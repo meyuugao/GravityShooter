@@ -15,12 +15,14 @@ class GameAssets {
     private final PImage[] propSprites; // Изображения декоративных объектов.
     private final PImage playerBulletSprite; // Спрайт снаряда игрока.
     private final PImage enemyBulletSprite;  // Спрайт снаряда врага.
+    private final PImage rapidFireBuffSprite; // Ассет усиления скорострельности; ожидается data/buff_rapid_fire.png.
 
     public GameAssets(PApplet app) {
         gravitySphereSprite = loadImageLogged(app, "gravity_sphere.png");
         healthSprite = loadImageLogged(app, "health.png");
         playerBulletSprite = loadImageLogged(app, "bullet_player.png");
         enemyBulletSprite  = loadImageLogged(app, "bullet_enemy.png");
+        rapidFireBuffSprite = null; // TODO: загрузить buff_rapid_fire.png после добавления изображения в data/.
 
         PImage characterSheet = loadImageLogged(app, "AnimationSheet_Character.png");
         idleFrames = sliceCharacterFrames(characterSheet, 0, 100, 8);
@@ -58,6 +60,8 @@ class GameAssets {
     public PImage getHealthSprite() { return healthSprite; }
     public PImage getPlayerBulletSprite() { return playerBulletSprite; }
     public PImage getEnemyBulletSprite()  { return enemyBulletSprite; }
+    /** Возвращает спрайт ускоренной стрельбы или null, пока ассет не добавлен. */
+    public PImage getRapidFireBuffSprite() { return rapidFireBuffSprite; }
     public PImage[] getIdleFrames() { return idleFrames == null ? null : idleFrames.clone(); }
     public PImage[] getJumpFrames() { return jumpFrames == null ? null : jumpFrames.clone(); }
     public PImage[] getCrouchFrames() { return crouchFrames == null ? null : crouchFrames.clone(); }
