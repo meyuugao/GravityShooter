@@ -31,7 +31,7 @@ class Bullet extends MovingEntity {
     }
 
     public void render() {
-        // Спрайтовый вариант с ореолом и поворотом по вектору скорости
+        // ▶ Спрайтовый вариант с ореолом и поворотом по вектору скорости
         if (sprite != null) {
             app.pushMatrix();
             app.pushStyle();
@@ -53,7 +53,7 @@ class Bullet extends MovingEntity {
             return;
         }
 
-        // Запасной вариант — геометрический кружок
+        // ▶ Запасной вариант — геометрический кружок
         app.noStroke();
         app.fill(owner == BulletOwner.PLAYER ? app.color(120, 220, 255)
                                               : app.color(255, 110, 80));

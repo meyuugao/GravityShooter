@@ -12,12 +12,33 @@ public Hud hud; // Интерфейс игровых показателей.
 public Audio audio; // Система воспроизведения звуков.
 public GameAssets assets; // Загруженные графические ресурсы.
 public GameSettings gameSettings; // Единственный экземпляр настроек приложения.
+public Progression progression; // Постоянный прогресс игрока.
 
 // Состояние игрового процесса
 public RunState runState; // Изменяемые показатели текущего забега.
 public float accumulator = 0; // Накопленное время для выполнения фиксированных шагов физики, с.
 public int previousFrameMillis; // Время предыдущего кадра по millis(), мс.
 public GamePhase gamePhase = GamePhase.RUNNING; // Текущая фаза игрового забега.
+public boolean storyMode = false;
+public boolean introActive = false;
+public boolean startPromptActive = false;
+public float extractionTimer = 0;
+public int dialogueIndex = 0;
+public boolean storyDecision = false;
+public boolean storyEndingReady = false;
+public boolean achievementPopup = false;
+public String achievementMessage = "";
+public int endingChoice = -1;
+public int earnedThisRun = 0;
+public final String[] storyDialogue = {
+    "Орбитальная станция «Аэгис-9» — гигантский индустриальный мегаполис, который медленно разрушается из-за сбоя гравитационных генераторов.",
+    "Одному из бывших инженеров, как и многим другим, компания внушила модернизировать свои тела в пользу современных технологий, обманом заставив попасть под недоплачиваемые долги перед корпорацией.",
+    "Чтобы расплатиться с долгом, безымянный инженер вынужден участвовать в симуляции — бесконечном забеге по коридорам станции, вырабатывая энергию для гравитационных генераторов.",
+    "Система: Инициализация протокола „Бегун“. Ваш долг: 4 500 кредитов. Данные о ваших достижениях будут конвертированы в оплату. Удачного забега.",
+    "Безымянный инженер: 4 500? Вчера сумма была в два раза меньше.",
+    "Система: Ваше содержание здесь также спонсируется корпорацией. Рекомендация: увеличить свои рабочие часы и начать новый забег.",
+    "Безымянный инженер: ..."
+};
 
 /** Настраивает окно приложения и графический рендерер. */
 public void settings() {
@@ -55,10 +76,32 @@ public void setup() {
     gameSettings.initialize(this);
     gameSettings.load();
     audio = new Audio(this, gameSettings);
+    progression = new Progression(this);
     assets = new GameAssets(this);
 
     frameRate(gameSettings.getFrameRate());
-    surface.setSize(windowPresets[gameSettings.getWindowPreset()][0], windowPresets[gameSettings.getWindowPreset()][1]);
+    
+    int[][] presetDimensions = windowPresets.get(gameSettings.getWindowPreset());
+    if (presetDimensions == null) {
+        gameSettings.setWindowPreset("1280×720");
+        presetDimensions = windowPresets.get("1280×720");
+    }
+    int[] windowDimensions = presetDimensions[0];
+    int windowW = windowDimensions[0];
+    int windowH = windowDimensions[1];
+
+    // Устанавливаем размер окна
+    surface.setSize(windowW, windowH);
+
+    // Центрируем окно при каждом запуске
+    int posX = (displayWidth - windowW) / 2;
+    int posY = (displayHeight - windowH) / 2;
+
+    surface.setLocation(
+        Math.max(0, posX),
+        Math.max(0, posY)
+    );
+    
     rectMode(CENTER);
     textAlign(CENTER, CENTER);
 
@@ -76,11 +119,14 @@ public void resetGame() {
     runState = new RunState();
     player = new Player(this, audio, 180, World.FLOOR_Y - 32, World.CEILING_Y, World.FLOOR_Y,
         assets.getIdleFrames(), assets.getJumpFrames(), assets.getCrouchFrames());
+    if (progression != null) player.setSkinColor(progression.getSkinColor());
     inputController = new InputController(player);
     world = new World(this, player, runState, audio, assets);
     hud = new Hud(this, runState, player, assets.getHealthSprite());
 
     gamePhase = GamePhase.RUNNING;
+    startPromptActive = false;
+    extractionTimer = 0;
     accumulator = 0;
     previousFrameMillis = millis();
 }
@@ -91,28 +137,58 @@ public void resetGame() {
  * обновления после долгой задержки кадра.
  */
 public void draw() {
+
     int currentTime = millis();
     float frameTime = (currentTime - previousFrameMillis) / 1000.0f;
+
     previousFrameMillis = currentTime;
+
     if (frameTime > MAX_FRAMETIME) frameTime = MAX_FRAMETIME;
 
-    // ▶ Единая точка управления музыкой
     audio.setMusicTrack(desiredMusicTrack());
 
     if (screen != Screen.GAME) {
         drawCurrentScreen();
+        drawAchievementPopup();
         if (screen != Screen.SETTINGS) applyBrightness();
         return;
     }
 
-    if (gamePhase == GamePhase.GAME_OVER) {
-        pushMatrix();
-        translate(gameOffsetX(), gameOffsetY());
-        scale(gameScale());
-        drawGameOver(runState);
-        popMatrix();
-        applyBrightness();
+    if (gamePhase == GamePhase.EXTRACTING) {
+        world.updateExtraction();
+        if (world.isCleared()) extractionTimer += frameTime;
+        background(12, 16, 24);
+        pushMatrix(); translate(gameOffsetX(), gameOffsetY()); scale(gameScale());
+        world.draw(); player.render(); world.renderEntities();
+        hud.draw();
+        fill(0, 255, 190); textAlign(CENTER, CENTER); textSize(28);
+        text("ИЗВЛЕЧЕНИЕ ДАННЫХ...", logicalWidth()/2, logicalHeight()/2);
+        popMatrix(); applyBrightness();
+        if (world.isCleared() && extractionTimer >= 1.2f) {
+            gamePhase = GamePhase.GAME_OVER;
+            storyEndingReady = true;
+        }
         return;
+    }
+
+    if (gamePhase == GamePhase.GAME_OVER) {
+        pushMatrix(); translate(gameOffsetX(), gameOffsetY()); scale(gameScale());
+        if (storyMode && storyEndingReady) drawStoryDecision();
+        else drawGameOver(runState);
+        popMatrix(); applyBrightness(); return;
+    }
+    if (startPromptActive) {
+        background(12, 16, 24);
+        pushMatrix(); translate(gameOffsetX(), gameOffsetY()); scale(gameScale());
+        world.draw(); player.render(); hud.drawStartControls();
+        popMatrix(); applyBrightness(); return;
+    }
+
+    if (storyMode && introActive) {
+        background(12,16,24);
+        pushMatrix(); translate(gameOffsetX(),gameOffsetY()); scale(gameScale());
+        world.draw(); player.render(); world.renderEntities(); drawStoryIntro();
+        popMatrix(); applyBrightness(); return;
     }
 
     accumulator = min(
@@ -121,7 +197,22 @@ public void draw() {
     );
 
     while (accumulator >= PHYSICS_DT) {
+        float oldDistance = runState.getDistance();
         float scaledStep = runState.update(PHYSICS_DT);
+        if (storyMode && runState.getScore() >= 200) {
+            gamePhase = GamePhase.EXTRACTING;
+            player.setExtractionInvulnerable(true);
+            player.clearTemporaryBuffs();
+            runState.clearTemporaryBuffs();
+            player.stopFootsteps();
+            world.beginExtraction();
+            extractionTimer = 0;
+            accumulator = 0;
+            break;
+        }
+        if (oldDistance < 250 && runState.getDistance() >= 250) {
+            if (progression.award(2)) showAchievement("Достижение получено: Достигнуть 250 м");
+        }
         player.update(scaledStep);
         world.checkPlayerCollisions();
         world.update(scaledStep);
@@ -129,6 +220,10 @@ public void draw() {
 
         if (player.getLives() <= 0) {
             gamePhase = GamePhase.GAME_OVER;
+            if (!storyMode) {
+                earnedThisRun = round(runState.getScore());
+                progression.finishEndless(runState.getDistance(), earnedThisRun);
+            }
             player.stopFootsteps();
             accumulator = 0;
             break;
@@ -158,12 +253,17 @@ public void draw() {
     }
 
     hud.draw();
+    if (!storyMode) {
+        fill(255,220,120); textAlign(RIGHT,CENTER); textSize(18);
+        text("Рекорд: " + nf(progression.getEndlessBest(),1,1) + " м", logicalWidth()-300, 77);
+    }
     popMatrix();
+    drawAchievementPopup();
 
     applyBrightness();
 }
 
-/** Какой трек должен играть в текущем состоянии приложения. */
+/** Выбирает музыку меню или активного игрового забега. */
 private MusicTrack desiredMusicTrack() {
     boolean inGame = (screen == Screen.GAME) && (gamePhase == GamePhase.RUNNING);
     return inGame ? MusicTrack.GAME : MusicTrack.MENU;
@@ -176,8 +276,9 @@ public void drawCurrentScreen() {
     if (screen == Screen.MENU)     { drawMenu(); return; }
     if (screen == Screen.SETTINGS) { drawSettingsScreen(); return; }
     if (screen == Screen.MODES)    { drawModesScreen(); return; }
-    if (screen == Screen.TRAINING) { drawTrainingScreen(); return; }
-    if (screen == Screen.SHOP)     { drawShopScreen(); return; }
+    if (screen == Screen.STORY) { drawStoryScreen(); return; }
+    if (screen == Screen.SHOP) { drawShopScreen(); return; }
+    if (screen == Screen.ACHIEVEMENTS) { drawAchievementsScreen(); return; }
 }
 
 public void keyPressed() {
@@ -194,16 +295,29 @@ public void keyPressed() {
             screen = Screen.SETTINGS;
         } else if (screen == Screen.SETTINGS && settingsReturnScreen == Screen.GAME) {
             screen = Screen.GAME;
+        } else if (screen == Screen.SETTINGS || screen == Screen.MODES
+            || screen == Screen.SHOP || screen == Screen.ACHIEVEMENTS
+            || screen == Screen.STORY) {
+            screen = Screen.MENU;
+            confirmAction = ConfirmAction.NONE;
         }
         return;
     }
 
+    if (screen == Screen.GAME && startPromptActive) {
+        startPromptActive = false;
+        world.beginRun();
+        accumulator = 0;
+        previousFrameMillis = millis();
+        return;
+    }
+    if (screen == Screen.GAME && gamePhase == GamePhase.EXTRACTING) return;
     inputController.keyPressed(key, keyCode, key == CODED, gameActive());
 }
 
 /** Проверяет, разрешены ли сейчас управление и игровая симуляция. */
 public boolean gameActive() {
-    return screen == Screen.GAME && gamePhase == GamePhase.RUNNING;
+    return screen == Screen.GAME && gamePhase == GamePhase.RUNNING && !startPromptActive && !introActive;
 }
 
 /** Передаёт отпускание клавиши контроллеру, в том числе вне игрового экрана. */
@@ -213,16 +327,41 @@ public void keyReleased() {
 
 /** Передаёт нажатие мыши обработчику текущего экрана или игровому действию. */
 public void mousePressed() {
+    if (achievementPopup) { achievementPopup=false; return; }
 
     if (screen == Screen.MENU)     { handleMenuClick(); return; }
     if (screen == Screen.SETTINGS) { handleSettingsClick(); return; }
     if (screen == Screen.MODES)    { handleModesClick(); return; }
-    if (screen == Screen.TRAINING) { handleTrainingClick(); return; }
-    if (screen == Screen.SHOP)     { handleShopClick(); return; }
+    if (screen == Screen.STORY) { handleStoryClick(); return; }
+    if (screen == Screen.SHOP) { handleShopClick(); return; }
+    if (screen == Screen.ACHIEVEMENTS) { if (btnBackToMenu.clicked()) screen=Screen.MENU; return; }
 
+    if (startPromptActive || gamePhase == GamePhase.EXTRACTING) return;
     if (gamePhase == GamePhase.GAME_OVER) {
-        if (mouseButton == LEFT) { resetGame(); }
-        if (mouseButton == RIGHT) { resetGame(); screen = Screen.MENU; }
+        if (storyMode && storyEndingReady) {
+            float mx=logicalMouseX(), my=logicalMouseY();
+            if (mx > 390 && mx < 620 && my > 405 && my < 475) finishStory(0);
+            else if (mx > 660 && mx < 890 && my > 405 && my < 475) finishStory(1);
+        } else if (storyMode) {
+            if (mouseButton == LEFT) startStory();
+            if (mouseButton == RIGHT) { screen=Screen.MENU; storyMode=false; }
+        } else {
+            if (mouseButton == LEFT) { resetGame(); startEndless(); }
+            if (mouseButton == RIGHT) { screen=Screen.MENU; }
+        }
+        return;
+    }
+    if (storyMode && introActive) {
+        if (mouseButton == RIGHT) {
+            introActive = false;
+            startPromptActive = true;
+        } else if (mouseButton == LEFT) {
+            dialogueIndex++;
+            if (dialogueIndex >= storyDialogue.length) {
+                introActive = false;
+                startPromptActive = true;
+            }
+        }
         return;
     }
 
@@ -231,6 +370,122 @@ public void mousePressed() {
     }
 
     if (mouseButton == LEFT) {
-        world.fireBullet(player.getX(), player.getY(), logicalMouseX(), logicalMouseY(), World.PLAYER_BULLET_SPEED, BulletOwner.PLAYER);
+        world.firePlayerShot(logicalMouseX(), logicalMouseY());
     }
+}
+
+
+public void startStory() {
+    storyMode=true; resetGame(); screen=Screen.GAME;
+    introActive=true; startPromptActive=false; dialogueIndex=0; storyDecision=false; storyEndingReady=false;
+}
+public void startEndless() {
+    if (!progression.isEndlessUnlocked()) return;
+    storyMode=false; storyEndingReady=false; resetGame(); screen=Screen.GAME;
+    startPromptActive = true;
+}
+public void finishStory(int ending) {
+    endingChoice=ending;
+    boolean alreadyEarned = progression.hasAchievement(ending);
+    progression.completeStory(runState.getDistance(),ending);
+    if (!alreadyEarned) {
+        if (ending==0) showAchievement("Достижение получено: Остаться на станции");
+        else showAchievement("Достижение получено: Уйти со станции");
+    }
+    screen=Screen.MODES;
+}
+public void showAchievement(String message) {
+    achievementMessage=message; achievementPopup=true;
+}
+public void drawAchievementPopup() {
+    if(!achievementPopup) return;
+    fill(15,25,38,235); rect(width/2,height*0.88,width*0.55,height*0.08,10);
+    stroke(0,255,190); noFill(); rect(width/2,height*0.88,width*0.55,height*0.08,10); noStroke();
+    fill(255); textSize(18); text(achievementMessage,width/2,height*0.88);
+}
+public void drawStoryIntro() {
+    // Размеры окна относительно логической области игры
+    float boxW = logicalWidth() * 0.86f;
+    float boxH = 150;
+
+    // Положение окна: по центру, немного выше нижнего края
+    float boxX = logicalWidth() * 0.5f;
+    float boxY = logicalHeight() - boxH * 0.5f - 28;
+
+    float left = boxX - boxW * 0.5f;
+    float top = boxY - boxH * 0.5f;
+
+    // Фон диалогового окна
+    noStroke();
+    fill(12, 20, 32, 245);
+    rect(boxX, boxY, boxW, boxH, 12);
+
+    // Обводка
+    stroke(0, 255, 190);
+    strokeWeight(2);
+    noFill();
+    rect(boxX, boxY, boxW, boxH, 12);
+    noStroke();
+
+    // Получаем текущую реплику
+    String line = storyDialogue[
+        min(dialogueIndex, storyDialogue.length - 1)
+    ];
+
+    // Разделяем имя говорящего и сам текст
+    int separator = line.indexOf(":");
+
+    String speaker;
+    String message;
+
+    if (separator > 0) {
+        speaker = line.substring(0, separator).trim();
+        message = line.substring(separator + 1).trim();
+    } else {
+        speaker = "Рассказчик";
+        message = line;
+    }
+
+    // Имя говорящего
+    fill(0, 255, 190);
+    textAlign(LEFT, TOP);
+    textSize(15);
+    text(speaker, left + 28, top + 18);
+
+    // Основной текст
+    fill(255);
+    textSize(19);
+    textLeading(24);
+
+    text(
+        message,
+        left * 7.2,
+        top + 90,
+        boxW - 56,
+        boxH - 78
+    );
+
+    // Подсказка управления
+    fill(180);
+    textAlign(RIGHT, BOTTOM);
+    textSize(13);
+
+    text(
+        "ЛКМ — продолжить | ПКМ — пропустить диалог",
+        boxX + boxW / 2 - 22,
+        boxY + boxH / 2 - 12
+    );
+}
+public void drawStoryDecision() {
+    background(0,0,0,220); fill(0,255,190); textSize(46); textAlign(CENTER,CENTER);
+    text("СЮЖЕТ ЗАВЕРШЁН",logicalWidth()/2,logicalHeight()/2-130);
+    fill(255); textSize(25);
+    text("Выберите концовку",logicalWidth()/2,logicalHeight()/2-65);
+    textSize(18); fill(210);
+    text("Остаться на станции и продолжить работу на корпорацию — или уйти со станции.",logicalWidth()/2,logicalHeight()/2-20);
+    textSize(16); fill(160);
+    text("Любой выбор откроет режим «Бесконечный забег».",logicalWidth()/2,logicalHeight()/2+22);
+    fill(25,65,75); rect(505,440,230,70,10); rect(775,440,230,70,10);
+    stroke(0,255,190); noFill(); rect(505,440,230,70,10); rect(775,440,230,70,10); noStroke();
+    fill(255); textSize(22); text("Да, остаться",505,440); text("Нет, уйти",775,440);
 }
