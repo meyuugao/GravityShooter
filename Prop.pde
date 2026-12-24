@@ -28,10 +28,12 @@ class Prop {
         this.isFar = isFar;
     }
 
+    /** Перемещает декоративный объект вместе с игровым миром. */
     public void update(float deltaTime) {
         x -= runState.getWorldSpeed() * parallax * deltaTime;
     }
 
+    /** Проверяет, покинул ли декоративный объект игровую область. */
     public boolean isOffScreen() {
         return x + w / 2 < 0;
     }
