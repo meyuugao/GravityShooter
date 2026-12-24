@@ -38,7 +38,7 @@ class Player {
     private float gravityFlash = 0; // Текущая интенсивность вспышки смены гравитации, ед.
     private float trailSpawnTimer = 0; // Время до создания следующей частицы следа, с.
     private float immunityTimer = 0; // Оставшееся время неуязвимости после столкновения со стеной, с.
-    private float damageTimer = 0;
+    private float damageTimer = 0; // Оставшееся время защиты от повторного получения урона, с.
     private float tripleShotTimer = 0; // Оставшееся время тройного выстрела, с.
     private float rapidFireTimer = 0; // Оставшееся время ускоренной скорострельности, с.
     private boolean extractionInvulnerable = false; // Неуязвимость на этапе сюжетного извлечения.
@@ -90,7 +90,6 @@ class Player {
     /** Возвращает оставшееся время ускоренной стрельбы в секундах. */
     public float getRapidFireRemaining() { return rapidFireTimer; }
 
-    /** Возвращает множитель скорострельности для расчёта интервала между выстрелами. */
     /** Возвращает множитель скорострельности для расчёта интервала между залпами. */
     public float getFireRateMultiplier() { return hasRapidFire() ? 3.0f : 1.0f; }
     /** Восстанавливает одну жизнь, если игрок ещё не достиг максимума. */
@@ -355,4 +354,5 @@ class Player {
         }
 
         app.popStyle();
-    }}
+    }
+}
