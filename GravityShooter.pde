@@ -256,7 +256,7 @@ public void draw() {
             if (progression.award(2)) showAchievement("Достижение получено: Достигнуть 250 м");
         }
         player.update(scaledStep);
-        world.collisionSystem.checkPlayerCollisions();
+        world.checkPlayerCollisions();
         world.update(scaledStep);
         accumulator -= PHYSICS_DT;
 
@@ -465,7 +465,7 @@ public void mousePressed() {
     }
 
     if (mouseButton == RIGHT) {
-        world.collisionSystem.useGravitySphereAt(logicalMouseX(), logicalMouseY());
+        world.useGravitySphereAt(logicalMouseX(), logicalMouseY());
     }
 
     if (mouseButton == LEFT) {

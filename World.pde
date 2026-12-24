@@ -26,7 +26,7 @@ class World {
     private final RunState runState; // Состояние забега, задающее скорость и сложность.
     private final GameAssets assets; // Загруженные изображения и кадры анимаций.
     private final WorldSpawner spawner; // Генерация сущностей, препятствий и декораций.
-    final CollisionSystem collisionSystem; // Проверка столкновений игрока с объектами мира.
+    private final CollisionSystem collisionSystem; // Проверка столкновений игрока с объектами мира.
     private final CombatSystem combatSystem; // Боевая логика и обработка снарядов.
 
     // Внутренние коллекции объектов мира
@@ -211,6 +211,16 @@ class World {
     public void fireBullet(float x, float y, float targetX, float targetY,
                            float speed, BulletOwner owner) {
         combatSystem.fireBullet(x, y, targetX, targetY, speed, owner);
+    }
+
+    /** Проверяет столкновения игрока с объектами игрового мира. */
+    public void checkPlayerCollisions() {
+        collisionSystem.checkPlayerCollisions();
+    }
+
+    /** Активирует гравитационную сферу в указанной точке игрового мира. */
+    public void useGravitySphereAt(float x, float y) {
+        collisionSystem.useGravitySphereAt(x, y);
     }
 
     /** Передаёт боевой подсистеме запрос на выстрел игрока. */
