@@ -1,5 +1,5 @@
 // Константы интерфейса
-public final HashMap<String, int[][]> windowPresets = new HashMap<String, int[][]>() {{
+public final LinkedHashMap<String, int[][]> windowPresets = new LinkedHashMap<String, int[][]>() {{
     put("1280×720", new int[][] {{1280, 720}});
     put("1920×1080", new int[][] {{1920, 1080}});
     put("1366×768", new int[][] {{1366, 768}});
@@ -222,8 +222,7 @@ public void handleStoryClick() {
 
 public void handleShopClick() {
     if (btnBackToMenu.clicked()) { screen = Screen.MENU; return; }
-    int[] prices={0,100,250,500};
-    for(int i=0;i<4;i++){
+    for (int i = 0; i < 4; i++) {
         float x=width*(0.20+i*0.20), y=height*0.53;
         if(dist(mouseX,mouseY,x,y)<48 || (mouseX>x-75 && mouseX<x+75 && mouseY>y+25 && mouseY<y+90)){
             if (progression.buyOrSelectSkin(i)) {
@@ -545,10 +544,9 @@ public void drawAchievementsScreen() {
 public void drawShopItems() {
     String[] names={"Стандартный","Бирюзовый","Фиолетовый","Золотой"};
     int[] prices={0,100,250,500};
-    int[] cols={color(220),color(0,220,190),color(170,100,255),color(255,190,40)};
     for(int i=0;i<4;i++){
         float x=width*(0.20+i*0.20), y=height*0.53;
-        fill(cols[i]); circle(x,y,42);
+        fill(progression.getSkinColor(i)); circle(x,y,42);
         fill(220); textSize(16);
         String status=progression.isSkinOwned(i)?(progression.getSelectedSkin()==i?"Выбран":"Выбрать"):("Купить: "+prices[i]);
         textSize(height * 0.022);
