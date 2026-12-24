@@ -355,10 +355,10 @@ class World {
         float safeRadius = radius + ORB_SPAWN_CLEARANCE;
 
         for (Obstacle obstacle : obstacles) {
-            float left = obstacle.x - obstacle.w / 2;
-            float right = obstacle.x + obstacle.w / 2;
-            float top = obstacle.y - obstacle.h / 2;
-            float bottom = obstacle.y + obstacle.h / 2;
+            float left = obstacle.getX() - obstacle.getWidth() / 2;
+            float right = obstacle.getX() + obstacle.getWidth() / 2;
+            float top = obstacle.getY() - obstacle.getHeight() / 2;
+            float bottom = obstacle.getY() + obstacle.getHeight() / 2;
 
             float closestX = constrain(x, left, right);
             float closestY = constrain(y, top, bottom);
@@ -371,9 +371,9 @@ class World {
             if (!entity.participatesInWorld()) continue;
             if (!(entity instanceof ElectricalOrb) && !(entity instanceof GravitySphere)) continue;
 
-            float minimumDistance = radius + entity.radius + ORB_SPAWN_CLEARANCE;
-            float dx = x - entity.x;
-            float dy = y - entity.y;
+            float minimumDistance = radius + entity.getRadius() + ORB_SPAWN_CLEARANCE;
+            float dx = x - entity.getX();
+            float dy = y - entity.getY();
             if (dx * dx + dy * dy < minimumDistance * minimumDistance) return false;
         }
 
@@ -471,7 +471,7 @@ class World {
     }
 
     private void onEnemyKilled(Enemy e) { //Единый контракт убийства врага: взрыв + звук + счёт. Вызывать после takeDamage при переходе в DYING
-        addExplosion(new Explosion(app, e.x, e.y, assets.getExplosionFrames())); //Взрыв через очередь: entities нельзя менять во время обхода
+        addExplosion(new Explosion(app, e.getX(), e.getY(), assets.getExplosionFrames())); //Взрыв через очередь: entities нельзя менять во время обхода
         audio.playExplosion();
         runState.registerKill();
     }
@@ -494,7 +494,7 @@ class World {
                 for (Entity t : entities) {
                     if (!(t instanceof Enemy) || !t.participatesInWorld()) continue;
 
-                    if (dist(b.x, b.y, t.x, t.y) <= t.radius + b.radius) {
+                    if (dist(b.getX(), b.getY(), t.getX(), t.getY()) <= t.getRadius() + b.getRadius()) {
                         Enemy enemy = (Enemy) t;
                         enemy.takeDamage(1);
 
@@ -505,7 +505,7 @@ class World {
                     }
                 }
             } else { //Пуля врага: попадание по игроку
-                if (dist(b.x, b.y, player.getX(), player.getY()) <= b.radius + 14) {
+                if (dist(b.getX(), b.getY(), player.getX(), player.getY()) <= b.getRadius() + 14) {
                     if (player.takeDamage(1)) runState.onPlayerDamaged();
                     b.despawn();
                 }
@@ -539,8 +539,8 @@ class World {
         for (Entity entity : entities) {
             if (!(entity instanceof Enemy) || !entity.participatesInWorld()) continue;
 
-            if (dist(player.getX(), player.getY(), entity.x, entity.y)
-                <= entity.radius + ENEMY_CONTACT_RADIUS) {
+            if (dist(player.getX(), player.getY(), entity.getX(), entity.getY())
+                <= entity.getRadius() + ENEMY_CONTACT_RADIUS) {
                 if (player.takeDamage(ENEMY_CONTACT_DAMAGE)) {
                     runState.onPlayerDamaged();
                     return;
@@ -553,7 +553,7 @@ class World {
     public boolean useGravitySphereAt(float x, float y) {
         for (Entity entity : entities) {
             if (!(entity instanceof GravitySphere) || !entity.participatesInWorld()) continue;
-            if (dist(x, y, entity.x, entity.y) > entity.radius + 8) continue;
+            if (dist(x, y, entity.getX(), entity.getY()) > entity.getRadius() + 8) continue;
 
             ((GravitySphere) entity).use();
             player.flipGravity();
