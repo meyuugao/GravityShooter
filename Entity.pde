@@ -2,7 +2,7 @@
  * Базовый контракт игровой сущности: положение, столкновения, здоровье и жизненный цикл.
  * Конкретные сущности определяют обновление и отрисовку.
  */
-abstract class Entity implements Renderable {
+abstract class Entity {
     // Внешние зависимости
     protected final PApplet app; // Контекст Processing для обновления и отрисовки.
 
