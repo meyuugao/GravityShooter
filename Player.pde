@@ -29,6 +29,10 @@ class Player {
     private final Animator idleAnimator; // Анимация спокойного состояния.
     private final Animator jumpAnimator; // Анимация прыжка.
     private final Animator crouchAnimator; // Анимация приседания.
+    private final Animator uniqueIdleAnimator;
+    private final Animator uniqueJumpAnimator;
+    private final Animator uniqueCrouchAnimator;
+    private boolean uniqueSkinSelected;
     private final ArrayList<TrailParticle> trailParticles = new ArrayList<>(); // Активные частицы визуального следа.
 
     // Внутреннее состояние положения и физики
@@ -54,7 +58,8 @@ class Player {
 
     /** Создаёт игрока с заданными границами уровня и кадрами анимации. */
     public Player(PApplet app, Audio audio, float x, float y, float ceilingY, float floorY,
-                  float logicalWidth, PImage[] idleFrames, PImage[] jumpFrames, PImage[] crouchFrames) {
+                  float logicalWidth, PImage[] idleFrames, PImage[] jumpFrames, PImage[] crouchFrames,
+                  PImage[] uniqueIdleFrames, PImage[] uniqueJumpFrames, PImage[] uniqueCrouchFrames) {
         this.app = app;
         this.audio = audio;
         this.x = x;
@@ -65,6 +70,9 @@ class Player {
         idleAnimator = idleFrames == null ? null : new Animator(app, idleFrames, 150);
         jumpAnimator = jumpFrames == null ? null : new Animator(app, jumpFrames, 100);
         crouchAnimator = crouchFrames == null ? null : new Animator(app, crouchFrames, 100);
+        uniqueIdleAnimator = uniqueIdleFrames == null ? null : new Animator(app, uniqueIdleFrames, 150);
+        uniqueJumpAnimator = uniqueJumpFrames == null ? null : new Animator(app, uniqueJumpFrames, 100);
+        uniqueCrouchAnimator = uniqueCrouchFrames == null ? null : new Animator(app, uniqueCrouchFrames, 100);
         currentAnimator = idleAnimator;
     }
 
@@ -83,7 +91,6 @@ class Player {
     /** Активирует веер из трёх одновременных выстрелов на пять секунд. */
     public void activateTripleShot() { tripleShotTimer = 5.0f; }
 
-    /** Восстанавливает одну жизнь, если игрок ещё не достиг максимума. */
     /** Восстанавливает одну жизнь, если игрок ещё не достиг максимума. */
     public boolean healOne() {
         if (lives >= 3) return false;
@@ -204,22 +211,25 @@ class Player {
     /** Выбирает анимацию и синхронизирует звук шагов с состоянием игрока. */
     public void updateAnimation(float deltaTime) {
         if (crouching && grounded) {
-            if (currentAnimator != crouchAnimator) {
-                currentAnimator = crouchAnimator;
+            Animator targetAnimator = uniqueSkinSelected ? uniqueCrouchAnimator : crouchAnimator;
+            if (currentAnimator != targetAnimator) {
+                currentAnimator = targetAnimator;
                 if (currentAnimator != null) currentAnimator.reset();
             }
 
             stopFootsteps(); //В приседе тихо
         } else if (!grounded) {
-            if (currentAnimator != jumpAnimator) {
-                currentAnimator = jumpAnimator;
+            Animator targetAnimator = uniqueSkinSelected ? uniqueJumpAnimator : jumpAnimator;
+            if (currentAnimator != targetAnimator) {
+                currentAnimator = targetAnimator;
                 if (currentAnimator != null) currentAnimator.reset();
             }
 
             stopFootsteps(); //В воздухе тихо
         } else {
-            if (currentAnimator != idleAnimator) {
-                currentAnimator = idleAnimator;
+            Animator targetAnimator = uniqueSkinSelected ? uniqueIdleAnimator : idleAnimator;
+            if (currentAnimator != targetAnimator) {
+                currentAnimator = targetAnimator;
                 if (currentAnimator != null) currentAnimator.reset();
             }
 
@@ -311,9 +321,16 @@ class Player {
         footstepsActive = false;
     }
 
-    /** Устанавливает единый цвет для спрайтового и резервного рендера игрока. */
-    public void setSkinColor(int value) {
-        skinColor = value;
+    /** Выбирает стандартную или уникальную спрайтовую анимацию игрока. */
+    public void setSkin(int skinId) {
+        uniqueSkinSelected = skinId == 1 && uniqueIdleAnimator != null
+            && uniqueJumpAnimator != null && uniqueCrouchAnimator != null;
+        skinColor = 0xFFFFFFFF;
+        currentAnimator = crouching && grounded
+            ? (uniqueSkinSelected ? uniqueCrouchAnimator : crouchAnimator)
+            : (!grounded ? (uniqueSkinSelected ? uniqueJumpAnimator : jumpAnimator)
+                : (uniqueSkinSelected ? uniqueIdleAnimator : idleAnimator));
+        if (currentAnimator != null) currentAnimator.reset();
     }
 
     /**

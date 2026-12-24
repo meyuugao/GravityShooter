@@ -124,12 +124,12 @@ class UIController {
 
     private void handleShopClick() {
         if (app.btnBackToMenu.clicked()) { app.applicationState.showScreen(Screen.MENU); return; }
-        for (int i = 0; i < 4; i++) {
-            float x = app.width * (0.20f + i * 0.20f);
+        for (int i = 0; i < 2; i++) {
+            float x = app.width * (i == 0 ? 0.35f : 0.65f);
             float y = app.height * 0.53f;
             boolean clicked = PApplet.dist(app.mouseX, app.mouseY, x, y) < 48
                 || (app.mouseX > x - 75 && app.mouseX < x + 75
-                    && app.mouseY > y + 25 && app.mouseY < y + 90);
+                    && app.mouseY > y + 25 && app.mouseY < y + 100);
             if (!clicked) continue;
             if (app.progression.buyOrSelectSkin(i)) app.applySelectedSkinToPlayer();
             return;

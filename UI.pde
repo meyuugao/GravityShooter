@@ -385,15 +385,19 @@ public void drawAchievementsScreen() {
 }
 /** Отрисовывает доступные скины, стоимость и состояние покупки. */
 public void drawShopItems() {
-    String[] names = {"Стандартный", "Бирюзовый", "Фиолетовый", "Золотой"};
-    int[] prices = {0, 100, 250, 500};
+    String[] names = {"Стандартный скин", "Уникальный скин"};
+    int[] prices = {0, 500};
 
     for (int i = 0; i < names.length; i++) {
-        float x = width * (0.20f + i * 0.20f);
+        float x = width * (i == 0 ? 0.35f : 0.65f);
         float y = height * 0.53f;
-
-        fill(progression.getSkinColor(i));
-        circle(x, y, 42);
+        PImage[] previewFrames = i == 0 ? assets.getIdleFrames() : assets.getUniqueSkinIdleFrames();
+        if (previewFrames != null && previewFrames.length > 0 && previewFrames[0] != null) {
+            pushStyle();
+            imageMode(CENTER);
+            image(previewFrames[0], x, y, 60, 72);
+            popStyle();
+        }
 
         fill(220);
         textSize(height * 0.022f);
@@ -401,8 +405,8 @@ public void drawShopItems() {
             ? (progression.getSelectedSkin() == i ? "Выбран" : "Выбрать")
             : "Купить: " + prices[i];
 
-        text(names[i], x, y + height * 0.062f);
-        text(status, x, y + height * 0.094f);
+        text(names[i], x, y + height * 0.085f);
+        text(status, x, y + height * 0.12f);
     }
 }
 /** Показывает условие открытия бесконечного режима. */

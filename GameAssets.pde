@@ -11,7 +11,11 @@ class GameAssets {
     private final PImage[] droneFrames; // Кадры анимации движения дрона.
     private final PImage[] droneDeathFrames; // Кадры анимации уничтожения дрона.
     private final PImage[] explosionFrames; // Кадры анимации взрыва.
-    private final PImage[] obstacleFrames; // Кадры анимации препятствия.
+    private final PImage[] obstacleFrames;
+    private final PImage[] electricalOrbFrames;
+    private final PImage[] uniqueSkinIdleFrames;
+    private final PImage[] uniqueSkinJumpFrames;
+    private final PImage[] uniqueSkinCrouchFrames;
     private final PImage[] propSprites; // Изображения декоративных объектов.
     private final PImage playerBulletSprite; // Спрайт снаряда игрока.
     private final PImage enemyBulletSprite;  // Спрайт снаряда врага.
@@ -26,6 +30,12 @@ class GameAssets {
         idleFrames = sliceCharacterFrames(characterSheet, 0, 100, 8);
         jumpFrames = sliceCharacterFrames(characterSheet, 0, 162, 8);
         crouchFrames = sliceCharacterFrames(characterSheet, 32, 131, 4);
+
+        PImage uniqueSheet = loadImageLogged(app, "AnimationSheet_Character_skin2.png");
+        uniqueSkinIdleFrames = sliceCharacterFrames(uniqueSheet, 0, 100, 8);
+        uniqueSkinJumpFrames = sliceCharacterFrames(uniqueSheet, 0, 162, 8);
+        uniqueSkinCrouchFrames = sliceCharacterFrames(uniqueSheet, 32, 131, 4);
+        electricalOrbFrames = sliceGrid(loadImageLogged(app, "BlueEnergy_spritesheet.png"), 9, 5);
 
         propSprites = loadSequence(app, "decor_", 1, 8, ".png");
         obstacleFrames = loadSequence(app, "Lightning_cycle", 1, 6, ".png");
@@ -68,6 +78,10 @@ class GameAssets {
     public PImage[] getJumpFrames() { return jumpFrames == null ? null : jumpFrames.clone(); }
     /** Возвращает копию массива кадров анимации приседания игрока. */
     public PImage[] getCrouchFrames() { return crouchFrames == null ? null : crouchFrames.clone(); }
+    public PImage[] getUniqueSkinIdleFrames() { return uniqueSkinIdleFrames == null ? null : uniqueSkinIdleFrames.clone(); }
+    public PImage[] getUniqueSkinJumpFrames() { return uniqueSkinJumpFrames == null ? null : uniqueSkinJumpFrames.clone(); }
+    public PImage[] getUniqueSkinCrouchFrames() { return uniqueSkinCrouchFrames == null ? null : uniqueSkinCrouchFrames.clone(); }
+    public PImage[] getElectricalOrbFrames() { return electricalOrbFrames == null ? null : electricalOrbFrames.clone(); }
     /** Возвращает копию массива кадров анимации дрона. */
     public PImage[] getDroneFrames() { return droneFrames == null ? null : droneFrames.clone(); }
     /** Возвращает копию массива кадров уничтожения дрона. */
@@ -92,6 +106,22 @@ class GameAssets {
             // Каждый следующий кадр смещён по X на ширину ячейки сетки.
             int frameX = startX + i * 32;
             frames[i] = sheet.get(frameX, y, 25, 30);
+        }
+        return frames;
+    }
+
+    /** Нарезает лист на сетку равных ячеек. */
+    private PImage[] sliceGrid(PImage sheet, int columns, int rows) {
+        if (sheet == null || columns <= 0 || rows <= 0
+            || sheet.width % columns != 0 || sheet.height % rows != 0) return null;
+        int frameWidth = sheet.width / columns;
+        int frameHeight = sheet.height / rows;
+        PImage[] frames = new PImage[columns * rows];
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                frames[row * columns + column] = sheet.get(column * frameWidth,
+                    row * frameHeight, frameWidth, frameHeight);
+            }
         }
         return frames;
     }

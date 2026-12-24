@@ -6,7 +6,7 @@ public enum Progression {
     INSTANCE;
 
     private static final String FILE_NAME = "data/progress.json";
-    private static final int SKIN_COUNT = 4;
+    private static final int SKIN_COUNT = 2;
     private static final int ACHIEVEMENT_COUNT = 3;
 
     private PApplet app;
@@ -18,10 +18,7 @@ public enum Progression {
     private int selectedSkin;
     private int lastStoryEnding = -1;
 
-    private boolean skinStandardOwned;
-    private boolean skinCyanOwned;
-    private boolean skinPurpleOwned;
-    private boolean skinGoldOwned;
+    private boolean uniqueSkinOwned;
 
     private boolean achievementStay;
     private boolean achievementLeave;
@@ -53,13 +50,11 @@ public enum Progression {
         ));
         endlessUnlocked = data.getBoolean("endlessUnlocked", false);
         selectedSkin = data.getInt("selectedSkin", 0);
+        if (selectedSkin != 1) selectedSkin = 0;
         lastStoryEnding = data.getInt("lastStoryEnding", -1);
         if (lastStoryEnding < 0 || lastStoryEnding > 1) lastStoryEnding = -1;
 
-        skinStandardOwned = true;
-        skinCyanOwned = data.getBoolean("skinCyanOwned", false);
-        skinPurpleOwned = data.getBoolean("skinPurpleOwned", false);
-        skinGoldOwned = data.getBoolean("skinGoldOwned", false);
+        uniqueSkinOwned = data.getBoolean("uniqueSkinOwned", false);
 
         achievementStay = data.getBoolean("achievementStay", false);
         achievementLeave = data.getBoolean("achievementLeave", false);
@@ -82,10 +77,7 @@ public enum Progression {
         data.setInt("selectedSkin", selectedSkin);
         data.setInt("lastStoryEnding", lastStoryEnding);
 
-        data.setBoolean("skinStandardOwned", true);
-        data.setBoolean("skinCyanOwned", skinCyanOwned);
-        data.setBoolean("skinPurpleOwned", skinPurpleOwned);
-        data.setBoolean("skinGoldOwned", skinGoldOwned);
+        data.setBoolean("uniqueSkinOwned", uniqueSkinOwned);
 
         data.setBoolean("achievementStay", achievementStay);
         data.setBoolean("achievementLeave", achievementLeave);
@@ -111,10 +103,7 @@ public enum Progression {
         selectedSkin = 0;
         lastStoryEnding = -1;
 
-        skinStandardOwned = true;
-        skinCyanOwned = false;
-        skinPurpleOwned = false;
-        skinGoldOwned = false;
+        uniqueSkinOwned = false;
 
         achievementStay = false;
         achievementLeave = false;
@@ -134,30 +123,9 @@ public enum Progression {
     /** Возвращает идентификатор последней выбранной сюжетной концовки. */
     public int getLastStoryEnding() { return lastStoryEnding; }
 
-    /** Возвращает цвет выбранного скина в формате Processing color. */
-    public int getSkinColor() {
-        return getSkinColor(selectedSkin);
-    }
-
-    /** Возвращает цвет скина по идентификатору; неизвестный идентификатор означает стандартный цвет. */
-    public int getSkinColor(int skinId) {
-        switch (skinId) {
-            case 1: return app.color(0, 220, 190);
-            case 2: return app.color(170, 100, 255);
-            case 3: return app.color(255, 190, 40);
-            default: return app.color(220, 230, 240);
-        }
-    }
-
     /** Проверяет, принадлежит ли игроку скин с указанным идентификатором. */
     public boolean isSkinOwned(int id) {
-        switch (id) {
-            case 0: return skinStandardOwned;
-            case 1: return skinCyanOwned;
-            case 2: return skinPurpleOwned;
-            case 3: return skinGoldOwned;
-            default: return false;
-        }
+        return id == 0 || (id == 1 && uniqueSkinOwned);
     }
 
     /** Проверяет, получено ли достижение с указанным идентификатором. */
@@ -195,27 +163,17 @@ public enum Progression {
         save();
     }
 
-    /** Покупает скин либо выбирает уже открытый. */
+    /** Покупает уникальный скин за 500 коинов либо выбирает доступный скин. */
     public boolean buyOrSelectSkin(int id) {
         if (id < 0 || id >= SKIN_COUNT) return false;
-
-        int[] prices = {0, 100, 250, 500};
-        if (!isSkinOwned(id)) {
-            if (coins < prices[id]) return false;
-            coins -= prices[id];
-            setSkinOwned(id);
+        if (id == 1 && !uniqueSkinOwned) {
+            if (coins < 500) return false;
+            coins -= 500;
+            uniqueSkinOwned = true;
         }
-
         selectedSkin = id;
         save();
         return true;
-    }
-
-    private void setSkinOwned(int id) {
-        if (id == 0) skinStandardOwned = true;
-        else if (id == 1) skinCyanOwned = true;
-        else if (id == 2) skinPurpleOwned = true;
-        else if (id == 3) skinGoldOwned = true;
     }
 
     /** Фиксирует завершение сюжета, открывает бесконечный режим и начисляет награду. */

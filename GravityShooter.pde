@@ -219,7 +219,7 @@ private MusicTrack desiredMusicTrack() {
 public void drawCurrentScreen() {
     background(12, 16, 24);
 
-    if (applicationState.isScreen(Screen.MENU) {
+    if (applicationState.isScreen(Screen.MENU)) {
         drawMenu();
         return;
     }
@@ -227,19 +227,19 @@ public void drawCurrentScreen() {
         drawSettingsScreen();
         return;
     }
-    if (applicationState.isScreen(Screen.MODES) {
+    if (applicationState.isScreen(Screen.MODES)) {
         drawModesScreen();
         return;
     }
-    if (applicationState.isScreen(Screen.STORY) {
+    if (applicationState.isScreen(Screen.STORY)) {
         drawStoryScreen();
         return;
     }
-    if (applicationState.isScreen(Screen.SHOP) {
+    if (applicationState.isScreen(Screen.SHOP)) {
         drawShopScreen();
         return;
     }
-    if (applicationState.isScreen(Screen.ACHIEVEMENTS) {
+    if (applicationState.isScreen(Screen.ACHIEVEMENTS)) {
         drawAchievementsScreen();
         return;
     }
@@ -301,10 +301,10 @@ public void startEndless() {
     gameController.startEndless();
 }
 
-/** Применяет к текущему игроку цвет выбранного в магазине скина. */
+/** Применяет выбранную в магазине спрайтовую анимацию к текущему игроку. */
 public void applySelectedSkinToPlayer() {
     if (gameController != null && gameController.getPlayer() != null && progression != null) {
-        gameController.getPlayer().setSkinColor(progression.getSkinColor());
+        gameController.getPlayer().setSkin(progression.getSelectedSkin());
     }
 }
 

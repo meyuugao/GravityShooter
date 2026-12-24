@@ -122,7 +122,9 @@ class WorldSpawner {
             float x = baseX + app.random(-World.SPHERE_X_RADIUS, World.SPHERE_X_RADIUS);
             if (!isOrbSpawnPositionFree(x, y, radius)) continue;
 
-            entities.add(new ElectricalOrb(app, x, y, runState, radius));
+            entities.add(new ElectricalOrb(
+                app, x, y, runState, radius, assets.getElectricalOrbFrames()
+            ));
             return true;
         }
         return false;
