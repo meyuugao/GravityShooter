@@ -90,11 +90,6 @@ class Hud {
             app.fill(90, 215, 255);
             app.text("Замедление " + nf(runState.getTimeSlowRemaining(), 1, 1) + "с", ((GravityShooter) app).logicalWidth() - 25, 132);
         }
-        if (player.getRapidFireRemaining() > 0) {
-            app.fill(255, 175, 80);
-            app.text("Скорострельность ×3 " + nf(player.getRapidFireRemaining(), 1, 1) + "с",
-                ((GravityShooter) app).logicalWidth() - 25, 152);
-        }
         app.popStyle();
     }
 }
