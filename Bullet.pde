@@ -16,6 +16,7 @@ class Bullet extends MovingEntity {
         this.sprite = sprite;
     }
 
+    /** Перемещает снаряд и обновляет его состояние. */
     public void update(float deltaTime) {
         if (!participatesInWorld()) return;
 
@@ -25,11 +26,13 @@ class Bullet extends MovingEntity {
         if (isOffScreen()) beginDying();
     }
 
+    /** Проверяет, покинул ли снаряд игровую область. */
     public boolean isOffScreen() {
         return x < -OFFSCREEN_MARGIN || x > ((GravityShooter) app).logicalWidth() + OFFSCREEN_MARGIN
             || y < -OFFSCREEN_MARGIN || y > ((GravityShooter) app).logicalHeight() + OFFSCREEN_MARGIN;
     }
 
+    /** Отрисовывает снаряд с назначенным спрайтом или резервной геометрией. */
     public void render() {
         // ▶ Спрайтовый вариант с ореолом и поворотом по вектору скорости
         if (sprite != null) {
