@@ -1,5 +1,5 @@
 /** Подбираемое временное усиление, движущееся вместе с игровым окружением. */
-class BuffPickup {
+class BuffPickup implements Renderable {
     private static final float RADIUS = 15.0f;
 
     private float x;

@@ -3,6 +3,7 @@ class RenderSystem {
     private final Player player;
     private final ArrayList<Entity> entities;
     private final ArrayList<BuffPickup> pickups;
+    private final ArrayList<Renderable> renderables = new ArrayList<Renderable>();
 
     public RenderSystem(Player player, ArrayList<Entity> entities,
                         ArrayList<BuffPickup> pickups) {
@@ -11,7 +12,7 @@ class RenderSystem {
         this.pickups = pickups;
     }
 
-    /** Отрисовывает след, игрока, активные сущности и подбираемые усиления. */
+    /** Собирает актуальные игровые объекты и отрисовывает их в заданном порядке. */
     public void render() {
         render(true);
     }
@@ -19,14 +20,17 @@ class RenderSystem {
     /** Отрисовывает игровой слой; trail можно отключить для сюжетных переходов. */
     public void render(boolean renderTrail) {
         if (renderTrail) player.renderTrail();
-        player.render();
 
-        for (Renderable renderable : entities) {
-            Entity entity = (Entity) renderable;
-            if (!entity.isRemovalReady()) renderable.render();
-        }
+        renderables.clear();
+        renderables.add(player);
+        renderables.addAll(entities);
+        renderables.addAll(pickups);
 
-        for (Renderable renderable : pickups) {
+        for (Renderable renderable : renderables) {
+            if (renderable instanceof Entity
+                && ((Entity) renderable).isRemovalReady()) {
+                continue;
+            }
             renderable.render();
         }
     }
