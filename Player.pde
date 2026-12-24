@@ -67,11 +67,17 @@ class Player {
         currentAnimator = idleAnimator;
     }
 
+    /** Возвращает горизонтальную координату центра игрока. */
     public float getX() { return x; }
+    /** Возвращает вертикальную координату центра игрока. */
     public float getY() { return y; }
+    /** Возвращает текущее направление гравитации игрока. */
     public Direction getGravityDirection() { return gravityDirection; }
+    /** Возвращает количество оставшихся жизней. */
     public int getLives() { return lives; }
+    /** Проверяет, действует ли усиление тройного выстрела. */
     public boolean hasTripleShot() { return tripleShotTimer > 0; }
+    /** Возвращает оставшееся время тройного выстрела в секундах. */
     public float getTripleShotRemaining() { return tripleShotTimer; }
     /** Активирует веер из трёх одновременных выстрелов на пять секунд. */
     public void activateTripleShot() { tripleShotTimer = 5.0f; }
@@ -79,6 +85,7 @@ class Player {
     /** Активирует трёхкратное увеличение скорострельности на пять секунд. */
     public void activateRapidFire() { rapidFireTimer = 5.0f; }
 
+    /** Проверяет, действует ли временное ускорение стрельбы. */
     public boolean hasRapidFire() { return rapidFireTimer > 0; }
     /** Возвращает оставшееся время ускоренной стрельбы в секундах. */
     public float getRapidFireRemaining() { return rapidFireTimer; }
@@ -95,9 +102,13 @@ class Player {
         tripleShotTimer = 0;
         rapidFireTimer = 0;
     }
+    /** Возвращает текущую интенсивность вспышки смены гравитации. */
     public float getGravityFlash() { return gravityFlash; }
+    /** Включает или выключает горизонтальное движение влево. */
     public void setMovingLeft(boolean moving) { moveLeft = moving; }
+    /** Включает или выключает горизонтальное движение вправо. */
     public void setMovingRight(boolean moving) { moveRight = moving; }
+    /** Уменьшает интенсивность вспышки смены гравитации с течением времени. */
     public void updateGravityFlash(float deltaTime) {
         gravityFlash = Math.max(0, gravityFlash - GRAVITY_FLASH_FADE_SPEED * deltaTime);
     }
