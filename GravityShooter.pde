@@ -478,65 +478,76 @@ public void drawAchievementPopup() {
  * Стиль изолирован от остальных объектов, а текст переносится вручную,
  * чтобы его положение не зависело от глобального состояния Processing.
  */
+/**
+ * Отрисовывает вступительный диалог в логических координатах сцены.
+ * Локальный стиль не позволяет состоянию текста влиять на остальные игровые объекты.
+ */
 public void drawStoryIntro() {
     pushStyle();
-
-    // Диалог всегда рассчитывается в базовой логической области 1280×720.
-    float boxWidth = logicalWidth() * 0.86f;
-    float boxHeight = 180.0f;
-    float boxX = logicalWidth() / 2.0f;
-    float boxY = logicalHeight() - boxHeight / 2.0f - 22.0f;
-    float left = boxX - boxWidth / 2.0f;
-    float top = boxY - boxHeight / 2.0f;
-
-    // Фон и рамка диалогового окна.
     rectMode(CENTER);
+
+    final float boxWidth = logicalWidth() * 0.86f;
+    final float boxHeight = 180.0f;
+    final float boxX = logicalWidth() / 2.0f;
+    final float boxY = logicalHeight() - boxHeight / 2.0f - 22.0f;
+    final float left = boxX - boxWidth / 2.0f;
+    final float top = boxY - boxHeight / 2.0f;
+    final float textLeft = left + 28.0f;
+    final float textWidthLimit = boxWidth - 56.0f;
+
     noStroke();
     fill(12, 20, 32, 245);
     rect(boxX, boxY, boxWidth, boxHeight, 12);
-
     stroke(0, 255, 190);
     strokeWeight(2);
     noFill();
     rect(boxX, boxY, boxWidth, boxHeight, 12);
     noStroke();
 
-    // Имя говорящего и реплика разделяются только по первому двоеточию.
     String line = storyDialogue[constrain(dialogueIndex, 0, storyDialogue.length - 1)];
-    int separator = line.indexOf(":");
+    int separator = line.indexOf(':');
     String speaker = separator > 0 ? line.substring(0, separator).trim() : "Рассказчик";
     String message = separator > 0 ? line.substring(separator + 1).trim() : line;
 
-    // Имя говорящего всегда остаётся в пределах внутреннего отступа окна.
     textAlign(LEFT, TOP);
     fill(0, 255, 190);
-    textSize(15);
-    textLeading(19);
-    text(speaker, left + 28, top + 18, boxWidth - 56, 22);
+    textSize(16);
+    text(speaker, textLeft, top + 17.0f);
 
-    // Основной текст использует ту же левую границу и ограниченную область переноса.
+    float fontSize = 19.0f;
+    float lineHeight = 23.0f;
+    float messageTop = top + 47.0f;
+    float messageHeight = boxHeight - 84.0f;
+    String[] wrappedLines;
+
+    textSize(fontSize);
+    wrappedLines = wrapDialogueText(message, textWidthLimit);
+    while (wrappedLines.length * lineHeight > messageHeight && fontSize > 15.0f) {
+        fontSize -= 1.0f;
+        lineHeight -= 1.0f;
+        textSize(fontSize);
+        wrappedLines = wrapDialogueText(message, textWidthLimit);
+    }
+
     fill(255);
-    textSize(19);
-    textLeading(24);
-    text(message, left + 28, top + 47, boxWidth - 56, boxHeight - 82);
+    textAlign(LEFT, TOP);
+    textSize(fontSize);
+    textLeading(lineHeight);
+    for (int i = 0; i < wrappedLines.length; i++) {
+        text(wrappedLines[i], textLeft, messageTop + i * lineHeight);
+    }
 
-    // Подсказка привязана к нижнему правому углу внутренней области.
-    fill(180);
     textAlign(RIGHT, BOTTOM);
+    fill(180);
     textSize(13);
-    text("ЛКМ — продолжить | ПКМ — пропустить диалог",
-        left + boxWidth - 22, top + boxHeight - 12);
-
+    text(
+        "ЛКМ — продолжить | ПКМ — пропустить диалог",
+        left + boxWidth - 22.0f,
+        top + boxHeight - 12.0f
+    );
     popStyle();
 }
 
-/**
- * Переносит реплику по словам с учётом текущего размера шрифта Processing.
- *
- * @param message исходная реплика
- * @param maxWidth максимальная ширина строки в логических пикселях
- * @return строки, помещающиеся в заданную ширину
- */
 private String[] wrapDialogueText(String message, float maxWidth) {
     ArrayList<String> lines = new ArrayList<String>();
     StringBuilder currentLine = new StringBuilder();
