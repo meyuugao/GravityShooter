@@ -61,18 +61,23 @@ class Animator {
         }
     }
 
+    /** Возвращает количество кадров анимации. */
     public int getFrameCount() { return frames.length; }
+    /** Возвращает индекс текущего кадра анимации. */
     public int getFrameIndex() { return frameIndex; }
 
+    /** Возвращает изображение текущего кадра анимации. */
     public PImage getCurrentFrame() {
         return frames[frameIndex];
     }
 
+    /** Возвращает анимацию к первому кадру. */
     public void reset() {
         frameIndex = 0;
         animationTimer = -1;
     }
 
+    /** Проверяет, завершилось ли однократное воспроизведение анимации. */
     public boolean isFinished() {
         return !loop && frameIndex == frames.length - 1;
     }
