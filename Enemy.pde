@@ -38,6 +38,7 @@ abstract class Enemy extends MovingEntity {
     }
 
     @Override
+    /** Отрисовывает текущий кадр анимации противника. */
     public final void render() {
         app.noStroke();
         if (animator != null && animator.getCurrentFrame() != null) {
