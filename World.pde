@@ -223,14 +223,14 @@ class World {
         for (int i = pickups.size() - 1; i >= 0; i--) {
             BuffPickup pickup = pickups.get(i);
             pickup.update(dt, runState.getWorldSpeed());
-            if (dist(player.getX(), player.getY(), pickup.x, pickup.y) <= pickup.radius + 22) {
+            if (dist(player.getX(), player.getY(), pickup.getX(), pickup.getY()) <= pickup.getRadius() + 22) {
                 boolean collected = false;
-                if (pickup.type == BuffType.HEALTH) collected = player.healOne();
-                else if (pickup.type == BuffType.TRIPLE_SHOT) { player.activateTripleShot(); collected = true; }
-                else if (pickup.type == BuffType.TIME_SLOW) { runState.activateTimeSlow(); collected = true; }
-                else if (pickup.type == BuffType.RAPID_FIRE) { player.activateRapidFire(); collected = true; }
+                if (pickup.getType() == BuffType.HEALTH) collected = player.healOne();
+                else if (pickup.getType() == BuffType.TRIPLE_SHOT) { player.activateTripleShot(); collected = true; }
+                else if (pickup.getType() == BuffType.TIME_SLOW) { runState.activateTimeSlow(); collected = true; }
+                else if (pickup.getType() == BuffType.RAPID_FIRE) { player.activateRapidFire(); collected = true; }
                 if (collected) pickups.remove(i);
-            } else if (pickup.x < -40) pickups.remove(i);
+            } else if (pickup.getX() < -40) pickups.remove(i);
         }
     }
 
