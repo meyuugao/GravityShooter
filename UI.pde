@@ -212,11 +212,26 @@ public void handleMenuClick() {
         }
         return;
     }
-    if (btnNewGame.clicked()) { confirmAction = ConfirmAction.NEW_GAME; return; }
-    if (btnModes.clicked()) { screen = Screen.MODES; return; }
-    if (btnShop.clicked()) { screen = Screen.SHOP; return; }
-    if (btnAchievements.clicked()) { screen = Screen.ACHIEVEMENTS; return; }
-    if (btnExit.clicked()) { confirmAction = ConfirmAction.EXIT; return; }
+    if (btnNewGame.clicked()) {
+        confirmAction = ConfirmAction.NEW_GAME;
+        return;
+    }
+    if (btnModes.clicked()) {
+        screen = Screen.MODES;
+        return;
+    }
+    if (btnShop.clicked()) {
+        screen = Screen.SHOP;
+        return;
+    }
+    if (btnAchievements.clicked()) {
+        screen = Screen.ACHIEVEMENTS;
+        return;
+    }
+    if (btnExit.clicked()) {
+        confirmAction = ConfirmAction.EXIT;
+        return;
+    }
     if (gearHover()) {
         settingsReturnScreen = Screen.MENU;
         screen = Screen.SETTINGS;
