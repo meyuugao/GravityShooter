@@ -44,9 +44,11 @@ class ElectricalOrb extends Entity {
     /** Отрисовывает текущий кадр спрайтовой анимации электрического шара. */
     public void render() {
         if (animator == null || animator.getCurrentFrame() == null) {
+            app.pushStyle();
             app.noStroke();
             app.fill(80, 190, 255, 90);
             app.circle(x, y, radius * 2);
+            app.popStyle();
             return;
         }
         float size = radius * SPRITE_SIZE_FACTOR;
