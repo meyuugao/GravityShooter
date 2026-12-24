@@ -17,6 +17,7 @@ class GravitySphere extends Entity {
         spin = app.random(PApplet.TWO_PI);
     }
 
+    /** Обновляет состояние и перемещение гравитационной сферы. */
     public void update(float deltaTime) {
         if (!participatesInWorld()) return;
 
@@ -26,6 +27,7 @@ class GravitySphere extends Entity {
         if (isOffScreen()) beginDying();
     }
 
+    /** Проверяет, покинула ли сфера игровую область. */
     public boolean isOffScreen() {
         return x + radius < 0;
     }
@@ -35,6 +37,7 @@ class GravitySphere extends Entity {
         beginDying();
     }
 
+    /** Отрисовывает гравитационную сферу. */
     public void render() {
         if (sprite != null) {
             app.noStroke();
