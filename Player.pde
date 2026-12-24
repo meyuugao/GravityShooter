@@ -78,9 +78,11 @@ class Player {
     public void activateRapidFire() { rapidFireTimer = 5.0f; }
 
     public boolean hasRapidFire() { return rapidFireTimer > 0; }
+    /** Возвращает оставшееся время ускоренной стрельбы в секундах. */
     public float getRapidFireRemaining() { return rapidFireTimer; }
 
     /** Возвращает множитель скорострельности для расчёта интервала между выстрелами. */
+    /** Возвращает множитель скорострельности для расчёта интервала между залпами. */
     public float getFireRateMultiplier() { return hasRapidFire() ? 3.0f : 1.0f; }
     public boolean healOne() { if (lives >= 3) return false; lives = Math.min(3, lives + 1); return true; }
     public void setExtractionInvulnerable(boolean value) { extractionInvulnerable = value; }
@@ -293,12 +295,17 @@ class Player {
         skinColor = value;
     }
 
+    /**
+     * Отрисовывает игрока с выбранным цветом и эффектом неуязвимости.
+     * Все временные изменения стиля Processing восстанавливаются после вызова.
+     */
     public void render() {
+        app.pushStyle();
         app.noStroke();
 
         float alpha = 255;
         if (isImmune()) {
-            float blink = 0.5 + 0.5 * (float) Math.sin(app.millis() * 0.03);
+            float blink = 0.5f + 0.5f * (float) Math.sin(app.millis() * 0.03f);
             alpha = 80 + 175 * blink;
         }
         app.tint(skinColor, alpha);
@@ -319,6 +326,5 @@ class Player {
             app.rect(x, y, BODY_WIDTH, bodyHeight(), 8);
         }
 
-        app.noTint();     //сбрасываем прозрачность
-    }
-}
+        app.popStyle();
+    }}
