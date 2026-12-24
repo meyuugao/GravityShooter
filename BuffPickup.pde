@@ -1,37 +1,70 @@
-/** Подбираемый временный бонус, движущийся вместе с окружением. */
+/** Подбираемое временное усиление, движущееся вместе с игровым окружением. */
 class BuffPickup {
     float x;
     float y;
     final float radius = 15;
     final BuffType type;
     private final PApplet app;
+    private final PImage rapidFireSprite;
 
-    BuffPickup(PApplet app, float x, float y, BuffType type) {
+    public BuffPickup(PApplet app, float x, float y, BuffType type, PImage rapidFireSprite) {
         this.app = app;
         this.x = x;
         this.y = y;
         this.type = type;
+        this.rapidFireSprite = rapidFireSprite;
     }
 
-    void update(float dt, float worldSpeed) {
-        x -= worldSpeed * dt;
+    /** Перемещает бонус влево со скоростью текущего игрового мира. */
+    public void update(float deltaTime, float worldSpeed) {
+        x -= worldSpeed * deltaTime;
     }
 
-    void render() {
+    /** Рисует спрайт ускоренной стрельбы при наличии ассета или текстовый маркер-заглушку. */
+    public void render() {
         app.pushStyle();
         app.noStroke();
-        int c = type == BuffType.HEALTH ? app.color(45, 210, 115)
-            : type == BuffType.TRIPLE_SHOT ? app.color(180, 90, 255)
-            : app.color(50, 190, 235);
-        app.fill(c, 55);
+
+        int tintColor;
+        String symbol;
+        switch (type) {
+            case HEALTH:
+                tintColor = app.color(45, 210, 115);
+                symbol = "+";
+                break;
+            case TRIPLE_SHOT:
+                tintColor = app.color(180, 90, 255);
+                symbol = "✦";
+                break;
+            case TIME_SLOW:
+                tintColor = app.color(50, 190, 235);
+                symbol = "◷";
+                break;
+            case RAPID_FIRE:
+                tintColor = app.color(255, 165, 65);
+                symbol = "3×";
+                break;
+            default:
+                tintColor = app.color(200);
+                symbol = "?";
+                break;
+        }
+
+        app.fill(tintColor, 55);
         app.circle(x, y, 42);
-        app.fill(c);
+        app.fill(tintColor);
         app.circle(x, y, radius * 2);
-        app.fill(255);
-        app.textAlign(PConstants.CENTER, PConstants.CENTER);
-        app.textSize(15);
-        String symbol = type == BuffType.HEALTH ? "+" : type == BuffType.TRIPLE_SHOT ? "✦" : "◷";
-        app.text(symbol, x, y - 1);
+
+        if (type == BuffType.RAPID_FIRE && rapidFireSprite != null) {
+            app.imageMode(PConstants.CENTER);
+            app.image(rapidFireSprite, x, y, radius * 1.7f, radius * 1.7f);
+        } else {
+            app.fill(255);
+            app.textAlign(PConstants.CENTER, PConstants.CENTER);
+            app.textSize(type == BuffType.RAPID_FIRE ? 12 : 15);
+            app.text(symbol, x, y - 1);
+        }
+
         app.popStyle();
     }
 }
