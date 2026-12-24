@@ -52,6 +52,7 @@ class Player {
     private boolean moveLeft = false; // Удерживается ли команда движения влево.
     private boolean moveRight = false; // Удерживается ли команда движения вправо.
 
+    /** Создаёт игрока с заданными границами уровня и кадрами анимации. */
     public Player(PApplet app, Audio audio, float x, float y, float ceilingY, float floorY,
                   PImage[] idleFrames, PImage[] jumpFrames, PImage[] crouchFrames) {
         this.app = app;
@@ -72,6 +73,7 @@ class Player {
     public int getLives() { return lives; }
     public boolean hasTripleShot() { return tripleShotTimer > 0; }
     public float getTripleShotRemaining() { return tripleShotTimer; }
+    /** Активирует веер из трёх одновременных выстрелов на пять секунд. */
     public void activateTripleShot() { tripleShotTimer = 5.0f; }
 
     /** Активирует трёхкратное увеличение скорострельности на пять секунд. */
@@ -84,7 +86,9 @@ class Player {
     /** Возвращает множитель скорострельности для расчёта интервала между выстрелами. */
     /** Возвращает множитель скорострельности для расчёта интервала между залпами. */
     public float getFireRateMultiplier() { return hasRapidFire() ? 3.0f : 1.0f; }
+    /** Восстанавливает одну жизнь, если игрок ещё не достиг максимума. */
     public boolean healOne() { if (lives >= 3) return false; lives = Math.min(3, lives + 1); return true; }
+    /** Включает или отключает неуязвимость на этапе сюжетного извлечения. */
     public void setExtractionInvulnerable(boolean value) { extractionInvulnerable = value; }
     /** Сбрасывает все временные усиления игрока. */
     public void clearTemporaryBuffs() {
@@ -129,16 +133,19 @@ class Player {
         }
     }
 
+    /** Отрисовывает все активные частицы следа игрока. */
     public void renderTrail() {
         for (TrailParticle p : trailParticles) {
             p.render();
         }
     }
 
+    /** Возвращает текущую высоту тела с учётом приседания. */
     public float bodyHeight() {
         return crouching ? CROUCH_HEIGHT : STANDING_HEIGHT;
     }
 
+    /** Обновляет физику, таймеры, анимацию и положение игрока. */
     public void update(float deltaTime) {
         float height = bodyHeight();
 
@@ -190,7 +197,8 @@ class Player {
         updateGravityFlash(deltaTime);
     }
 
-    public void updateAnimation(float deltaTime) { //Выбор анимации и звука шагов по состоянию игрока
+    /** Выбирает анимацию и синхронизирует звук шагов с состоянием игрока. */
+    public void updateAnimation(float deltaTime) {
         if (crouching && grounded) {
             if (currentAnimator != crouchAnimator) {
                 currentAnimator = crouchAnimator;
@@ -220,6 +228,7 @@ class Player {
         updateTrail(deltaTime);
     }
 
+    /** Запускает прыжок, если игрок находится на полу или потолке. */
     public void jump() {
         if (!grounded) {
             return;
@@ -229,19 +238,23 @@ class Player {
         grounded = false;
     }
 
-    public void hitObstacle() { //Врезание в стену, полсекунды иммунитета и проход насквозь
+    /** Активирует короткую неуязвимость после столкновения со стеной. */
+    public void hitObstacle() {
         immunityTimer = OBSTACLE_IMMUNITY_TIME;
     }
 
-    public boolean isImmune() { //Проверка неуязвимости
+    /** Проверяет все источники временной неуязвимости игрока. */
+    public boolean isImmune() {
         return extractionInvulnerable || immunityTimer > 0;
     }
 
+    /** Проверяет, может ли игрок получить урон в текущем состоянии. */
     public boolean canTakeDamage() {
         return damageTimer <= 0 && !isImmune() && lives > 0;
     }
 
-    public boolean takeDamage(int amount) { //Получение урона, снижает жизни с кулдауном
+    /** Наносит урон с учётом неуязвимости и кулдауна; возвращает true при успешном попадании. */
+    public boolean takeDamage(int amount) {
         if (amount <= 0 || !canTakeDamage()) return false;
 
         if (audio != null) audio.playHit();
@@ -250,6 +263,7 @@ class Player {
         return true;
     }
 
+    /** Меняет направление гравитации и сбрасывает состояние опоры. */
     public void flipGravity() {
         gravityDirection = (gravityDirection == Direction.UP ? Direction.DOWN : Direction.UP);
         grounded = false;
@@ -258,6 +272,7 @@ class Player {
 
     }
 
+    /** Переключает приседание, сохраняя контакт с полом или потолком. */
     public void crouchKeyPressed() {
         float oldHeight = bodyHeight();
 
@@ -276,6 +291,7 @@ class Player {
         }
     }
 
+    /** Запускает звук шагов, если он ещё не активен. */
     public void startFootsteps() {
         if (footstepsActive || audio == null) return;
 
@@ -283,6 +299,7 @@ class Player {
         footstepsActive = true;
     }
 
+    /** Останавливает звук шагов, если он активен. */
     public void stopFootsteps() {
         if (!footstepsActive || audio == null) return;
 
