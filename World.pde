@@ -224,14 +224,37 @@ class World {
         for (int i = pickups.size() - 1; i >= 0; i--) {
             BuffPickup pickup = pickups.get(i);
             pickup.update(dt, runState.getWorldSpeed());
-            if (dist(player.getX(), player.getY(), pickup.getX(), pickup.getY()) <= pickup.getRadius() + 22) {
-                boolean collected = false;
-                if (pickup.getType() == BuffType.HEALTH) collected = player.healOne();
-                else if (pickup.getType() == BuffType.TRIPLE_SHOT) { player.activateTripleShot(); collected = true; }
-                else if (pickup.getType() == BuffType.TIME_SLOW) { runState.activateTimeSlow(); collected = true; }
-                else if (pickup.getType() == BuffType.RAPID_FIRE) { player.activateRapidFire(); collected = true; }
+            boolean overlapsPlayer = dist(
+                player.getX(), player.getY(), pickup.getX(), pickup.getY()
+            ) <= pickup.getRadius() + 22.0f;
+
+            if (overlapsPlayer) {
+                boolean collected;
+                switch (pickup.getType()) {
+                    case HEALTH:
+                        collected = player.healOne();
+                        break;
+                    case TRIPLE_SHOT:
+                        player.activateTripleShot();
+                        collected = true;
+                        break;
+                    case TIME_SLOW:
+                        runState.activateTimeSlow();
+                        collected = true;
+                        break;
+                    case RAPID_FIRE:
+                        player.activateRapidFire();
+                        collected = true;
+                        break;
+                    default:
+                        collected = false;
+                        break;
+                }
+
                 if (collected) pickups.remove(i);
-            } else if (pickup.getX() < -40) pickups.remove(i);
+            } else if (pickup.getX() < -40.0f) {
+                pickups.remove(i);
+            }
         }
     }
 
@@ -244,7 +267,9 @@ class World {
         if (available.isEmpty()) return;
         BuffType type = available.get((int) app.random(available.size()));
         float y = app.random(150, 455);
-        pickups.add(new BuffPickup(app, app.logicalWidth() + 35, y, type, assets.getRapidFireBuffSprite()));
+        pickups.add(new BuffPickup(
+            app, app.logicalWidth() + 35, y, type, assets.getRapidFireBuffSprite()
+        ));
     }
 
     /** Включает фазу очистки: новые объекты больше не появляются. */
