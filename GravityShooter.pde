@@ -479,10 +479,24 @@ public void showAchievement(String message) {
 }
 /** Отрисовывает уведомление о достижении поверх текущего экрана. */
 public void drawAchievementPopup() {
-    if(!achievementPopup) return;
-    fill(15,25,38,235); rect(width/2,height*0.88,width*0.55,height*0.08,10);
-    stroke(0,255,190); noFill(); rect(width/2,height*0.88,width*0.55,height*0.08,10); noStroke();
-    fill(255); textSize(18); text(achievementMessage,width/2,height*0.88);
+    if (!achievementPopup) return;
+
+    pushStyle();
+    rectMode(CENTER);
+    noStroke();
+    fill(15, 25, 38, 235);
+    rect(width / 2, height * 0.88, width * 0.55, height * 0.08, 10);
+
+    stroke(0, 255, 190);
+    noFill();
+    rect(width / 2, height * 0.88, width * 0.55, height * 0.08, 10);
+
+    noStroke();
+    fill(255);
+    textAlign(CENTER, CENTER);
+    textSize(18);
+    text(achievementMessage, width / 2, height * 0.88);
+    popStyle();
 }
 /**
  * Отрисовывает вступительный диалог в логических координатах сцены.
