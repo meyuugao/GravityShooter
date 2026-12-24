@@ -200,7 +200,7 @@ public void handleMenuClick() {
             if (action == ConfirmAction.NEW_GAME) {
                 progression.resetAll();
                 resetGame();
-                introActive = false;
+                // resetGame() уже сбрасывает состояние вступления.
                 screen = Screen.MENU;
             } else if (action == ConfirmAction.EXIT) {
                 progression.save();
@@ -638,7 +638,7 @@ public void drawDataExtraction() {
 
     float barWidth = 460;
     float barHeight = 14;
-    float progress = constrain(1.0f - extractionTimer / 3.0f, 0.0f, 1.0f);
+    float progress = constrain(1.0f - gameController.getExtractionTimer() / 3.0f, 0.0f, 1.0f);
     noStroke();
     fill(35, 50, 65);
     rect(logicalWidth() / 2, logicalHeight() / 2 + 25, barWidth, barHeight, 7);
@@ -697,7 +697,7 @@ public void drawStoryEndingView() {
 
     fill(255, 220, 150);
     textSize(25);
-    String endingTitle = selectedEnding == 0
+    String endingTitle = gameController.getSelectedEnding() == 0
         ? "ОСТАТЬСЯ НА СТАНЦИИ"
         : "ПОКИНУТЬ СТАНЦИЮ";
     text(endingTitle, logicalWidth() / 2, 230);
@@ -705,7 +705,7 @@ public void drawStoryEndingView() {
     fill(215);
     textSize(23);
     textLeading(34);
-    String endingText = selectedEnding == 0
+    String endingText = gameController.getSelectedEnding() == 0
         ? "Бегун принимает условия корпорации. Станция продолжает работать, а долг превращает каждый новый забег в ещё одну смену."
         : "Бегун отказывается от условий корпорации и покидает станцию. Впереди неизвестность — но теперь решение принадлежит ему.";
     text(endingText, logicalWidth() / 2, 300, 880, 140);
@@ -760,7 +760,7 @@ public void handlePostStoryChoiceClick() {
     float cx = logicalWidth() / 2;
 
     if (isInsideStoryButton(mx, my, cx, 335, 620, 76)) {
-        gamePhase = GamePhase.ENDING_VIEW;
+        gameController.showEndingView();
     } else if (isInsideStoryButton(mx, my, cx, 450, 620, 76)) {
         startEndless();
     }
