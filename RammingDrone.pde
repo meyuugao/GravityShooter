@@ -29,6 +29,8 @@ class RammingDrone extends Enemy {
     private final float approachSpeed; // Индивидуальная скорость сближения.
     private final float anchorRadius; // Радиус зоны кружения.
     private final float hoverGap; // Расстояние по вертикали до игрока.
+    private final float screenWidth;
+    private final float screenHeight;
 
     private Phase phase = Phase.APPROACHING; // Текущая стадия поведения.
     private float baseY; // Сглаженная целевая высота зависания.
@@ -39,10 +41,13 @@ class RammingDrone extends Enemy {
     private float circlingTimer; // Таймер до начала тарана.
 
     public RammingDrone(PApplet app, float x, float y, Player player, RunState runState,
-                        PImage[] droneFrames, PImage[] droneDeathFrames) {
+                        PImage[] droneFrames, PImage[] droneDeathFrames,
+                        float screenWidth, float screenHeight) {
         super(app, x, y, 12, 1, 0, 0, droneFrames, droneDeathFrames);
         this.player = player;
         this.runState = runState;
+        this.screenWidth = screenWidth;
+        this.screenHeight = screenHeight;
         approachSpeed = app.random(MIN_APPROACH_SPEED, MAX_APPROACH_SPEED);
         anchorRadius = app.random(MIN_ANCHOR_RADIUS, MAX_ANCHOR_RADIUS);
         hoverGap = app.random(MIN_HOVER_GAP, MAX_HOVER_GAP);
@@ -92,8 +97,6 @@ class RammingDrone extends Enemy {
         x += vx * deltaTime;
         y += vy * deltaTime;
 
-        float screenWidth = ((GravityShooter) app).logicalWidth();
-        float screenHeight = ((GravityShooter) app).logicalHeight();
         if (x < -OFFSCREEN_MARGIN || x > screenWidth + OFFSCREEN_MARGIN
             || y < -OFFSCREEN_MARGIN || y > screenHeight + OFFSCREEN_MARGIN) despawn();
     }

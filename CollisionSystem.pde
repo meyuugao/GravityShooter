@@ -3,13 +3,13 @@ class CollisionSystem {
     private static final float ENEMY_CONTACT_RADIUS = 24.0f;
     private static final int ENEMY_CONTACT_DAMAGE = 1;
 
-    private final GravityShooter app;
+    private final PApplet app;
     private final Player player;
     private final RunState runState;
     private final ArrayList<Entity> entities;
     private final ArrayList<Obstacle> obstacles;
 
-    public CollisionSystem(GravityShooter app, Player player, RunState runState,
+    public CollisionSystem(PApplet app, Player player, RunState runState,
                            ArrayList<Entity> entities, ArrayList<Obstacle> obstacles) {
         this.app = app;
         this.player = player;

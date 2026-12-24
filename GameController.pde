@@ -48,10 +48,11 @@ class GameController {
         runState = new RunState(selectedMode);
         introActive = false;
         player = new Player(app, audio, 180, World.FLOOR_Y - 32, World.CEILING_Y, World.FLOOR_Y,
-            assets.getIdleFrames(), assets.getJumpFrames(), assets.getCrouchFrames());
+            app.logicalWidth(), assets.getIdleFrames(), assets.getJumpFrames(), assets.getCrouchFrames());
         player.setSkinColor(progression.getSkinColor());
         inputController = new InputController(player);
-        world = new World(app, player, runState, audio, assets);
+        world = new World(app, player, runState, audio, assets, progression,
+            app.logicalWidth(), app.logicalHeight());
         hud = new Hud(app, runState, player, assets.getHealthSprite());
         app.applicationState.transitionTo(GamePhase.RUNNING);
         startPromptActive = false;

@@ -4,7 +4,7 @@ class CombatSystem {
     private static final float PLAYER_BULLET_SPEED = 900.0f;
     private static final float MIN_BULLET_TARGET_DISTANCE = 1.0f;
 
-    private final GravityShooter app;
+    private final PApplet app;
     private final Player player;
     private final RunState runState;
     private final Audio audio;
@@ -14,7 +14,7 @@ class CombatSystem {
 
     private float playerShotCooldown;
 
-    public CombatSystem(GravityShooter app, Player player, RunState runState,
+    public CombatSystem(PApplet app, Player player, RunState runState,
                         Audio audio, GameAssets assets, ArrayList<Entity> entities,
                         ArrayList<Entity> pendingEntities) {
         this.app = app;

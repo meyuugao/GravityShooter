@@ -21,7 +21,10 @@ class World {
     public static final float SPHERE_OFFSET = 45; // Отступ сферы от линии пола или потолка, пиксели.
 
     // Внешние зависимости
-    private final GravityShooter app; // Контекст Processing для генерации, симуляции и отрисовки мира.
+    private final PApplet app; // Контекст Processing для генерации, симуляции и отрисовки мира.
+    private final Progression progression;
+    private final float logicalWidth;
+    private final float logicalHeight;
     private final Player player; // Игрок, участвующий в столкновениях и получающий эффекты мира.
     private final RunState runState; // Состояние забега, задающее скорость и сложность.
     private final GameAssets assets; // Загруженные изображения и кадры анимаций.
@@ -47,12 +50,17 @@ class World {
     private float orbTimer;
     private boolean advancedContentActive;
 
-    public World(GravityShooter app, Player player, RunState runState, Audio audio, GameAssets assets) {
+    public World(PApplet app, Player player, RunState runState, Audio audio, GameAssets assets,
+                 Progression progression, float logicalWidth, float logicalHeight) {
         this.app = app;
         this.player = player;
         this.runState = runState;
         this.assets = assets;
-        spawner = new WorldSpawner(app, this, player, runState, assets, entities, obstacles, props, stars, pickups);
+        this.progression = progression;
+        this.logicalWidth = logicalWidth;
+        this.logicalHeight = logicalHeight;
+        spawner = new WorldSpawner(app, this, player, runState, assets, logicalWidth, logicalHeight,
+            entities, obstacles, props, stars, pickups);
         collisionSystem = new CollisionSystem(app, player, runState, entities, obstacles);
         combatSystem = new CombatSystem(app, player, runState, audio, assets,
             entities, pendingEntities);
@@ -159,7 +167,7 @@ class World {
     }
 
     private void updatePickups(float dt) {
-        int runs = app.progression.getCompletedRuns();
+        int runs = progression.getCompletedRuns();
         if (runs >= 2) {
             pickupTimer -= dt;
             if (pickupTimer <= 0) {
@@ -196,8 +204,8 @@ class World {
     }
 
     private void updateStars(float deltaTime) {
-        float lw = app.logicalWidth();
-        float lh = app.logicalHeight();
+        float lw = logicalWidth;
+        float lh = logicalHeight;
         for (Star s : stars) {
             s.x -= s.speed * deltaTime;
             if (s.x < -5) { s.x = lw + 5; s.y = app.random(lh); }
@@ -238,8 +246,8 @@ class World {
 
     /** Кэширует вертикальный градиент фона в логическом разрешении. */
     private void buildGradient() {
-        int w = (int) app.logicalWidth();
-        int h = (int) app.logicalHeight();
+        int w = (int) logicalWidth;
+        int h = (int) logicalHeight;
         bgGradient = app.createImage(w, h, PConstants.RGB);
         bgGradient.loadPixels();
 
@@ -287,8 +295,8 @@ class World {
         app.noStroke();
         if (secondLocation) {
             app.fill(24, 12, 34, 115);
-            app.rect(app.logicalWidth() / 2, app.logicalHeight() / 2,
-                app.logicalWidth(), app.logicalHeight());
+            app.rect(logicalWidth / 2, logicalHeight / 2,
+                logicalWidth, logicalHeight);
         }
 
         // 2. Звёзды (под потолком, полом, пропами, стенами)
@@ -301,12 +309,12 @@ class World {
         // 3. Потолок и пол
         app.noStroke();
         app.fill(secondLocation ? app.color(48, 35, 60) : app.color(35, 43, 55));
-        app.rect(app.logicalWidth() / 2, CEILING_Y / 2,
-                 app.logicalWidth(), CEILING_Y);
-        app.rect(app.logicalWidth() / 2,
-                 (FLOOR_Y + app.logicalHeight()) / 2,
-                 app.logicalWidth(),
-                 app.logicalHeight() - FLOOR_Y);
+        app.rect(logicalWidth / 2, CEILING_Y / 2,
+                 logicalWidth, CEILING_Y);
+        app.rect(logicalWidth / 2,
+                 (FLOOR_Y + logicalHeight) / 2,
+                 logicalWidth,
+                 logicalHeight - FLOOR_Y);
 
         // 4. Декорации
         for (Prop p : props) {
@@ -321,15 +329,15 @@ class World {
         // 6. Линии пола и потолка
         app.stroke(secondLocation ? app.color(220, 125, 255) : app.color(100, 180, 220));
         app.strokeWeight(4);
-        app.line(0, CEILING_Y, app.logicalWidth(), CEILING_Y);
-        app.line(0, FLOOR_Y, app.logicalWidth(), FLOOR_Y);
+        app.line(0, CEILING_Y, logicalWidth, CEILING_Y);
+        app.line(0, FLOOR_Y, logicalWidth, FLOOR_Y);
         app.noStroke();
 
         if (secondLocation) {
             app.fill(220, 155, 255, 180);
             app.textAlign(PConstants.RIGHT, PConstants.TOP);
             app.textSize(18);
-            app.text("SECTOR 02", app.logicalWidth() - 28, FLOOR_Y + 24);
+            app.text("SECTOR 02", logicalWidth - 28, FLOOR_Y + 24);
         }
     }
 

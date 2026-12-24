@@ -23,6 +23,7 @@ class Player implements Renderable {
     // Неизменяемые границы игрового поля
     private final float ceilingY; // Координата линии потолка, пиксели.
     private final float floorY; // Координата линии пола, пиксели.
+    private final float logicalWidth;
 
     // Ресурсы анимации и коллекция частиц
     private final Animator idleAnimator; // Анимация спокойного состояния.
@@ -53,13 +54,14 @@ class Player implements Renderable {
 
     /** Создаёт игрока с заданными границами уровня и кадрами анимации. */
     public Player(PApplet app, Audio audio, float x, float y, float ceilingY, float floorY,
-                  PImage[] idleFrames, PImage[] jumpFrames, PImage[] crouchFrames) {
+                  float logicalWidth, PImage[] idleFrames, PImage[] jumpFrames, PImage[] crouchFrames) {
         this.app = app;
         this.audio = audio;
         this.x = x;
         this.y = y;
         this.ceilingY = ceilingY;
         this.floorY = floorY;
+        this.logicalWidth = logicalWidth;
         idleAnimator = idleFrames == null ? null : new Animator(app, idleFrames, 150);
         jumpAnimator = jumpFrames == null ? null : new Animator(app, jumpFrames, 100);
         crouchAnimator = crouchFrames == null ? null : new Animator(app, crouchFrames, 100);
@@ -155,7 +157,7 @@ class Player implements Renderable {
         if (moveLeft) x -= MOVE_SPEED * deltaTime; //Перемещение влево при зажатой клавише
         if (moveRight) x += MOVE_SPEED * deltaTime; //Перемещение вправо при зажатой клавише
 
-        x = constrain(x, LEFT_MARGIN, ((GravityShooter) app).logicalWidth() / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
+        x = constrain(x, LEFT_MARGIN, logicalWidth / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
 
         tripleShotTimer = Math.max(0, tripleShotTimer - deltaTime);
 

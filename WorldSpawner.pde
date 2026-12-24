@@ -16,7 +16,9 @@ class WorldSpawner {
     private static final int ORB_SPAWN_ATTEMPTS = 16;
     private static final int STAR_COUNT = 80;
 
-    private final GravityShooter app;
+    private final PApplet app;
+    private final float logicalWidth;
+    private final float logicalHeight;
     private final World world;
     private final Player player;
     private final RunState runState;
@@ -27,7 +29,8 @@ class WorldSpawner {
     private final ArrayList<Star> stars;
     private final ArrayList<BuffPickup> pickups;
 
-    public WorldSpawner(GravityShooter app, World world, Player player, RunState runState, GameAssets assets,
+    public WorldSpawner(PApplet app, World world, Player player, RunState runState, GameAssets assets,
+                        float logicalWidth, float logicalHeight,
                         ArrayList<Entity> entities, ArrayList<Obstacle> obstacles,
                         ArrayList<Prop> props, ArrayList<Star> stars, ArrayList<BuffPickup> pickups) {
         this.app = app;
@@ -35,6 +38,8 @@ class WorldSpawner {
         this.player = player;
         this.runState = runState;
         this.assets = assets;
+        this.logicalWidth = logicalWidth;
+        this.logicalHeight = logicalHeight;
         this.entities = entities;
         this.obstacles = obstacles;
         this.props = props;
@@ -44,8 +49,8 @@ class WorldSpawner {
 
     /** Создаёт начальный набор фоновых звёзд. */
     public void spawnStars() {
-        float lw = app.logicalWidth();
-        float lh = app.logicalHeight();
+        float lw = logicalWidth;
+        float lh = logicalHeight;
         for (int i = 0; i < STAR_COUNT; i++) stars.add(new Star(app, lw, lh));
     }
 
@@ -74,7 +79,7 @@ class WorldSpawner {
             ? World.FLOOR_Y - h / 2
             : World.CEILING_Y + h / 2;
 
-        float x = app.logicalWidth() + w;
+        float x = logicalWidth + w;
 
         // ▶ flipY = true для потолка
         props.add(new Prop(app, x, y, sprite, w, h, parallax, !toFloor, isFar, runState));
@@ -82,7 +87,7 @@ class WorldSpawner {
 
     /** Создаёт обычного дрона за правой границей игровой области. */
     public void spawnDrone() { //Создание дрона за правым краем экрана
-        float x = app.logicalWidth() + World.SPAWN_OFFSET_X;
+        float x = logicalWidth + World.SPAWN_OFFSET_X;
         float y = app.random(World.CEILING_Y + World.SPAWN_MARGIN_Y, World.FLOOR_Y - World.SPAWN_MARGIN_Y);
 
         entities.add(new Drone(app, x, y, player, runState, world, assets.getDroneFrames(), assets.getDroneDeathFrames()));
@@ -90,10 +95,10 @@ class WorldSpawner {
 
     /** Создаёт таранящего дрона за правой границей игровой области. */
     public void spawnRammingDrone() {
-        float x = app.logicalWidth() + World.SPAWN_OFFSET_X;
+        float x = logicalWidth + World.SPAWN_OFFSET_X;
         float y = app.random(World.CEILING_Y + World.SPAWN_MARGIN_Y, World.FLOOR_Y - World.SPAWN_MARGIN_Y);
         entities.add(new RammingDrone(app, x, y, player, runState,
-            assets.getDroneFrames(), assets.getDroneDeathFrames()));
+            assets.getDroneFrames(), assets.getDroneDeathFrames(), logicalWidth, logicalHeight));
     }
 
     /** Создаёт электрический шар в свободной позиции; возвращает false, если место не найдено. */
@@ -111,7 +116,7 @@ class WorldSpawner {
             ? Player.CROUCH_HEIGHT + radius + ORB_CROUCH_CLEARANCE
             : radius;
         float y = supportY - gravitySign * supportOffset;
-        float baseX = app.logicalWidth() + World.SPAWN_OFFSET_X;
+        float baseX = logicalWidth + World.SPAWN_OFFSET_X;
 
         for (int attempt = 0; attempt < ORB_SPAWN_ATTEMPTS; attempt++) {
             float x = baseX + app.random(-World.SPHERE_X_RADIUS, World.SPHERE_X_RADIUS);
@@ -180,7 +185,7 @@ class WorldSpawner {
             ? World.FLOOR_Y - h / 2 //Стена стоит на полу
             : World.CEILING_Y + h / 2; //Стена свисает с потолка
 
-        float x = app.logicalWidth() + World.SPAWN_OFFSET_X;
+        float x = logicalWidth + World.SPAWN_OFFSET_X;
 
         obstacles.add(new Obstacle(app, x, y, World.OBSTACLE_WIDTH, h, runState, assets.getObstacleFrames()));
 
@@ -201,7 +206,7 @@ class WorldSpawner {
         BuffType type = available.get((int) app.random(available.size()));
         float y = app.random(150, 455);
         pickups.add(new BuffPickup(
-            app, app.logicalWidth() + 35, y, type
+            app, logicalWidth + 35, y, type
         ));
     }
 }
