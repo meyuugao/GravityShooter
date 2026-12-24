@@ -226,7 +226,10 @@ public void handleShopClick() {
     for(int i=0;i<4;i++){
         float x=width*(0.20+i*0.20), y=height*0.53;
         if(dist(mouseX,mouseY,x,y)<48 || (mouseX>x-75 && mouseX<x+75 && mouseY>y+25 && mouseY<y+90)){
-            progression.buyOrSelectSkin(i); return;
+            if (progression.buyOrSelectSkin(i)) {
+                applySelectedSkinToPlayer();
+            }
+            return;
         }
     }
 }
