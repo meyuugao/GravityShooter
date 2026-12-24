@@ -35,6 +35,7 @@ class RunState {
         reset();
     }
 
+    /** Сбрасывает изменяемые показатели текущего забега. */
     public void reset() {
         distance = 0;
         score = 0;
@@ -88,22 +89,27 @@ class RunState {
         worldSpeed = BASE_WORLD_SPEED + (MAX_WORLD_SPEED - BASE_WORLD_SPEED) * progress;
     }
 
+    /** Проверяет, достиг ли забег второй сюжетной локации. */
     public boolean isSecondLocation() {
         return mode == GameMode.STORY && score >= STORY_LOCATION_SCORE;
     }
 
+    /** Проверяет, достигнут ли порог запуска сюжетного извлечения. */
     public boolean shouldExtractData() {
         return mode == GameMode.STORY && score >= STORY_EXTRACTION_SCORE;
     }
 
+    /** Проверяет, активированы ли дополнительные типы противников и препятствий. */
     public boolean hasAdvancedContent() {
         return mode == GameMode.ENDLESS || isSecondLocation();
     }
 
+    /** Возвращает режим текущего забега. */
     public GameMode getMode() {
         return mode;
     }
 
+    /** Применяет штраф к игровому темпу после получения урона. */
     public void onPlayerDamaged() {
         hitSlowTimer = HIT_SLOWDOWN_TIME;
         combo = Math.max(0, combo - 1);
@@ -126,6 +132,7 @@ class RunState {
         return total;
     }
 
+    /** Регистрирует уничтожение противника и обновляет серию убийств. */
     public void registerKill() {
         combo = comboTimer > 0 ? Math.min(2, combo + 1) : 1;
         comboTimer = COMBO_WINDOW;
@@ -133,19 +140,29 @@ class RunState {
         score += 5 * Math.min(3, 1 + combo);
     }
 
+    /** Сбрасывает текущую серию убийств. */
     public void resetCombo() {
         combo = 0;
         comboTimer = 0;
     }
 
+    /** Возвращает пройденную дистанцию в метрах. */
     public float getDistance() { return distance; }
+    /** Возвращает текущий счёт забега. */
     public float getScore() { return score; }
+    /** Возвращает текущую серию последовательных убийств. */
     public int getCombo() { return combo; }
+    /** Возвращает количество уничтоженных противников. */
     public int getKillCount() { return killCount; }
+    /** Возвращает текущий множитель сложности. */
     public float getDifficulty() { return difficulty; }
+    /** Возвращает скорость мира с учётом временного замедления. */
     public float getWorldSpeed() { return worldSpeed * (timeSlowTimer > 0 ? 0.95f : 1.0f); }
+    /** Активирует временное замедление мира на пять секунд. */
     public void activateTimeSlow() { timeSlowTimer = 5.0f; }
+    /** Возвращает оставшееся время замедления в секундах. */
     public float getTimeSlowRemaining() { return timeSlowTimer; }
+    /** Снимает временное замедление мира. */
     public void clearTemporaryBuffs() { timeSlowTimer = 0; }
 
 }
