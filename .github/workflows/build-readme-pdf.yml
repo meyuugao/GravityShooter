@@ -1,0 +1,49 @@
+name: Build README PDF
+
+on:
+  push:
+    branches:
+      - MeYuugao
+    paths:
+      - README.md
+      - .github/workflows/build-readme-pdf.yml
+
+permissions:
+  contents: write
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+        with:
+          ref: MeYuugao
+
+      - name: Install PDF tools and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc texlive-xetex fonts-dejavu-core
+
+      - name: Build README.pdf
+        run: |
+          pandoc README.md -o README.pdf \
+            --pdf-engine=xelatex \
+            --variable mainfont="DejaVu Sans" \
+            --variable monofont="DejaVu Sans Mono" \
+            --variable fontsize=10pt \
+            --variable geometry:margin=18mm \
+            --variable colorlinks=true \
+            --variable linkcolor=blue \
+            --toc
+
+      - name: Commit generated PDF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.pdf
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "Generate README.pdf"
+          git push origin HEAD:MeYuugao
