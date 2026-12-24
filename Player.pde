@@ -93,7 +93,12 @@ class Player {
     /** Возвращает множитель скорострельности для расчёта интервала между залпами. */
     public float getFireRateMultiplier() { return hasRapidFire() ? 3.0f : 1.0f; }
     /** Восстанавливает одну жизнь, если игрок ещё не достиг максимума. */
-    public boolean healOne() { if (lives >= 3) return false; lives = Math.min(3, lives + 1); return true; }
+    /** Восстанавливает одну жизнь, если игрок ещё не достиг максимума. */
+    public boolean healOne() {
+        if (lives >= 3) return false;
+        lives = Math.min(3, lives + 1);
+        return true;
+    }
     /** Включает или отключает неуязвимость на этапе сюжетного извлечения. */
     public void setExtractionInvulnerable(boolean value) { extractionInvulnerable = value; }
     /** Сбрасывает все временные усиления игрока. */
