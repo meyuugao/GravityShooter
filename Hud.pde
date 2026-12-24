@@ -34,6 +34,7 @@ class Hud {
         app.popStyle();
     }
 
+    /** Отрисовывает подсказки управления, показатели забега и активные усиления. */
     public void draw() {
         app.textAlign(PConstants.LEFT, PConstants.CENTER);
         app.fill(255);
@@ -96,6 +97,7 @@ class Hud {
 }
 
 // ================== РИСОВАНИЕ GAMEOVER ==================
+/** Отрисовывает экран завершения забега с итоговыми показателями. */
 public void drawGameOver(RunState runState) {
     background(0, 0, 0, 220);
     fill(255, 60, 80);
