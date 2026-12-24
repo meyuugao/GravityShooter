@@ -16,18 +16,18 @@ class UIController {
             confirmAction = ConfirmAction.NONE;
             return true;
         }
-        if (app.screen == Screen.GAME && isStoryTransitionLocked()) return true;
-        if (app.screen == Screen.GAME) {
+        if (app.applicationState.isScreen(Screen.GAME) && isStoryTransitionLocked()) return true;
+        if (app.applicationState.isScreen(Screen.GAME)) {
             settingsReturnScreen = Screen.GAME;
             app.gameController.getInputController().reset();
             app.gameController.getPlayer().stopFootsteps();
-            app.screen = Screen.SETTINGS;
-        } else if (app.screen == Screen.SETTINGS && settingsReturnScreen == Screen.GAME) {
-            app.screen = Screen.GAME;
-        } else if (app.screen == Screen.SETTINGS || app.screen == Screen.MODES
-            || app.screen == Screen.SHOP || app.screen == Screen.ACHIEVEMENTS
-            || app.screen == Screen.STORY) {
-            app.screen = Screen.MENU;
+            app.applicationState.showScreen(Screen.SETTINGS);
+        } else if (app.applicationState.isScreen(Screen.SETTINGS) && settingsReturnScreen == Screen.GAME) {
+            app.applicationState.showScreen(Screen.GAME);
+        } else if (app.applicationState.isScreen(Screen.SETTINGS) || app.applicationState.isScreen(Screen.MODES)
+            || app.applicationState.isScreen(Screen.SHOP) || app.applicationState.isScreen(Screen.ACHIEVEMENTS)
+            || app.applicationState.isScreen(Screen.STORY)) {
+            app.applicationState.showScreen(Screen.MENU);
             confirmAction = ConfirmAction.NONE;
         }
         return true;
@@ -35,13 +35,13 @@ class UIController {
 
     /** Возвращает true, если нажатие мыши обработано интерфейсом. */
     public boolean handleMousePressed() {
-        if (app.screen == Screen.MENU) { handleMenuClick(); return true; }
-        if (app.screen == Screen.SETTINGS) { handleSettingsClick(); return true; }
-        if (app.screen == Screen.MODES) { handleModesClick(); return true; }
-        if (app.screen == Screen.STORY) { handleStoryClick(); return true; }
-        if (app.screen == Screen.SHOP) { handleShopClick(); return true; }
-        if (app.screen == Screen.ACHIEVEMENTS) {
-            if (app.btnBackToMenu.clicked()) app.screen = Screen.MENU;
+        if (app.applicationState.isScreen(Screen.MENU)) { handleMenuClick(); return true; }
+        if (app.applicationState.isScreen(Screen.SETTINGS)) { handleSettingsClick(); return true; }
+        if (app.applicationState.isScreen(Screen.MODES)) { handleModesClick(); return true; }
+        if (app.applicationState.isScreen(Screen.STORY)) { handleStoryClick(); return true; }
+        if (app.applicationState.isScreen(Screen.SHOP)) { handleShopClick(); return true; }
+        if (app.applicationState.isScreen(Screen.ACHIEVEMENTS)) {
+            if (app.btnBackToMenu.clicked()) app.applicationState.showScreen(Screen.MENU);
             return true;
         }
 
@@ -54,10 +54,10 @@ class UIController {
         if (phase == GamePhase.GAME_OVER) {
             if (app.isStoryMode()) {
                 if (app.mouseButton == PConstants.LEFT) app.startStory();
-                if (app.mouseButton == PConstants.RIGHT) app.screen = Screen.MENU;
+                if (app.mouseButton == PConstants.RIGHT) app.applicationState.showScreen(Screen.MENU);
             } else {
                 if (app.mouseButton == PConstants.LEFT) { app.resetGame(); app.startEndless(); }
-                if (app.mouseButton == PConstants.RIGHT) app.screen = Screen.MENU;
+                if (app.mouseButton == PConstants.RIGHT) app.applicationState.showScreen(Screen.MENU);
             }
             return true;
         }
@@ -69,7 +69,7 @@ class UIController {
     }
 
     public void mouseDragged() {
-        if (app.screen != Screen.SETTINGS || confirmAction != ConfirmAction.NONE) return;
+        if (!app.applicationState.isScreen(Screen.SETTINGS) || confirmAction != ConfirmAction.NONE) return;
         float cx = app.width / 2.0f;
         if (activeSlider == SettingsSlider.BRIGHTNESS) {
             app.gameSettings.setBrightness(sliderValueAt(cx));
@@ -95,7 +95,7 @@ class UIController {
                 if (action == ConfirmAction.NEW_GAME) {
                     app.progression.resetAll();
                     app.resetGame();
-                    app.screen = Screen.MENU;
+                    app.applicationState.showScreen(Screen.MENU);
                 } else if (action == ConfirmAction.EXIT) {
                     app.progression.save();
                     app.gameSettings.save();
@@ -105,25 +105,25 @@ class UIController {
             return;
         }
         if (app.btnNewGame.clicked()) { confirmAction = ConfirmAction.NEW_GAME; return; }
-        if (app.btnModes.clicked()) { app.screen = Screen.MODES; return; }
-        if (app.btnShop.clicked()) { app.screen = Screen.SHOP; return; }
-        if (app.btnAchievements.clicked()) { app.screen = Screen.ACHIEVEMENTS; return; }
+        if (app.btnModes.clicked()) { app.applicationState.showScreen(Screen.MODES); return; }
+        if (app.btnShop.clicked()) { app.applicationState.showScreen(Screen.SHOP); return; }
+        if (app.btnAchievements.clicked()) { app.applicationState.showScreen(Screen.ACHIEVEMENTS); return; }
         if (app.btnExit.clicked()) { confirmAction = ConfirmAction.EXIT; return; }
-        if (gearHover()) { settingsReturnScreen = Screen.MENU; app.screen = Screen.SETTINGS; }
+        if (gearHover()) { settingsReturnScreen = Screen.MENU; app.applicationState.showScreen(Screen.SETTINGS); }
     }
 
     private void handleModesClick() {
         if (app.btnStory.clicked()) app.startStory();
         if (app.btnEndless.clicked() && app.progression.isEndlessUnlocked()) app.startEndless();
-        if (app.btnBackToMenu.clicked()) app.screen = Screen.MENU;
+        if (app.btnBackToMenu.clicked()) app.applicationState.showScreen(Screen.MENU);
     }
 
     private void handleStoryClick() {
-        if (app.btnBackToModes.clicked()) app.screen = Screen.MODES;
+        if (app.btnBackToModes.clicked()) app.applicationState.showScreen(Screen.MODES);
     }
 
     private void handleShopClick() {
-        if (app.btnBackToMenu.clicked()) { app.screen = Screen.MENU; return; }
+        if (app.btnBackToMenu.clicked()) { app.applicationState.showScreen(Screen.MENU); return; }
         for (int i = 0; i < 4; i++) {
             float x = app.width * (0.20f + i * 0.20f);
             float y = app.height * 0.53f;
@@ -157,7 +157,7 @@ class UIController {
                 if (confirmAction == ConfirmAction.EXIT) {
                     app.progression.save(); app.gameSettings.save(); app.exit();
                 } else if (confirmAction == ConfirmAction.MENU) {
-                    app.resetGame(); app.screen = Screen.MENU;
+                    app.resetGame(); app.applicationState.showScreen(Screen.MENU);
                 }
                 confirmAction = ConfirmAction.NONE;
                 return;
@@ -189,7 +189,7 @@ class UIController {
             }
             i++;
         }
-        if(settingsReturnScreen!=Screen.GAME && app.btnBackToMenu.clicked()) app.screen=Screen.MENU;
+        if(settingsReturnScreen!=Screen.GAME && app.btnBackToMenu.clicked()) app.applicationState.showScreen(Screen.MENU);
         if(settingsReturnScreen==Screen.GAME) {
             if(app.btnBackToMainFromPause.clicked()) confirmAction=ConfirmAction.MENU;
             if(app.btnExitFromPause.clicked()) confirmAction=ConfirmAction.EXIT;

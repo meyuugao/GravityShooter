@@ -28,7 +28,6 @@ class World {
     private final WorldSpawner spawner; // Генерация сущностей, препятствий и декораций.
     private final CollisionSystem collisionSystem; // Проверка столкновений игрока с объектами мира.
     private final CombatSystem combatSystem; // Боевая логика и обработка снарядов.
-    public final RenderSystem renderSystem; // Отрисовка игровых объектов поверх окружения.
 
     // Внутренние коллекции объектов мира
     private final ArrayList<Prop> props = new ArrayList<>(); // Декоративные объекты фонового слоя.
@@ -57,7 +56,6 @@ class World {
         collisionSystem = new CollisionSystem(app, player, runState, entities, obstacles);
         combatSystem = new CombatSystem(app, player, runState, audio, assets,
             entities, pendingEntities);
-        renderSystem = new RenderSystem(player, entities, pickups);
 
         spawnTimer = SPAWN_MIN_INTERVAL;
         obstacleTimer = OBSTACLE_MIN_INTERVAL;
@@ -259,8 +257,24 @@ class World {
         bgGradient.updatePixels();
     }
 
+    /** Отрисовывает мир и игровые объекты в исходном порядке слоёв. */
+    public void render() { render(true); }
+
+    /** Отрисовывает мир; trail отключается для сюжетных переходов. */
+    public void render(boolean renderTrail) {
+        drawEnvironment();
+        if (renderTrail) player.renderTrail();
+        player.render();
+        for (Entity entity : entities) {
+            if (!entity.isRemovalReady()) entity.render();
+        }
+        for (BuffPickup pickup : pickups) pickup.render();
+    }
+
     /** Отрисовывает фон, декорации, препятствия и геометрию игрового поля. */
-    public void draw() {
+    public void draw() { drawEnvironment(); }
+
+    private void drawEnvironment() {
         boolean secondLocation = runState.isSecondLocation();
 
         // 1. Фон — градиент

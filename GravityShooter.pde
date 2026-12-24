@@ -9,6 +9,7 @@ public UIController uiController;
 public UI ui;
 public boolean achievementPopup = false;
 public String achievementMessage = "";
+public final ApplicationState applicationState = new ApplicationState();
 
 /** Настраивает окно приложения и графический рендерер. */
 public void settings() {
@@ -82,7 +83,7 @@ public void setup() {
     rectMode(CENTER);
     textAlign(CENTER, CENTER);
 
-    screen = Screen.MENU;
+    applicationState.showScreen(Screen.MENU);
     gameController = new GameController(this, audio, assets, progression);
     uiController = new UIController(this);
     ui = new UI(this);
@@ -108,12 +109,12 @@ public void resetGame(GameMode mode) {
 public void draw() {
     GamePhase phaseBeforeUpdate = gameController.getGamePhase();
     audio.setMusicTrack(desiredMusicTrack());
-    gameController.update(screen == Screen.GAME);
+    gameController.update(applicationState.isScreen(Screen.GAME));
 
     if (gameController.isMenuVisible()) {
         ui.render();
         drawAchievementPopup();
-        if (screen != Screen.SETTINGS) applyBrightness();
+        if (!applicationState.isScreen(Screen.SETTINGS)) applyBrightness();
         return;
     }
 
@@ -133,7 +134,7 @@ public void draw() {
     if (phase == GamePhase.EXTRACTING) {
         background(12, 16, 24);
         pushMatrix(); translate(gameOffsetX(), gameOffsetY()); scale(gameScale());
-        world.draw(); world.renderSystem.render(false);
+        world.render(false);
         hud.render();
         fill(0, 255, 190); textAlign(CENTER, CENTER); textSize(28);
         text("ИЗВЛЕЧЕНИЕ ДАННЫХ...", logicalWidth()/2, logicalHeight()/2);
@@ -177,7 +178,7 @@ public void draw() {
     if (gameController.isIntroActive()) {
         background(12,16,24);
         pushMatrix(); translate(gameOffsetX(),gameOffsetY()); scale(gameScale());
-        world.draw(); world.renderSystem.render(false); drawStoryIntro();
+        world.render(false); drawStoryIntro();
         popMatrix();
         applyBrightness();
         return;
@@ -188,7 +189,7 @@ public void draw() {
     translate(gameOffsetX(), gameOffsetY());
     scale(gameScale());
     world.draw();
-    world.renderSystem.render();
+    world.render();
 
     if (player.getGravityFlash() > 0) {
         noStroke();
@@ -211,7 +212,7 @@ public void draw() {
 
 /** Выбирает музыку меню или активного игрового забега. */
 private MusicTrack desiredMusicTrack() {
-    boolean inGame = (screen == Screen.GAME) && (gameController.getGamePhase() == GamePhase.RUNNING);
+    boolean inGame = (applicationState.isScreen(Screen.GAME)) && (gameController.getGamePhase() == GamePhase.RUNNING);
     return inGame ? MusicTrack.GAME : MusicTrack.MENU;
 }
 
@@ -223,7 +224,7 @@ public void drawCurrentScreen() {
         drawMenu();
         return;
     }
-    if (screen == Screen.SETTINGS) {
+    if (applicationState.isScreen(Screen.SETTINGS)) {
         drawSettingsScreen();
         return;
     }
@@ -252,11 +253,11 @@ public void keyPressed() {
         uiController.handleEscape();
         return;
     }
-    if (screen == Screen.GAME && gameController.isStartPromptActive()) {
+    if (applicationState.isScreen(Screen.GAME) && gameController.isStartPromptActive()) {
         gameController.beginRun();
         return;
     }
-    if (screen == Screen.GAME && isStoryTransitionLocked()) return;
+    if (applicationState.isScreen(Screen.GAME) && isStoryTransitionLocked()) return;
     gameController.getInputController().keyPressed(key, keyCode, key == CODED, gameActive());
 }
 

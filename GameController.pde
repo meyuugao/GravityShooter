@@ -26,8 +26,7 @@ class GameController {
 
     private float accumulator;
     private int previousFrameMillis;
-    private GamePhase gamePhase = GamePhase.RUNNING;
-    private int selectedEnding = -1;
+        private int selectedEnding = -1;
     private boolean introActive;
     private boolean startPromptActive;
     private float extractionTimer;
@@ -54,7 +53,7 @@ class GameController {
         inputController = new InputController(player);
         world = new World(app, player, runState, audio, assets);
         hud = new Hud(app, runState, player, assets.getHealthSprite());
-        gamePhase = GamePhase.RUNNING;
+        app.applicationState.transitionTo(GamePhase.RUNNING);
         startPromptActive = false;
         extractionTimer = 0;
         selectedEnding = -1;
@@ -65,7 +64,7 @@ class GameController {
 
     public void startStory() {
         resetGame(GameMode.STORY);
-        app.screen = Screen.GAME;
+        app.applicationState.showScreen(Screen.GAME);
         introActive = true;
         startPromptActive = false;
     }
@@ -73,7 +72,7 @@ class GameController {
     public void startEndless() {
         if (!progression.isEndlessUnlocked()) return;
         resetGame(GameMode.ENDLESS);
-        app.screen = Screen.GAME;
+        app.applicationState.showScreen(Screen.GAME);
         startPromptActive = true;
     }
 
@@ -94,27 +93,27 @@ class GameController {
         frameTime = PApplet.min(frameTime, MAX_FRAMETIME);
         if (!gameScreenActive) return;
 
-        if (gamePhase == GamePhase.EXTRACTING) {
+        if (app.applicationState.isPhase(GamePhase.EXTRACTING)) {
             world.updateExtraction();
             if (world.isCleared()) extractionTimer += frameTime;
             if (world.isCleared() && extractionTimer >= 1.2f) {
-                gamePhase = GamePhase.DATA_EXTRACTION;
+                app.applicationState.transitionTo(GamePhase.DATA_EXTRACTION);
                 extractionTimer = 3.0f;
             }
             return;
         }
 
-        if (gamePhase == GamePhase.DATA_EXTRACTION) {
+        if (app.applicationState.isPhase(GamePhase.DATA_EXTRACTION)) {
             extractionTimer -= frameTime;
             if (extractionTimer <= 0) {
                 extractionTimer = 0;
-                gamePhase = GamePhase.ENDING_SELECTION;
+                app.applicationState.transitionTo(GamePhase.ENDING_SELECTION);
                 selectedEnding = -1;
             }
             return;
         }
 
-        if (gamePhase != GamePhase.RUNNING || startPromptActive || introActive) return;
+        if (!app.applicationState.isPhase(GamePhase.RUNNING) || startPromptActive || introActive) return;
 
         accumulator = PApplet.min(
             accumulator + frameTime,
@@ -126,7 +125,7 @@ class GameController {
             float scaledStep = runState.update(PHYSICS_DT);
 
             if (runState.shouldExtractData()) {
-                gamePhase = GamePhase.EXTRACTING;
+                app.applicationState.transitionTo(GamePhase.EXTRACTING);
                 player.setExtractionInvulnerable(true);
                 player.clearTemporaryBuffs();
                 runState.clearTemporaryBuffs();
@@ -148,7 +147,7 @@ class GameController {
             accumulator -= PHYSICS_DT;
 
             if (player.getLives() <= 0) {
-                gamePhase = GamePhase.GAME_OVER;
+                app.applicationState.transitionTo(GamePhase.GAME_OVER);
                 if (!isStoryMode()) {
                     progression.finishEndless(runState.getDistance(),
                         PApplet.round(runState.getScore()));
@@ -175,7 +174,7 @@ class GameController {
     }
 
     public void finishStory(int ending) {
-        if (gamePhase != GamePhase.ENDING_SELECTION || ending < 0 || ending > 1) return;
+        if (!app.applicationState.isPhase(GamePhase.ENDING_SELECTION) || ending < 0 || ending > 1) return;
         selectedEnding = ending;
         boolean alreadyEarned = progression.hasAchievement(ending);
         progression.completeStory(runState.getDistance(), ending);
@@ -184,7 +183,7 @@ class GameController {
                 ? "Достижение получено: Остаться на станции"
                 : "Достижение получено: Уйти со станции");
         }
-        gamePhase = GamePhase.POST_STORY_CHOICE;
+        app.applicationState.transitionTo(GamePhase.POST_STORY_CHOICE);
     }
 
     public boolean isStoryMode() {
@@ -192,7 +191,7 @@ class GameController {
     }
 
     public boolean gameActive() {
-        return app.screen == Screen.GAME && gamePhase == GamePhase.RUNNING
+        return app.screen == Screen.GAME && app.applicationState.isPhase(GamePhase.RUNNING)
             && !startPromptActive && !introActive;
     }
 
@@ -206,7 +205,7 @@ class GameController {
     public World getWorld() { return world; }
     public Hud getHud() { return hud; }
     public RunState getRunState() { return runState; }
-    public GamePhase getGamePhase() { return gamePhase; }
+    public GamePhase getGamePhase() { return app.applicationState.getGamePhase(); }
     public int getSelectedEnding() { return selectedEnding; }
     public boolean isIntroActive() { return introActive; }
     public boolean isStartPromptActive() { return startPromptActive; }
@@ -216,8 +215,8 @@ class GameController {
     }
     /** Переводит сюжетный экран к просмотру выбранной концовки. */
     public void showEndingView() {
-        if (gamePhase == GamePhase.POST_STORY_CHOICE) {
-            gamePhase = GamePhase.ENDING_VIEW;
+        if (app.applicationState.isPhase(GamePhase.POST_STORY_CHOICE)) {
+            app.applicationState.transitionTo(GamePhase.ENDING_VIEW);
         }
     }
 }
