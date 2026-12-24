@@ -56,19 +56,31 @@ class GameAssets {
         return frames;
     }
 
+    /** Возвращает спрайт гравитационной сферы. */
     public PImage getGravitySphereSprite() { return gravitySphereSprite; }
+    /** Возвращает спрайт индикатора здоровья. */
     public PImage getHealthSprite() { return healthSprite; }
+    /** Возвращает спрайт снаряда игрока. */
     public PImage getPlayerBulletSprite() { return playerBulletSprite; }
+    /** Возвращает спрайт снаряда противника. */
     public PImage getEnemyBulletSprite()  { return enemyBulletSprite; }
     /** Возвращает спрайт ускоренной стрельбы или null, пока ассет не добавлен. */
     public PImage getRapidFireBuffSprite() { return rapidFireBuffSprite; }
+    /** Возвращает копию массива кадров анимации спокойного состояния игрока. */
     public PImage[] getIdleFrames() { return idleFrames == null ? null : idleFrames.clone(); }
+    /** Возвращает копию массива кадров анимации прыжка игрока. */
     public PImage[] getJumpFrames() { return jumpFrames == null ? null : jumpFrames.clone(); }
+    /** Возвращает копию массива кадров анимации приседания игрока. */
     public PImage[] getCrouchFrames() { return crouchFrames == null ? null : crouchFrames.clone(); }
+    /** Возвращает копию массива кадров анимации дрона. */
     public PImage[] getDroneFrames() { return droneFrames == null ? null : droneFrames.clone(); }
+    /** Возвращает копию массива кадров уничтожения дрона. */
     public PImage[] getDroneDeathFrames() { return droneDeathFrames == null ? null : droneDeathFrames.clone(); }
+    /** Возвращает копию массива кадров анимации взрыва. */
     public PImage[] getExplosionFrames() { return explosionFrames == null ? null : explosionFrames.clone(); }
+    /** Возвращает копию массива кадров анимации препятствия. */
     public PImage[] getObstacleFrames() { return obstacleFrames == null ? null : obstacleFrames.clone(); }
+    /** Возвращает копию массива спрайтов декоративных объектов. */
     public PImage[] getPropSprites() { return propSprites == null ? null : propSprites.clone(); }
 
     /**
