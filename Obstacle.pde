@@ -15,6 +15,7 @@ class Obstacle {
     // Изменяемое состояние
     private float x; // Координата центра стены по горизонтали, пиксели.
 
+    /** Создаёт препятствие с заданной геометрией и необязательной анимацией. */
     public Obstacle(PApplet app, float x, float y, float w, float h, RunState runState, PImage[] obstacleFrames) {
         this.app = app;
         this.runState = runState;
