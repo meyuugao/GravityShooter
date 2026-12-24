@@ -40,7 +40,6 @@ class Player {
     private float immunityTimer = 0; // Оставшееся время неуязвимости после столкновения со стеной, с.
     private float damageTimer = 0; // Оставшееся время защиты от повторного получения урона, с.
     private float tripleShotTimer = 0; // Оставшееся время тройного выстрела, с.
-    private float rapidFireTimer = 0; // Оставшееся время ускоренной скорострельности, с.
     private boolean extractionInvulnerable = false; // Неуязвимость на этапе сюжетного извлечения.
     private Direction gravityDirection = Direction.DOWN; // Текущее направление действия гравитации.
     private Animator currentAnimator; // Анимация, выбранная для текущего состояния игрока.
@@ -82,16 +81,6 @@ class Player {
     /** Активирует веер из трёх одновременных выстрелов на пять секунд. */
     public void activateTripleShot() { tripleShotTimer = 5.0f; }
 
-    /** Активирует трёхкратное увеличение скорострельности на пять секунд. */
-    public void activateRapidFire() { rapidFireTimer = 5.0f; }
-
-    /** Проверяет, действует ли временное ускорение стрельбы. */
-    public boolean hasRapidFire() { return rapidFireTimer > 0; }
-    /** Возвращает оставшееся время ускоренной стрельбы в секундах. */
-    public float getRapidFireRemaining() { return rapidFireTimer; }
-
-    /** Возвращает множитель скорострельности для расчёта интервала между залпами. */
-    public float getFireRateMultiplier() { return hasRapidFire() ? 3.0f : 1.0f; }
     /** Восстанавливает одну жизнь, если игрок ещё не достиг максимума. */
     /** Восстанавливает одну жизнь, если игрок ещё не достиг максимума. */
     public boolean healOne() {
@@ -104,7 +93,6 @@ class Player {
     /** Сбрасывает все временные усиления игрока. */
     public void clearTemporaryBuffs() {
         tripleShotTimer = 0;
-        rapidFireTimer = 0;
     }
     /** Возвращает текущую интенсивность вспышки смены гравитации. */
     public float getGravityFlash() { return gravityFlash; }
@@ -170,7 +158,6 @@ class Player {
         x = constrain(x, LEFT_MARGIN, ((GravityShooter) app).logicalWidth() / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
 
         tripleShotTimer = Math.max(0, tripleShotTimer - deltaTime);
-        rapidFireTimer = Math.max(0, rapidFireTimer - deltaTime);
 
         if (immunityTimer > 0) {
             immunityTimer -= deltaTime; //Иммунитет после врезания в стену
