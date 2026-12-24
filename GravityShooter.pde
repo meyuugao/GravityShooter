@@ -475,7 +475,8 @@ public void finishStory(int ending) {
 }
 /** Показывает всплывающее уведомление о полученном достижении. */
 public void showAchievement(String message) {
-    achievementMessage=message; achievementPopup=true;
+    achievementMessage = message;
+    achievementPopup = true;
 }
 /** Отрисовывает уведомление о достижении поверх текущего экрана. */
 public void drawAchievementPopup() {
@@ -500,12 +501,8 @@ public void drawAchievementPopup() {
 }
 /**
  * Отрисовывает вступительный диалог в логических координатах сцены.
- * Стиль изолирован от остальных объектов, а текст переносится вручную,
- * чтобы его положение не зависело от глобального состояния Processing.
- */
-/**
- * Отрисовывает вступительный диалог в логических координатах сцены.
- * Локальный стиль не позволяет состоянию текста влиять на остальные игровые объекты.
+ * Текст переносится по фактической ширине строки, а локальный стиль
+ * не позволяет состоянию Processing влиять на остальные игровые объекты.
  */
 public void drawStoryIntro() {
     pushStyle();
