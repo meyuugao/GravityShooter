@@ -30,7 +30,7 @@ public enum Progression {
     /** Инициализирует singleton контекстом Processing ровно один раз. */
     public void initialize(PApplet app) {
         if (app == null) throw new IllegalArgumentException("PApplet must not be null");
-        if (this.app != null && this.app != app) {
+        if (this.app != null) {
             throw new IllegalStateException("Progression has already been initialized");
         }
         this.app = app;
