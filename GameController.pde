@@ -26,7 +26,7 @@ class GameController {
 
     private float accumulator;
     private int previousFrameMillis;
-        private int selectedEnding = -1;
+    private int selectedEnding = -1;
     private boolean introActive;
     private boolean startPromptActive;
     private float extractionTimer;
@@ -191,13 +191,13 @@ class GameController {
     }
 
     public boolean gameActive() {
-        return app.screen == Screen.GAME && app.applicationState.isPhase(GamePhase.RUNNING)
+        return app.applicationState.isScreen(Screen.GAME) && app.applicationState.isPhase(GamePhase.RUNNING)
             && !startPromptActive && !introActive;
     }
 
     /** Проверяет, должен ли главный цикл отрисовывать экранный интерфейс. */
     public boolean isMenuVisible() {
-        return app.screen != Screen.GAME;
+        return !app.applicationState.isScreen(Screen.GAME);
     }
 
     public Player getPlayer() { return player; }

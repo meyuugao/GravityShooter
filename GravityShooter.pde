@@ -188,7 +188,6 @@ public void draw() {
     pushMatrix();
     translate(gameOffsetX(), gameOffsetY());
     scale(gameScale());
-    world.draw();
     world.render();
 
     if (player.getGravityFlash() > 0) {
@@ -220,7 +219,7 @@ private MusicTrack desiredMusicTrack() {
 public void drawCurrentScreen() {
     background(12, 16, 24);
 
-    if (screen == Screen.MENU) {
+    if (applicationState.isScreen(Screen.MENU) {
         drawMenu();
         return;
     }
@@ -228,19 +227,19 @@ public void drawCurrentScreen() {
         drawSettingsScreen();
         return;
     }
-    if (screen == Screen.MODES) {
+    if (applicationState.isScreen(Screen.MODES) {
         drawModesScreen();
         return;
     }
-    if (screen == Screen.STORY) {
+    if (applicationState.isScreen(Screen.STORY) {
         drawStoryScreen();
         return;
     }
-    if (screen == Screen.SHOP) {
+    if (applicationState.isScreen(Screen.SHOP) {
         drawShopScreen();
         return;
     }
-    if (screen == Screen.ACHIEVEMENTS) {
+    if (applicationState.isScreen(Screen.ACHIEVEMENTS) {
         drawAchievementsScreen();
         return;
     }
