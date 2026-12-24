@@ -7,12 +7,12 @@ abstract class Entity {
     protected final PApplet app; // Контекст Processing для обновления и отрисовки.
 
     // Неизменяемые параметры
-    public final float radius; // Радиус сущности для визуализации и столкновений, пиксели.
+    protected final float radius; // Радиус сущности для визуализации и столкновений, пиксели.
 
     // Внутреннее состояние
-    public float x; // Координата центра сущности по горизонтали, пиксели.
-    public float y; // Координата центра сущности по вертикали, пиксели.
-    public int hp; // Оставшееся здоровье сущности, единицы здоровья.
+    protected float x; // Координата центра сущности по горизонтали, пиксели.
+    protected float y; // Координата центра сущности по вертикали, пиксели.
+    protected int hp; // Оставшееся здоровье сущности, единицы здоровья.
     protected EntityState state = EntityState.ALIVE; // Текущее состояние жизненного цикла.
 
     public Entity(PApplet app, float x, float y, float radius, int hp) {
@@ -22,6 +22,18 @@ abstract class Entity {
         this.radius = radius;
         this.hp = hp;
     }
+
+    /** Возвращает горизонтальную координату центра сущности. */
+    public final float getX() { return x; }
+
+    /** Возвращает вертикальную координату центра сущности. */
+    public final float getY() { return y; }
+
+    /** Возвращает радиус сущности для проверок столкновений. */
+    public final float getRadius() { return radius; }
+
+    /** Возвращает оставшееся здоровье сущности. */
+    public final int getHp() { return hp; }
 
     public abstract void update(float deltaTime);
 
