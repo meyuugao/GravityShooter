@@ -83,7 +83,7 @@ public void setup() {
     assets = new GameAssets(this);
 
     frameRate(gameSettings.getFrameRate());
-    
+
     int[][] presetDimensions = windowPresets.get(gameSettings.getWindowPreset());
     if (presetDimensions == null) {
         gameSettings.setWindowPreset("1280×720");
@@ -104,7 +104,7 @@ public void setup() {
         Math.max(0, posX),
         Math.max(0, posY)
     );
-    
+
     rectMode(CENTER);
     textAlign(CENTER, CENTER);
 
