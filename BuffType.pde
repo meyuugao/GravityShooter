@@ -2,5 +2,6 @@
 enum BuffType {
     HEALTH,
     TRIPLE_SHOT,
-    TIME_SLOW
+    TIME_SLOW,
+    RAPID_FIRE
 }
