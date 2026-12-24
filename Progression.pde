@@ -121,11 +121,17 @@ public enum Progression {
         achievement250Meters = false;
     }
 
+    /** Возвращает доступное количество игровой валюты. */
     public int getCoins() { return coins; }
+    /** Возвращает лучший результат в бесконечном режиме. */
     public float getEndlessBest() { return endlessBest; }
+    /** Возвращает количество завершённых забегов. */
     public int getCompletedRuns() { return completedRuns; }
+    /** Проверяет, открыт ли бесконечный режим. */
     public boolean isEndlessUnlocked() { return endlessUnlocked; }
+    /** Возвращает идентификатор выбранного скина. */
     public int getSelectedSkin() { return selectedSkin; }
+    /** Возвращает идентификатор последней выбранной сюжетной концовки. */
     public int getLastStoryEnding() { return lastStoryEnding; }
 
     /** Возвращает цвет выбранного скина в формате Processing color. */
@@ -143,6 +149,7 @@ public enum Progression {
         }
     }
 
+    /** Проверяет, принадлежит ли игроку скин с указанным идентификатором. */
     public boolean isSkinOwned(int id) {
         switch (id) {
             case 0: return skinStandardOwned;
@@ -153,6 +160,7 @@ public enum Progression {
         }
     }
 
+    /** Проверяет, получено ли достижение с указанным идентификатором. */
     public boolean hasAchievement(int id) {
         switch (id) {
             case 0: return achievementStay;
@@ -181,6 +189,7 @@ public enum Progression {
         coins = (int) Math.min(Integer.MAX_VALUE, (long) coins + value);
     }
 
+    /** Начисляет положительное количество игровой валюты и сохраняет прогресс. */
     public void addCoins(int value) {
         addCoinsWithoutSaving(value);
         save();
