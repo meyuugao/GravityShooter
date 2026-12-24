@@ -15,6 +15,7 @@ abstract class Entity {
     protected int hp; // Оставшееся здоровье сущности, единицы здоровья.
     protected EntityState state = EntityState.ALIVE; // Текущее состояние жизненного цикла.
 
+    /** Создаёт сущность с заданным положением, радиусом и запасом здоровья. */
     public Entity(PApplet app, float x, float y, float radius, int hp) {
         this.app = app;
         this.x = x;
@@ -32,11 +33,10 @@ abstract class Entity {
     /** Возвращает радиус сущности для проверок столкновений. */
     public final float getRadius() { return radius; }
 
-    /** Возвращает оставшееся здоровье сущности. */
-    public final int getHp() { return hp; }
-
+    /** Обновляет состояние сущности за один шаг симуляции. */
     public abstract void update(float deltaTime);
 
+    /** Отрисовывает текущее визуальное состояние сущности. */
     public abstract void render();
 
     /** Уменьшает здоровье и запускает единый переход жизненного цикла при его исчерпании. */
