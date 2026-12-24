@@ -12,13 +12,14 @@ class World {
     private static final float ORB_MIN_INTERVAL = 4.5f;
     private static final float ORB_MAX_INTERVAL = 6.5f;
     // Размеры шаров зависят от габаритов и возможностей игрока.
-    private static final float ORB_CROUCH_RADIUS = Math.max(
-        Player.BODY_WIDTH * 1.05f,
-        (Player.MAX_JUMP_HEIGHT - Player.CROUCH_HEIGHT) / 2.0f + 1.0f
-    );
+    private static final float ORB_CROUCH_RADIUS =
+        Player.BODY_WIDTH * 1.05f
+            > (Player.MAX_JUMP_HEIGHT - Player.CROUCH_HEIGHT) / 2.0f + 1.0f
+        ? Player.BODY_WIDTH * 1.05f
+        : (Player.MAX_JUMP_HEIGHT - Player.CROUCH_HEIGHT) / 2.0f + 1.0f;
     private static final float ORB_JUMP_RADIUS = Player.BODY_WIDTH * 0.7f;
     private static final float ORB_CROUCH_CLEARANCE = 1.0f;
-    private static final float PLAYER_SHOT_INTERVAL = 0.5f;
+    private static final float PLAYER_SHOT_INTERVAL = 0.35f;
     private static final float ORB_SPAWN_CLEARANCE = 28.0f;
     private static final float ORB_SPAWN_RETRY_INTERVAL = 0.65f;
     private static final int ORB_SPAWN_ATTEMPTS = 16;
@@ -227,6 +228,7 @@ class World {
                 if (pickup.type == BuffType.HEALTH) collected = player.healOne();
                 else if (pickup.type == BuffType.TRIPLE_SHOT) { player.activateTripleShot(); collected = true; }
                 else if (pickup.type == BuffType.TIME_SLOW) { runState.activateTimeSlow(); collected = true; }
+                else if (pickup.type == BuffType.RAPID_FIRE) { player.activateRapidFire(); collected = true; }
                 if (collected) pickups.remove(i);
             } else if (pickup.x < -40) pickups.remove(i);
         }
@@ -237,10 +239,11 @@ class World {
         if (completedRuns >= 2) available.add(BuffType.HEALTH);
         if (completedRuns >= 3) available.add(BuffType.TRIPLE_SHOT);
         if (completedRuns >= 4 && runState.getWorldSpeed() >= 231.8f) available.add(BuffType.TIME_SLOW);
+        if (completedRuns >= 5) available.add(BuffType.RAPID_FIRE);
         if (available.isEmpty()) return;
         BuffType type = available.get((int) app.random(available.size()));
         float y = app.random(150, 455);
-        pickups.add(new BuffPickup(app, app.logicalWidth() + 35, y, type));
+        pickups.add(new BuffPickup(app, app.logicalWidth() + 35, y, type, assets.getRapidFireBuffSprite()));
     }
 
     /** Включает фазу очистки: новые объекты больше не появляются. */
@@ -405,7 +408,7 @@ class World {
     /** Выпускает обычную пулю или веер из трёх пуль при активном усилении. */
     public void firePlayerShot(float targetX, float targetY) {
         if (playerShotCooldown > 0) return;
-        playerShotCooldown = PLAYER_SHOT_INTERVAL;
+        playerShotCooldown = PLAYER_SHOT_INTERVAL / player.getFireRateMultiplier();
 
         float dx = targetX - player.getX();
         float dy = targetY - player.getY();
