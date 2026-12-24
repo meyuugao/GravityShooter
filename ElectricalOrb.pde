@@ -17,6 +17,7 @@ class ElectricalOrb extends Entity {
     }
 
     @Override
+    /** Обновляет анимацию и движение электрического шара. */
     public void update(float deltaTime) {
         if (!participatesInWorld()) return;
         x -= runState.getWorldSpeed() * deltaTime;
@@ -39,6 +40,7 @@ class ElectricalOrb extends Entity {
     }
 
     @Override
+    /** Отрисовывает электрический шар и его визуальные эффекты. */
     public void render() {
         float pulse = 0.88f + 0.12f * sin(phase);
         app.noStroke();
