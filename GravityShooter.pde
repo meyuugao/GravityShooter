@@ -124,7 +124,7 @@ public void resetGame(GameMode mode) {
     introActive = false;
     player = new Player(this, audio, 180, World.FLOOR_Y - 32, World.CEILING_Y, World.FLOOR_Y,
         assets.getIdleFrames(), assets.getJumpFrames(), assets.getCrouchFrames());
-    if (progression != null) player.setSkinColor(progression.getSkinColor());
+    applySelectedSkinToPlayer();
     inputController = new InputController(player);
     world = new World(this, player, runState, audio, assets);
     hud = new Hud(this, runState, player, assets.getHealthSprite());
@@ -437,6 +437,13 @@ public void startEndless() {
     startPromptActive = true;
 }
 
+/** Применяет к текущему игроку цвет выбранного в магазине скина. */
+public void applySelectedSkinToPlayer() {
+    if (player != null && progression != null) {
+        player.setSkinColor(progression.getSkinColor());
+    }
+}
+
 /** Проверяет режим текущего забега, не храня его копию в главном скетче. */
 public boolean isStoryMode() {
     return runState != null && runState.getMode() == GameMode.STORY;
@@ -473,71 +480,53 @@ public void drawAchievementPopup() {
  */
 public void drawStoryIntro() {
     pushStyle();
+
+    // Диалог всегда рассчитывается в базовой логической области 1280×720.
+    float boxWidth = logicalWidth() * 0.86f;
+    float boxHeight = 180.0f;
+    float boxX = logicalWidth() / 2.0f;
+    float boxY = logicalHeight() - boxHeight / 2.0f - 22.0f;
+    float left = boxX - boxWidth / 2.0f;
+    float top = boxY - boxHeight / 2.0f;
+
+    // Фон и рамка диалогового окна.
     rectMode(CENTER);
-    textAlign(LEFT, TOP);
-
-    final float boxWidth = logicalWidth() * 0.86f;
-    final float boxHeight = 180.0f;
-    final float boxCenterX = logicalWidth() / 2.0f;
-    final float boxCenterY = logicalHeight() - boxHeight / 2.0f - 22.0f;
-    final float boxLeft = boxCenterX - boxWidth / 2.0f;
-    final float boxTop = boxCenterY - boxHeight / 2.0f;
-    final float innerLeft = boxLeft + 28.0f;
-    final float innerWidth = boxWidth - 56.0f;
-
     noStroke();
     fill(12, 20, 32, 245);
-    rect(boxCenterX, boxCenterY, boxWidth, boxHeight, 12);
+    rect(boxX, boxY, boxWidth, boxHeight, 12);
 
     stroke(0, 255, 190);
     strokeWeight(2);
     noFill();
-    rect(boxCenterX, boxCenterY, boxWidth, boxHeight, 12);
+    rect(boxX, boxY, boxWidth, boxHeight, 12);
     noStroke();
 
-    String line = storyDialogue[
-        constrain(dialogueIndex, 0, storyDialogue.length - 1)
-    ];
-    int separator = line.indexOf(':');
+    // Имя говорящего и реплика разделяются только по первому двоеточию.
+    String line = storyDialogue[constrain(dialogueIndex, 0, storyDialogue.length - 1)];
+    int separator = line.indexOf(":");
     String speaker = separator > 0 ? line.substring(0, separator).trim() : "Рассказчик";
     String message = separator > 0 ? line.substring(separator + 1).trim() : line;
 
+    // Имя говорящего всегда остаётся в пределах внутреннего отступа окна.
+    textAlign(LEFT, TOP);
     fill(0, 255, 190);
-    textAlign(LEFT, TOP);
     textSize(15);
-    text(speaker, innerLeft, boxTop + 17.0f);
+    textLeading(19);
+    text(speaker, left + 28, top + 18, boxWidth - 56, 22);
 
-    float messageFontSize = 19.0f;
-    float lineHeight = 24.0f;
-    float messageTop = boxTop + 43.0f;
-    float messageHeight = boxHeight - 82.0f;
-    String[] wrappedLines;
-
-    textSize(messageFontSize);
-    wrappedLines = wrapDialogueText(message, innerWidth);
-    while (wrappedLines.length * lineHeight > messageHeight && messageFontSize > 15.0f) {
-        messageFontSize -= 1.0f;
-        lineHeight -= 1.0f;
-        textSize(messageFontSize);
-        wrappedLines = wrapDialogueText(message, innerWidth);
-    }
-
+    // Основной текст использует ту же левую границу и ограниченную область переноса.
     fill(255);
-    textAlign(LEFT, TOP);
-    textSize(messageFontSize);
-    textLeading(lineHeight);
-    for (int i = 0; i < wrappedLines.length; i++) {
-        text(wrappedLines[i], innerLeft, messageTop + i * lineHeight);
-    }
+    textSize(19);
+    textLeading(24);
+    text(message, left + 28, top + 47, boxWidth - 56, boxHeight - 82);
 
+    // Подсказка привязана к нижнему правому углу внутренней области.
     fill(180);
     textAlign(RIGHT, BOTTOM);
     textSize(13);
-    text(
-        "ЛКМ — продолжить | ПКМ — пропустить диалог",
-        boxCenterX + boxWidth / 2.0f - 22.0f,
-        boxCenterY + boxHeight / 2.0f - 12.0f
-    );
+    text("ЛКМ — продолжить | ПКМ — пропустить диалог",
+        left + boxWidth - 22, top + boxHeight - 12);
+
     popStyle();
 }
 
