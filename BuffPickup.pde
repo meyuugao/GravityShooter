@@ -6,15 +6,12 @@ class BuffPickup {
     private float y;
     private final BuffType type;
     private final PApplet app;
-    private final PImage rapidFireSprite;
-
-    /** Создаёт бонус и принимает необязательный спрайт усиления скорострельности. */
-    public BuffPickup(PApplet app, float x, float y, BuffType type, PImage rapidFireSprite) {
+    /** Создаёт подбираемое усиление указанного типа. */
+    public BuffPickup(PApplet app, float x, float y, BuffType type) {
         this.app = app;
         this.x = x;
         this.y = y;
         this.type = type;
-        this.rapidFireSprite = rapidFireSprite;
     }
 
     /** Возвращает горизонтальную координату центра бонуса. */
@@ -54,10 +51,6 @@ class BuffPickup {
                 tintColor = app.color(50, 190, 235);
                 symbol = "◷";
                 break;
-            case RAPID_FIRE:
-                tintColor = app.color(255, 165, 65);
-                symbol = "3×";
-                break;
             default:
                 tintColor = app.color(200);
                 symbol = "?";
@@ -69,15 +62,10 @@ class BuffPickup {
         app.fill(tintColor);
         app.circle(x, y, RADIUS * 2);
 
-        if (type == BuffType.RAPID_FIRE && rapidFireSprite != null) {
-            app.imageMode(PConstants.CENTER);
-            app.image(rapidFireSprite, x, y, RADIUS * 1.7f, RADIUS * 1.7f);
-        } else {
-            app.fill(255);
-            app.textAlign(PConstants.CENTER, PConstants.CENTER);
-            app.textSize(type == BuffType.RAPID_FIRE ? 12 : 15);
-            app.text(symbol, x, y - 1);
-        }
+        app.fill(255);
+        app.textAlign(PConstants.CENTER, PConstants.CENTER);
+        app.textSize(15);
+        app.text(symbol, x, y - 1);
 
         app.popStyle();
     }
