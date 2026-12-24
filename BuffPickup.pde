@@ -8,6 +8,7 @@ class BuffPickup {
     private final PApplet app;
     private final PImage rapidFireSprite;
 
+    /** Создаёт бонус и принимает необязательный спрайт усиления скорострельности. */
     public BuffPickup(PApplet app, float x, float y, BuffType type, PImage rapidFireSprite) {
         this.app = app;
         this.x = x;
