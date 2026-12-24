@@ -11,9 +11,14 @@ class World {
     private static final float RAMMING_DRONE_CHANCE = 0.25f;
     private static final float ORB_MIN_INTERVAL = 4.5f;
     private static final float ORB_MAX_INTERVAL = 6.5f;
-    private static final float ORB_CROUCH_RADIUS = 42.0f;
-    private static final float ORB_JUMP_RADIUS = 28.0f;
-    private static final float ORB_CROUCH_CENTER_OFFSET = 83.0f;
+    // Размеры шаров зависят от габаритов и возможностей игрока.
+    private static final float ORB_CROUCH_RADIUS = Math.max(
+        Player.BODY_WIDTH * 1.05f,
+        (Player.MAX_JUMP_HEIGHT - Player.CROUCH_HEIGHT) / 2.0f + 1.0f
+    );
+    private static final float ORB_JUMP_RADIUS = Player.BODY_WIDTH * 0.7f;
+    private static final float ORB_CROUCH_CLEARANCE = 1.0f;
+    private static final float PLAYER_SHOT_INTERVAL = 0.5f;
     private static final float ORB_SPAWN_CLEARANCE = 28.0f;
     private static final float ORB_SPAWN_RETRY_INTERVAL = 0.65f;
     private static final int ORB_SPAWN_ATTEMPTS = 16;
@@ -59,6 +64,7 @@ class World {
     private float spawnTimer; // Время до появления следующего дрона, с.
     private float obstacleTimer; // Время до появления следующего препятствия, с.
     private float orbTimer;
+    private float playerShotCooldown;
     private boolean advancedContentActive;
 
     private void spawnStars() {
@@ -128,6 +134,7 @@ class World {
     }
 
     public void update(float deltaTime) {
+        playerShotCooldown = Math.max(0, playerShotCooldown - deltaTime);
         if (extracting) return;
         spawnTimer -= deltaTime;
 
@@ -293,12 +300,14 @@ class World {
         float gravitySign = gravityDown ? 1.0f : -1.0f;
         float supportY = gravityDown ? FLOOR_Y : CEILING_Y;
 
-        // Четыре фиксированные позиции: 417/500 при гравитации вниз,
-        // зеркальные 183/100 при гравитации вверх.
-        float y = crouchRequired
-            ? supportY - gravitySign * ORB_CROUCH_CENTER_OFFSET
-            : supportY;
+        // Шар для приседания висит над игроком: стоя он задевает тело,
+        // а прыжка не хватает, чтобы полностью перелететь его.
+        // Шар для прыжка касается опорной поверхности и обходится прыжком.
         float radius = crouchRequired ? ORB_CROUCH_RADIUS : ORB_JUMP_RADIUS;
+        float supportOffset = crouchRequired
+            ? Player.CROUCH_HEIGHT + radius + ORB_CROUCH_CLEARANCE
+            : radius;
+        float y = supportY - gravitySign * supportOffset;
         float baseX = app.logicalWidth() + SPAWN_OFFSET_X;
 
         for (int attempt = 0; attempt < ORB_SPAWN_ATTEMPTS; attempt++) {
@@ -395,6 +404,9 @@ class World {
 
     /** Выпускает обычную пулю или веер из трёх пуль при активном усилении. */
     public void firePlayerShot(float targetX, float targetY) {
+        if (playerShotCooldown > 0) return;
+        playerShotCooldown = PLAYER_SHOT_INTERVAL;
+
         float dx = targetX - player.getX();
         float dy = targetY - player.getY();
         float angle = (float)Math.atan2(dy, dx);

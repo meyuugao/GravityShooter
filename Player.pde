@@ -4,6 +4,7 @@ class Player {
     // Константы физики и поведения
     private static final float GRAVITY = 1800; // Ускорение свободного падения, пиксели/с².
     private static final float JUMP_SPEED = 650; // Начальная скорость прыжка, пиксели/с.
+    public static final float MAX_JUMP_HEIGHT = JUMP_SPEED * JUMP_SPEED / (2.0f * GRAVITY); // Максимальная высота прыжка, пиксели.
     private static final float OBSTACLE_IMMUNITY_TIME = 0.5f; // Длительность неуязвимости после столкновения со стеной, с.
     private static final float GRAVITY_FLASH_FADE_SPEED = 400.0f; // Скорость затухания вспышки смены гравитации, ед./с.
     public static final float BODY_WIDTH = 40; // Ширина тела игрока, пиксели.
