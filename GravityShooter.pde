@@ -51,17 +51,22 @@ public float gameOffsetX() {
     return (width - logicalWidth() * gameScale()) / 2.0f;
 }
 
+/** Возвращает вертикальное смещение логической сцены для её центрирования в окне. */
 public float gameOffsetY() {
     return (height - logicalHeight() * gameScale()) / 2.0f;
 }
 
+/** Возвращает базовую ширину игровой сцены в логических пикселях. */
 public float logicalWidth() { return 1280.0f; }
+/** Возвращает базовую высоту игровой сцены в логических пикселях. */
 public float logicalHeight() { return 720.0f; }
 
+/** Преобразует горизонтальную координату указателя в координаты игровой сцены. */
 public float logicalMouseX() {
     return (mouseX - gameOffsetX()) / gameScale();
 }
 
+/** Преобразует вертикальную координату указателя в координаты игровой сцены. */
 public float logicalMouseY() {
     return (mouseY - gameOffsetY()) / gameScale();
 }
@@ -113,6 +118,7 @@ public void stop() {
     super.stop();
 }
 
+/** Пересоздаёт забег в стандартном режиме бесконечной игры. */
 public void resetGame() {
     resetGame(GameMode.ENDLESS);
 }
@@ -310,6 +316,7 @@ public void drawCurrentScreen() {
     if (screen == Screen.ACHIEVEMENTS) { drawAchievementsScreen(); return; }
 }
 
+/** Обрабатывает системные клавиши и передаёт игровое управление контроллеру. */
 public void keyPressed() {
     if (key == ESC) {
         key = 0;
@@ -422,6 +429,7 @@ public void mousePressed() {
 }
 
 
+/** Создаёт новый сюжетный забег и запускает вступительный диалог. */
 public void startStory() {
     resetGame(GameMode.STORY);
     screen = Screen.GAME;
@@ -430,6 +438,7 @@ public void startStory() {
     dialogueIndex = 0;
 }
 
+/** Создаёт новый бесконечный забег, если режим уже открыт. */
 public void startEndless() {
     if (!progression.isEndlessUnlocked()) return;
     resetGame(GameMode.ENDLESS);
@@ -464,9 +473,11 @@ public void finishStory(int ending) {
 
     gamePhase = GamePhase.POST_STORY_CHOICE;
 }
+/** Показывает всплывающее уведомление о полученном достижении. */
 public void showAchievement(String message) {
     achievementMessage=message; achievementPopup=true;
 }
+/** Отрисовывает уведомление о достижении поверх текущего экрана. */
 public void drawAchievementPopup() {
     if(!achievementPopup) return;
     fill(15,25,38,235); rect(width/2,height*0.88,width*0.55,height*0.08,10);
