@@ -64,6 +64,7 @@ class Drone extends Enemy {
         bobSpeed = app.random(MIN_BOB_SPEED, MAX_BOB_SPEED);
     }
 
+    /** Обновляет движение, состояние и поведение обычного дрона. */
     public void update(float deltaTime) {
         if (updateDeath(deltaTime)) return;
 
