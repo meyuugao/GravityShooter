@@ -60,6 +60,7 @@ class RammingDrone extends Enemy {
     }
 
     @Override
+    /** Обновляет движение, подготовку атаки и состояние таранящего дрона. */
     public void update(float deltaTime) {
         if (updateDeath(deltaTime)) return;
 
