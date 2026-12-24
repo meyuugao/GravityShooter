@@ -386,7 +386,7 @@ public void drawAchievementsScreen() {
 /** Отрисовывает доступные скины, стоимость и состояние покупки. */
 public void drawShopItems() {
     String[] names = {"Стандартный скин", "Уникальный скин"};
-    int[] prices = {0, 500};
+    int[] prices = {0, 1500};
 
     for (int i = 0; i < names.length; i++) {
         float x = width * (i == 0 ? 0.35f : 0.65f);

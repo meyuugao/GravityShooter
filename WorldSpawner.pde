@@ -198,14 +198,14 @@ class WorldSpawner {
             entities.add(new GravitySphere(app, sx, sy, runState, assets.getGravitySphereSprite()));
         }
     }
-    /** Создаёт доступное усиление с учётом числа завершённых забегов. */
-    public void spawnPickup(int completedRuns) {
-        ArrayList<BuffType> available = new ArrayList<BuffType>();
-        if (completedRuns >= 2) available.add(BuffType.HEALTH);
-        if (completedRuns >= 3) available.add(BuffType.TRIPLE_SHOT);
-        if (completedRuns >= 4 && runState.getWorldSpeed() >= 231.8f) available.add(BuffType.TIME_SLOW);
-        if (available.isEmpty()) return;
-        BuffType type = available.get((int) app.random(available.size()));
+    /** Создаёт случайное усиление из полного набора доступных типов. */
+    public void spawnPickup() {
+        BuffType[] available = {
+            BuffType.HEALTH,
+            BuffType.TRIPLE_SHOT,
+            BuffType.TIME_SLOW
+        };
+        BuffType type = available[(int) app.random(available.length)];
         float y = app.random(150, 455);
         pickups.add(new BuffPickup(
             app, logicalWidth + 35, y, type

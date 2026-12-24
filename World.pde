@@ -22,7 +22,6 @@ class World {
 
     // Внешние зависимости
     private final PApplet app; // Контекст Processing для генерации, симуляции и отрисовки мира.
-    private final Progression progression;
     private final float logicalWidth;
     private final float logicalHeight;
     private final Player player; // Игрок, участвующий в столкновениях и получающий эффекты мира.
@@ -51,12 +50,11 @@ class World {
     private boolean advancedContentActive;
 
     public World(PApplet app, Player player, RunState runState, Audio audio, GameAssets assets,
-                 Progression progression, float logicalWidth, float logicalHeight) {
+                 float logicalWidth, float logicalHeight) {
         this.app = app;
         this.player = player;
         this.runState = runState;
         this.assets = assets;
-        this.progression = progression;
         this.logicalWidth = logicalWidth;
         this.logicalHeight = logicalHeight;
         spawner = new WorldSpawner(app, this, player, runState, assets, logicalWidth, logicalHeight,
@@ -167,13 +165,10 @@ class World {
     }
 
     private void updatePickups(float dt) {
-        int runs = progression.getCompletedRuns();
-        if (runs >= 2) {
-            pickupTimer -= dt;
-            if (pickupTimer <= 0) {
-                spawner.spawnPickup(runs);
-                pickupTimer = app.random(12.0f, 18.0f);
-            }
+        pickupTimer -= dt;
+        if (pickupTimer <= 0) {
+            spawner.spawnPickup();
+            pickupTimer = app.random(12.0f, 18.0f);
         }
         collisionSystem.updatePickups(pickups, dt);
     }

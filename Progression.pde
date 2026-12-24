@@ -13,7 +13,6 @@ public enum Progression {
 
     private int coins;
     private float endlessBest;
-    private int completedRuns;
     private boolean endlessUnlocked;
     private int selectedSkin;
     private int lastStoryEnding = -1;
@@ -45,9 +44,6 @@ public enum Progression {
 
         coins = Math.max(0, data.getInt("coins", 0));
         endlessBest = nonNegativeFinite(data.getFloat("endlessBest", 0));
-        completedRuns = Math.max(0, data.getInt(
-            "completedRuns", data.getBoolean("endlessUnlocked", false) ? 1 : 0
-        ));
         endlessUnlocked = data.getBoolean("endlessUnlocked", false);
         selectedSkin = data.getInt("selectedSkin", 0);
         if (selectedSkin != 1) selectedSkin = 0;
@@ -72,7 +68,6 @@ public enum Progression {
         JSONObject data = new JSONObject();
         data.setInt("coins", coins);
         data.setFloat("endlessBest", endlessBest);
-        data.setInt("completedRuns", completedRuns);
         data.setBoolean("endlessUnlocked", endlessUnlocked);
         data.setInt("selectedSkin", selectedSkin);
         data.setInt("lastStoryEnding", lastStoryEnding);
@@ -98,7 +93,6 @@ public enum Progression {
     private void resetValues() {
         coins = 0;
         endlessBest = 0;
-        completedRuns = 0;
         endlessUnlocked = false;
         selectedSkin = 0;
         lastStoryEnding = -1;
@@ -114,8 +108,6 @@ public enum Progression {
     public int getCoins() { return coins; }
     /** Возвращает лучший результат в бесконечном режиме. */
     public float getEndlessBest() { return endlessBest; }
-    /** Возвращает количество завершённых забегов. */
-    public int getCompletedRuns() { return completedRuns; }
     /** Проверяет, открыт ли бесконечный режим. */
     public boolean isEndlessUnlocked() { return endlessUnlocked; }
     /** Возвращает идентификатор выбранного скина. */
@@ -163,12 +155,12 @@ public enum Progression {
         save();
     }
 
-    /** Покупает уникальный скин за 500 коинов либо выбирает доступный скин. */
+    /** Покупает уникальный скин за 1500 коинов либо выбирает доступный скин. */
     public boolean buyOrSelectSkin(int id) {
         if (id < 0 || id >= SKIN_COUNT) return false;
         if (id == 1 && !uniqueSkinOwned) {
-            if (coins < 500) return false;
-            coins -= 500;
+            if (coins < 1500) return false;
+            coins -= 1500;
             uniqueSkinOwned = true;
         }
         selectedSkin = id;
@@ -180,7 +172,6 @@ public enum Progression {
     public void completeStory(float distance, int ending) {
         if (ending < 0 || ending > 1) return;
 
-        if (completedRuns < Integer.MAX_VALUE) completedRuns++;
         endlessUnlocked = true;
         lastStoryEnding = ending;
         addCoinsWithoutSaving(Math.round(nonNegativeFinite(distance) * 0.4f));
@@ -197,7 +188,6 @@ public enum Progression {
 
     /** Фиксирует завершённый бесконечный забег и сохраняет рекорд и валюту. */
     public void finishEndless(float distance, int earned) {
-        if (completedRuns < Integer.MAX_VALUE) completedRuns++;
         endlessBest = Math.max(endlessBest, nonNegativeFinite(distance));
         addCoinsWithoutSaving(Math.max(0, earned));
         if (distance >= 250) setAchievement(2);

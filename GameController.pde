@@ -53,7 +53,7 @@ class GameController {
             assets.getUniqueSkinCrouchFrames());
         player.setSkin(progression.getSelectedSkin());
         inputController = new InputController(player);
-        world = new World(app, player, runState, audio, assets, progression,
+        world = new World(app, player, runState, audio, assets,
             app.logicalWidth(), app.logicalHeight());
         hud = new Hud(app, runState, player, assets.getHealthSprite());
         app.applicationState.transitionTo(GamePhase.RUNNING);
