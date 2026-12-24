@@ -1,9 +1,10 @@
 /** Подбираемое временное усиление, движущееся вместе с игровым окружением. */
 class BuffPickup {
-    float x;
-    float y;
-    final float radius = 15;
-    final BuffType type;
+    private static final float RADIUS = 15.0f;
+
+    private float x;
+    private float y;
+    private final BuffType type;
     private final PApplet app;
     private final PImage rapidFireSprite;
 
@@ -14,6 +15,11 @@ class BuffPickup {
         this.type = type;
         this.rapidFireSprite = rapidFireSprite;
     }
+
+    public float getX() { return x; }
+    public float getY() { return y; }
+    public float getRadius() { return RADIUS; }
+    public BuffType getType() { return type; }
 
     /** Перемещает бонус влево со скоростью текущего игрового мира. */
     public void update(float deltaTime, float worldSpeed) {
@@ -53,11 +59,11 @@ class BuffPickup {
         app.fill(tintColor, 55);
         app.circle(x, y, 42);
         app.fill(tintColor);
-        app.circle(x, y, radius * 2);
+        app.circle(x, y, RADIUS * 2);
 
         if (type == BuffType.RAPID_FIRE && rapidFireSprite != null) {
             app.imageMode(PConstants.CENTER);
-            app.image(rapidFireSprite, x, y, radius * 1.7f, radius * 1.7f);
+            app.image(rapidFireSprite, x, y, RADIUS * 1.7f, radius * 1.7f);
         } else {
             app.fill(255);
             app.textAlign(PConstants.CENTER, PConstants.CENTER);
