@@ -24,6 +24,7 @@ class Explosion extends Entity {
     }
 
     @Override
+    /** Продвигает анимацию взрыва и обновляет время его жизни. */
     public void update(float deltaTime) {
         if (state != EntityState.DYING) return;
 
@@ -33,6 +34,7 @@ class Explosion extends Entity {
 
     /** Плавно гасит взрыв по мере продвижения одноразовой анимации к последнему кадру. */
     @Override
+    /** Отрисовывает текущий кадр взрыва. */
     public void render() {
         if (animator == null || animator.getCurrentFrame() == null) return;
 
