@@ -128,8 +128,14 @@ public enum Progression {
     public int getSelectedSkin() { return selectedSkin; }
     public int getLastStoryEnding() { return lastStoryEnding; }
 
+    /** Возвращает цвет выбранного скина в формате Processing color. */
     public int getSkinColor() {
-        switch (selectedSkin) {
+        return getSkinColor(selectedSkin);
+    }
+
+    /** Возвращает цвет скина по идентификатору; неизвестный идентификатор означает стандартный цвет. */
+    public int getSkinColor(int skinId) {
+        switch (skinId) {
             case 1: return app.color(0, 220, 190);
             case 2: return app.color(170, 100, 255);
             case 3: return app.color(255, 190, 40);
