@@ -36,7 +36,7 @@ class Hud {
 
     /** Отрисовывает подсказки управления, показатели забега и активные усиления. */
     /** Отрисовывает показатели забега, здоровье и активные временные усиления. */
-    public void draw() {
+    public void render() {
         app.pushStyle();
         app.textAlign(PConstants.LEFT, PConstants.CENTER);
         app.fill(255);

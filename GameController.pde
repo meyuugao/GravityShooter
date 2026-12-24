@@ -196,6 +196,11 @@ class GameController {
             && !startPromptActive && !introActive;
     }
 
+    /** Проверяет, должен ли главный цикл отрисовывать экранный интерфейс. */
+    public boolean isMenuVisible() {
+        return app.screen != Screen.GAME;
+    }
+
     public Player getPlayer() { return player; }
     public InputController getInputController() { return inputController; }
     public World getWorld() { return world; }

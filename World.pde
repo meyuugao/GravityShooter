@@ -28,6 +28,7 @@ class World {
     private final WorldSpawner spawner; // Генерация сущностей, препятствий и декораций.
     private final CollisionSystem collisionSystem; // Проверка столкновений игрока с объектами мира.
     private final CombatSystem combatSystem; // Боевая логика и обработка снарядов.
+    public final RenderSystem renderSystem; // Отрисовка игровых объектов поверх окружения.
 
     // Внутренние коллекции объектов мира
     private final ArrayList<Prop> props = new ArrayList<>(); // Декоративные объекты фонового слоя.
@@ -56,6 +57,7 @@ class World {
         collisionSystem = new CollisionSystem(app, player, runState, entities, obstacles);
         combatSystem = new CombatSystem(app, player, runState, audio, assets,
             entities, pendingEntities);
+        renderSystem = new RenderSystem(player, entities, pickups);
 
         spawnTimer = SPAWN_MIN_INTERVAL;
         obstacleTimer = OBSTACLE_MIN_INTERVAL;
@@ -317,12 +319,4 @@ class World {
         }
     }
 
-    /** Отрисовывает активные сущности и подбираемые усиления поверх окружения. */
-    public void renderEntities() { //Отдельный слой сущностей, рисуется поверх всего остального
-        for (Entity e : entities) {
-            if (e.isRemovalReady()) continue;
-            e.render();
-        }
-        for (BuffPickup pickup : pickups) pickup.render();
-    }
 }

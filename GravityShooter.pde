@@ -6,6 +6,7 @@ public GameSettings gameSettings;
 public Progression progression;
 public GameController gameController;
 public UIController uiController;
+public UI ui;
 public boolean achievementPopup = false;
 public String achievementMessage = "";
 
@@ -84,6 +85,7 @@ public void setup() {
     screen = Screen.MENU;
     gameController = new GameController(this, audio, assets, progression);
     uiController = new UIController(this);
+    ui = new UI(this);
     resetGame();
 }
 
@@ -108,8 +110,8 @@ public void draw() {
     audio.setMusicTrack(desiredMusicTrack());
     gameController.update(screen == Screen.GAME);
 
-    if (screen != Screen.GAME) {
-        drawCurrentScreen();
+    if (gameController.isMenuVisible()) {
+        ui.render();
         drawAchievementPopup();
         if (screen != Screen.SETTINGS) applyBrightness();
         return;
@@ -131,8 +133,8 @@ public void draw() {
     if (phase == GamePhase.EXTRACTING) {
         background(12, 16, 24);
         pushMatrix(); translate(gameOffsetX(), gameOffsetY()); scale(gameScale());
-        world.draw(); player.render(); world.renderEntities();
-        hud.draw();
+        world.draw(); world.renderSystem.render(false);
+        hud.render();
         fill(0, 255, 190); textAlign(CENTER, CENTER); textSize(28);
         text("ИЗВЛЕЧЕНИЕ ДАННЫХ...", logicalWidth()/2, logicalHeight()/2);
         popMatrix(); applyBrightness();
@@ -175,7 +177,7 @@ public void draw() {
     if (gameController.isIntroActive()) {
         background(12,16,24);
         pushMatrix(); translate(gameOffsetX(),gameOffsetY()); scale(gameScale());
-        world.draw(); player.render(); world.renderEntities(); drawStoryIntro();
+        world.draw(); world.renderSystem.render(false); drawStoryIntro();
         popMatrix();
         applyBrightness();
         return;
@@ -186,9 +188,7 @@ public void draw() {
     translate(gameOffsetX(), gameOffsetY());
     scale(gameScale());
     world.draw();
-    player.renderTrail();
-    player.render();
-    world.renderEntities();
+    world.renderSystem.render();
 
     if (player.getGravityFlash() > 0) {
         noStroke();
@@ -199,7 +199,7 @@ public void draw() {
         rect(logicalWidth() / 2, logicalHeight() / 2, logicalWidth(), logicalHeight());
     }
 
-    hud.draw();
+    hud.render();
     if (!gameController.isStoryMode()) {
         fill(255,220,120); textAlign(RIGHT,CENTER); textSize(18);
         text("Рекорд: " + nf(progression.getEndlessBest(),1,1) + " м", logicalWidth()-300, 77);

@@ -1,5 +1,5 @@
 /** Игрок: управление перемещением, гравитацией, столкновениями, анимацией и визуальным следом. */
-class Player {
+class Player implements Renderable {
     private int skinColor = 0xFFFFFFFF;
     // Константы физики и поведения
     private static final float GRAVITY = 1800; // Ускорение свободного падения, пиксели/с².

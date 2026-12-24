@@ -523,3 +523,18 @@ private void drawStoryActionButton(float cx, float cy, float w, float h, String 
     text(label, cx, cy);
 }
 
+
+
+/** Объект-адаптер для отрисовки текущего экранного интерфейса. */
+class UI {
+    private final GravityShooter app;
+
+    public UI(GravityShooter app) {
+        this.app = app;
+    }
+
+    /** Отрисовывает меню или другой экран вне игрового процесса. */
+    public void render() {
+        app.drawCurrentScreen();
+    }
+}
