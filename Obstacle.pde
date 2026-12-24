@@ -5,15 +5,15 @@ class Obstacle {
     private final RunState runState; // Состояние забега для получения скорости мира.
 
     // Неизменяемые геометрические параметры
-    public final float y; // Координата центра стены по вертикали, пиксели.
-    public final float w; // Толщина стены, пиксели.
-    public final float h; // Высота стены, пиксели.
+    private final float y; // Координата центра стены по вертикали, пиксели.
+    private final float w; // Толщина стены, пиксели.
+    private final float h; // Высота стены, пиксели.
 
     // Внутренние ресурсы
     private final Animator animator; // Анимация электрического эффекта стены.
 
     // Изменяемое состояние
-    public float x; // Координата центра стены по горизонтали, пиксели.
+    private float x; // Координата центра стены по горизонтали, пиксели.
 
     public Obstacle(PApplet app, float x, float y, float w, float h, RunState runState, PImage[] obstacleFrames) {
         this.app = app;
@@ -24,6 +24,18 @@ class Obstacle {
         this.h = h;
         animator = obstacleFrames == null ? null : new Animator(app, obstacleFrames, 60);
     }
+
+    /** Возвращает горизонтальную координату центра препятствия. */
+    public float getX() { return x; }
+
+    /** Возвращает вертикальную координату центра препятствия. */
+    public float getY() { return y; }
+
+    /** Возвращает ширину препятствия. */
+    public float getWidth() { return w; }
+
+    /** Возвращает высоту препятствия. */
+    public float getHeight() { return h; }
 
     /** Перемещает препятствие вместе с игровым миром. */
     public void update(float deltaTime) {
