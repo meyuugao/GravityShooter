@@ -211,20 +211,26 @@ public void draw() {
         pushMatrix(); translate(gameOffsetX(), gameOffsetY());
         scale(gameScale());
         drawGameOver(runState);
-        popMatrix(); applyBrightness(); return;
+        popMatrix();
+        applyBrightness();
+        return;
     }
     if (startPromptActive) {
         background(12, 16, 24);
         pushMatrix(); translate(gameOffsetX(), gameOffsetY()); scale(gameScale());
         world.draw(); player.render(); hud.drawStartControls();
-        popMatrix(); applyBrightness(); return;
+        popMatrix();
+        applyBrightness();
+        return;
     }
 
     if (isStoryMode() && introActive) {
         background(12,16,24);
         pushMatrix(); translate(gameOffsetX(),gameOffsetY()); scale(gameScale());
         world.draw(); player.render(); world.renderEntities(); drawStoryIntro();
-        popMatrix(); applyBrightness(); return;
+        popMatrix();
+        applyBrightness();
+        return;
     }
 
     accumulator = min(
@@ -308,12 +314,30 @@ private MusicTrack desiredMusicTrack() {
 public void drawCurrentScreen() {
     background(12, 16, 24);
 
-    if (screen == Screen.MENU)     { drawMenu(); return; }
-    if (screen == Screen.SETTINGS) { drawSettingsScreen(); return; }
-    if (screen == Screen.MODES)    { drawModesScreen(); return; }
-    if (screen == Screen.STORY) { drawStoryScreen(); return; }
-    if (screen == Screen.SHOP) { drawShopScreen(); return; }
-    if (screen == Screen.ACHIEVEMENTS) { drawAchievementsScreen(); return; }
+    if (screen == Screen.MENU) {
+        drawMenu();
+        return;
+    }
+    if (screen == Screen.SETTINGS) {
+        drawSettingsScreen();
+        return;
+    }
+    if (screen == Screen.MODES) {
+        drawModesScreen();
+        return;
+    }
+    if (screen == Screen.STORY) {
+        drawStoryScreen();
+        return;
+    }
+    if (screen == Screen.SHOP) {
+        drawShopScreen();
+        return;
+    }
+    if (screen == Screen.ACHIEVEMENTS) {
+        drawAchievementsScreen();
+        return;
+    }
 }
 
 /** Обрабатывает системные клавиши и передаёт игровое управление контроллеру. */
@@ -372,14 +396,35 @@ public void keyReleased() {
 
 /** Передаёт нажатие мыши обработчику текущего экрана или игровому действию. */
 public void mousePressed() {
-    if (achievementPopup) { achievementPopup=false; return; }
+    if (achievementPopup) {
+        achievementPopup = false;
+        return;
+    }
 
-    if (screen == Screen.MENU)     { handleMenuClick(); return; }
-    if (screen == Screen.SETTINGS) { handleSettingsClick(); return; }
-    if (screen == Screen.MODES)    { handleModesClick(); return; }
-    if (screen == Screen.STORY) { handleStoryClick(); return; }
-    if (screen == Screen.SHOP) { handleShopClick(); return; }
-    if (screen == Screen.ACHIEVEMENTS) { if (btnBackToMenu.clicked()) screen=Screen.MENU; return; }
+    if (screen == Screen.MENU) {
+        handleMenuClick();
+        return;
+    }
+    if (screen == Screen.SETTINGS) {
+        handleSettingsClick();
+        return;
+    }
+    if (screen == Screen.MODES) {
+        handleModesClick();
+        return;
+    }
+    if (screen == Screen.STORY) {
+        handleStoryClick();
+        return;
+    }
+    if (screen == Screen.SHOP) {
+        handleShopClick();
+        return;
+    }
+    if (screen == Screen.ACHIEVEMENTS) {
+        if (btnBackToMenu.clicked()) screen = Screen.MENU;
+        return;
+    }
 
     if (startPromptActive || gamePhase == GamePhase.EXTRACTING
         || gamePhase == GamePhase.DATA_EXTRACTION) return;
