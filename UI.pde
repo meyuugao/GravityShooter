@@ -9,9 +9,6 @@ public final HashMap<String, int[][]> windowPresets = new HashMap<String, int[][
 
 // Внутреннее состояние интерфейса
 public Screen screen = Screen.MENU; // Текущий отображаемый экран.
-public Screen settingsReturnScreen = Screen.MENU; // Экран, на который вернуться после настроек.
-public ConfirmAction confirmAction = ConfirmAction.NONE; // Действие, ожидающее подтверждения.
-public SettingsSlider activeSlider = SettingsSlider.NONE; // Ползунок, который сейчас перетаскивается.
 
 // Кнопка интерфейса с координатами и размерами, заданными долями окна.
 class Button {
@@ -93,7 +90,7 @@ public final Button btnConfirmNo = new Button(0.58, 0.58, 0.13, 0.08, "Нет");
 public void drawMenu() {
     background(12, 14, 22);
     drawTitle("GRAVITY SHOOTER", 0.20);
-    if (confirmAction == ConfirmAction.NONE) {
+    if (uiController.getConfirmAction() == ConfirmAction.NONE) {
         btnNewGame.display();
         btnModes.display();
         btnShop.display();
@@ -162,16 +159,16 @@ public void drawSettingsScreen() {
 
     drawPresetButtons(cx, y);
 
-    if (settingsReturnScreen != Screen.GAME) {
+    if (uiController.getSettingsReturnScreen() != Screen.GAME) {
         btnBackToMenu.display();
     }
 
-    if (settingsReturnScreen == Screen.GAME) {
+    if (uiController.getSettingsReturnScreen() == Screen.GAME) {
         btnBackToMainFromPause.display();
         btnExitFromPause.display();
     }
 
-    if (confirmAction != ConfirmAction.NONE) {
+    if (uiController.getConfirmAction() != ConfirmAction.NONE) {
         drawConfirmDialog();
     }
 }
@@ -192,86 +189,12 @@ public void drawTitle(String t, float yFrac) {
 }
 
 /** Обрабатывает нажатия элементов главного меню. */
-public void handleMenuClick() {
-    if (confirmAction != ConfirmAction.NONE) {
-        if (btnConfirmYes.clicked()) {
-            ConfirmAction action = confirmAction;
-            confirmAction = ConfirmAction.NONE;
-            if (action == ConfirmAction.NEW_GAME) {
-                progression.resetAll();
-                resetGame();
-                // resetGame() уже сбрасывает состояние вступления.
-                screen = Screen.MENU;
-            } else if (action == ConfirmAction.EXIT) {
-                progression.save();
-                gameSettings.save();
-                exit();
-            }
-        } else if (btnConfirmNo.clicked()) {
-            confirmAction = ConfirmAction.NONE;
-        }
-        return;
-    }
-    if (btnNewGame.clicked()) {
-        confirmAction = ConfirmAction.NEW_GAME;
-        return;
-    }
-    if (btnModes.clicked()) {
-        screen = Screen.MODES;
-        return;
-    }
-    if (btnShop.clicked()) {
-        screen = Screen.SHOP;
-        return;
-    }
-    if (btnAchievements.clicked()) {
-        screen = Screen.ACHIEVEMENTS;
-        return;
-    }
-    if (btnExit.clicked()) {
-        confirmAction = ConfirmAction.EXIT;
-        return;
-    }
-    if (gearHover()) {
-        settingsReturnScreen = Screen.MENU;
-        screen = Screen.SETTINGS;
-    }
-}
 
 /** Обрабатывает выбор режима и возврат из меню режимов. */
-public void handleModesClick() {
-    if (btnStory.clicked()) { startStory(); }
-    if (btnEndless.clicked() && progression.isEndlessUnlocked()) { startEndless(); }
-    if (btnBackToMenu.clicked()) { screen = Screen.MENU; }
-}
 
 /** Обрабатывает нажатия на экране описания сюжета. */
-public void handleStoryClick() {
-    if (btnBackToModes.clicked()) { screen = Screen.MODES; }
-}
 
 /** Обрабатывает покупку или выбор скина в магазине. */
-public void handleShopClick() {
-    if (btnBackToMenu.clicked()) {
-        screen = Screen.MENU;
-        return;
-    }
-
-    for (int i = 0; i < 4; i++) {
-        float x = width * (0.20f + i * 0.20f);
-        float y = height * 0.53f;
-        boolean clicked = dist(mouseX, mouseY, x, y) < 48
-            || (mouseX > x - 75 && mouseX < x + 75
-                && mouseY > y + 25 && mouseY < y + 90);
-
-        if (!clicked) continue;
-
-        if (progression.buyOrSelectSkin(i)) {
-            applySelectedSkinToPlayer();
-        }
-        return;
-    }
-}
 
 /**
  * Строит шестерёнку из трапециевидных зубцов, затем перекрывает их основания
@@ -331,9 +254,6 @@ public void drawGearIcon(float cx, float cy, float r, boolean hover) {
 }
 
 /** Проверяет наведение указателя на значок настроек. */
-public boolean gearHover() {
-    return dist(mouseX, mouseY, gearX(), gearY()) < gearR() + 10;
-}
 
 /** Возвращает ширину ползунка относительно текущего окна. */
 public float sliderW() { return width * 0.4; }
@@ -372,19 +292,8 @@ public void drawSliderRow(String label, float value, float cx, float y, String v
 }
 
 /** Проверяет, нажал ли пользователь на область ползунка. */
-public boolean sliderClicked(float cx, float y) {
-    float sw = sliderW();
-    float sh = sliderH();
-
-    return mouseX > cx - sw/2 && mouseX < cx + sw/2
-        && mouseY > y - sh && mouseY < y + sh;
-}
 
 /** Преобразует координату указателя в нормализованное значение ползунка. */
-public float sliderValueAt(float cx) {
-    float sw = sliderW();
-    return constrain((mouseX - (cx - sw/2)) / sw, 0, 1);
-}
 
 /** Отрисовывает доступные пресеты размера окна. */
 public void drawPresetButtons(float cx, float y) {
@@ -417,109 +326,10 @@ public void drawPresetButtons(float cx, float y) {
 }
 
 /** Обрабатывает взаимодействие с элементами экрана настроек. */
-public void handleSettingsClick() {
-    if (confirmAction != ConfirmAction.NONE) {
-        if (btnConfirmYes.clicked()) {
-            if (confirmAction == ConfirmAction.EXIT) {
-                progression.save();
-                gameSettings.save();
-                exit();
-            } else if (confirmAction == ConfirmAction.MENU) {
-                resetGame();
-                screen = Screen.MENU;
-            }
-            confirmAction = ConfirmAction.NONE;
-            return;
-        }
-        if (btnConfirmNo.clicked()) {
-            confirmAction = ConfirmAction.NONE;
-            return;
-        }
-        return;
-    }
-
-    float cx = width/2;
-    float y  = height * 0.32;
-    float rowH = height * 0.09;
-
-    if (sliderClicked(cx, y)) {
-        activeSlider = SettingsSlider.BRIGHTNESS;
-        gameSettings.setBrightness(sliderValueAt(cx));
-    }
-    y += rowH;
-
-    if (sliderClicked(cx, y)) {
-        activeSlider = SettingsSlider.VOLUME;
-        gameSettings.setVolume(sliderValueAt(cx));
-        audio.applyVolume();
-    }
-    y += rowH;
-
-    if (sliderClicked(cx, y)) {
-        activeSlider = SettingsSlider.FRAME_RATE;
-        gameSettings.setFrameRate(30 + round(sliderValueAt(cx) * 210));
-    }
-    y += rowH * 1.2;
-
-    y += rowH * 0.7;
-    int n = windowPresets.size();
-    float bw = width * 0.16;
-    float bh = height * 0.06;
-    float gap = width * 0.01;
-    float totalW = n * bw + (n - 1) * gap;
-    float startX = cx - totalW/2 + bw/2;
-    int i = 0;
-    for (String presetName : windowPresets.keySet()) {
-        float bx = startX + i * (bw + gap);
-        if (mouseX > bx - bw/2 && mouseX < bx + bw/2
-            && mouseY > y - bh/2 && mouseY < y + bh/2) {
-            gameSettings.setWindowPreset(presetName);
-            int[] dimensions = windowPresets.get(presetName)[0];
-            surface.setSize(dimensions[0], dimensions[1]);
-            gameSettings.save();
-        }
-        i++;
-    }
-
-    if (settingsReturnScreen != Screen.GAME && btnBackToMenu.clicked()) {
-        screen = Screen.MENU;
-    }
-
-    if (settingsReturnScreen == Screen.GAME) {
-        if (btnBackToMainFromPause.clicked()) {
-            confirmAction = ConfirmAction.MENU;
-        }
-        if (btnExitFromPause.clicked()) {
-            confirmAction = ConfirmAction.EXIT;
-        }
-    }
-}
 
 /** Обновляет значение активного ползунка при перетаскивании. */
-public void mouseDragged() {
-    if (screen != Screen.SETTINGS) return;
-    if (confirmAction != ConfirmAction.NONE) return;
-
-    float cx = width/2;
-
-    if (activeSlider == SettingsSlider.BRIGHTNESS) {
-        gameSettings.setBrightness(sliderValueAt(cx));
-    } else if (activeSlider == SettingsSlider.VOLUME) {
-        gameSettings.setVolume(sliderValueAt(cx));
-        audio.applyVolume();
-    } else if (activeSlider == SettingsSlider.FRAME_RATE) {
-        gameSettings.setFrameRate(30 + round(sliderValueAt(cx) * 210));
-    }
-}
 
 /** Завершает изменение ползунка и сохраняет настройки. */
-public void mouseReleased() {
-    if (activeSlider == SettingsSlider.FRAME_RATE) {
-        frameRate(gameSettings.getFrameRate());
-    }
-    if (activeSlider != SettingsSlider.NONE) gameSettings.save();
-    activeSlider = SettingsSlider.NONE;
-}
 
 /** Применяет нелинейное затемнение: низкие значения яркости влияют сильнее. */
 public void applyBrightness() {
@@ -544,7 +354,7 @@ public float gearR() { return height * 0.04; }
 
 /** Отрисовывает значок настроек в стандартной позиции окна. */
 public void drawGearIconAtDefault() {
-  drawGearIcon(gearX(), gearY(), gearR(), gearHover());
+  drawGearIcon(gearX(), gearY(), gearR(), uiController.gearHover());
 }
 
 /** Отображает модальный диалог поверх экрана настроек. */
@@ -568,9 +378,9 @@ public void drawConfirmDialog() {
     textAlign(CENTER, CENTER);
     textSize(height * 0.035);
     String question;
-    if (confirmAction == ConfirmAction.EXIT) {
+    if (uiController.getConfirmAction() == ConfirmAction.EXIT) {
         question = "Вы действительно хотите выйти из игры?\nВесь прогресс будет сохранён.";
-    } else if (confirmAction == ConfirmAction.NEW_GAME) {
+    } else if (uiController.getConfirmAction() == ConfirmAction.NEW_GAME) {
         question = "Вы действительно хотите начать сначала?\nВесь полученный прогресс будет утерян.";
     } else {
         question = "Выйти в главное меню?\nПрогресс текущего забега будет потерян.";
@@ -734,45 +544,8 @@ private void drawStoryActionButton(float cx, float cy, float w, float h, String 
     text(label, cx, cy);
 }
 
-private boolean isInsideStoryButton(float mx, float my, float cx, float cy, float w, float h) {
-    return mx >= cx - w / 2 && mx <= cx + w / 2
-        && my >= cy - h / 2 && my <= cy + h / 2;
-}
-
 /** Обрабатывает выбор сюжетного исхода. */
-public void handleEndingSelectionClick() {
-    if (mouseButton != LEFT) return;
-
-    float mx = logicalMouseX();
-    float my = logicalMouseY();
-    float cx = logicalWidth() / 2;
-
-    if (isInsideStoryButton(mx, my, cx, 310, 620, 72)) finishStory(0);
-    else if (isInsideStoryButton(mx, my, cx, 420, 620, 72)) finishStory(1);
-}
 
 /** Обрабатывает выбор между просмотром концовки и бесконечным режимом. */
-public void handlePostStoryChoiceClick() {
-    if (mouseButton != LEFT) return;
-
-    float mx = logicalMouseX();
-    float my = logicalMouseY();
-    float cx = logicalWidth() / 2;
-
-    if (isInsideStoryButton(mx, my, cx, 335, 620, 76)) {
-        gameController.showEndingView();
-    } else if (isInsideStoryButton(mx, my, cx, 450, 620, 76)) {
-        startEndless();
-    }
-}
 
 /** После просмотра концовки запускает бесконечный режим. */
-public void handleStoryEndingViewClick() {
-    if (mouseButton != LEFT) return;
-
-    float mx = logicalMouseX();
-    float my = logicalMouseY();
-    if (isInsideStoryButton(mx, my, logicalWidth() / 2, 520, 620, 76)) {
-        startEndless();
-    }
-}

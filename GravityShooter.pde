@@ -5,6 +5,7 @@ public GameAssets assets;
 public GameSettings gameSettings;
 public Progression progression;
 public GameController gameController;
+public UIController uiController;
 public boolean achievementPopup = false;
 public String achievementMessage = "";
 
@@ -82,6 +83,7 @@ public void setup() {
 
     screen = Screen.MENU;
     gameController = new GameController(this, audio, assets, progression);
+    uiController = new UIController(this);
     resetGame();
 }
 
@@ -247,27 +249,9 @@ public void drawCurrentScreen() {
 public void keyPressed() {
     if (key == ESC) {
         key = 0;
-        if (confirmAction != ConfirmAction.NONE) {
-            confirmAction = ConfirmAction.NONE;
-            return;
-        }
-        if (screen == Screen.GAME && isStoryTransitionLocked()) return;
-        if (screen == Screen.GAME) {
-            settingsReturnScreen = Screen.GAME;
-            gameController.getInputController().reset();
-            gameController.getPlayer().stopFootsteps();
-            screen = Screen.SETTINGS;
-        } else if (screen == Screen.SETTINGS && settingsReturnScreen == Screen.GAME) {
-            screen = Screen.GAME;
-        } else if (screen == Screen.SETTINGS || screen == Screen.MODES
-            || screen == Screen.SHOP || screen == Screen.ACHIEVEMENTS
-            || screen == Screen.STORY) {
-            screen = Screen.MENU;
-            confirmAction = ConfirmAction.NONE;
-        }
+        uiController.handleEscape();
         return;
     }
-
     if (screen == Screen.GAME && gameController.isStartPromptActive()) {
         gameController.beginRun();
         return;
@@ -292,69 +276,19 @@ public void mousePressed() {
         achievementPopup = false;
         return;
     }
-
-    if (screen == Screen.MENU) {
-        handleMenuClick();
-        return;
-    }
-    if (screen == Screen.SETTINGS) {
-        handleSettingsClick();
-        return;
-    }
-    if (screen == Screen.MODES) {
-        handleModesClick();
-        return;
-    }
-    if (screen == Screen.STORY) {
-        handleStoryClick();
-        return;
-    }
-    if (screen == Screen.SHOP) {
-        handleShopClick();
-        return;
-    }
-    if (screen == Screen.ACHIEVEMENTS) {
-        if (btnBackToMenu.clicked()) screen = Screen.MENU;
-        return;
-    }
-
-    if (gameController.isStartPromptActive() || gameController.getGamePhase() == GamePhase.EXTRACTING
-        || gameController.getGamePhase() == GamePhase.DATA_EXTRACTION) return;
-    if (gameController.getGamePhase() == GamePhase.ENDING_SELECTION) {
-        handleEndingSelectionClick();
-        return;
-    }
-    if (gameController.getGamePhase() == GamePhase.POST_STORY_CHOICE) {
-        handlePostStoryChoiceClick();
-        return;
-    }
-    if (gameController.getGamePhase() == GamePhase.ENDING_VIEW) {
-        handleStoryEndingViewClick();
-        return;
-    }
-    if (gameController.getGamePhase() == GamePhase.GAME_OVER) {
-        if (isStoryMode()) {
-            if (mouseButton == LEFT) startStory();
-            if (mouseButton == RIGHT) screen = Screen.MENU;
-        } else {
-            if (mouseButton == LEFT) { resetGame(); startEndless(); }
-            if (mouseButton == RIGHT) screen = Screen.MENU;
-        }
-        return;
-    }
-    if (isStoryMode() && gameController.isIntroActive()) {
-        gameController.advanceIntro(mouseButton);
-        return;
-    }
-
+    if (uiController.handleMousePressed()) return;
     if (mouseButton == RIGHT) {
         gameController.getWorld().useGravitySphereAt(logicalMouseX(), logicalMouseY());
     }
-
     if (mouseButton == LEFT) {
         gameController.getWorld().firePlayerShot(logicalMouseX(), logicalMouseY());
     }
 }
+
+/** Передаёт перетаскивание ползунка контроллеру интерфейса. */
+public void mouseDragged() { uiController.mouseDragged(); }
+/** Передаёт завершение перетаскивания контроллеру интерфейса. */
+public void mouseReleased() { uiController.mouseReleased(); }
 
 
 /** Создаёт новый сюжетный забег. */
