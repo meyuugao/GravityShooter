@@ -242,10 +242,6 @@ class World {
                         runState.activateTimeSlow();
                         collected = true;
                         break;
-                    case RAPID_FIRE:
-                        player.activateRapidFire();
-                        collected = true;
-                        break;
                     default:
                         collected = false;
                         break;
@@ -263,12 +259,11 @@ class World {
         if (completedRuns >= 2) available.add(BuffType.HEALTH);
         if (completedRuns >= 3) available.add(BuffType.TRIPLE_SHOT);
         if (completedRuns >= 4 && runState.getWorldSpeed() >= 231.8f) available.add(BuffType.TIME_SLOW);
-        if (completedRuns >= 5) available.add(BuffType.RAPID_FIRE);
         if (available.isEmpty()) return;
         BuffType type = available.get((int) app.random(available.size()));
         float y = app.random(150, 455);
         pickups.add(new BuffPickup(
-            app, app.logicalWidth() + 35, y, type, assets.getRapidFireBuffSprite()
+            app, app.logicalWidth() + 35, y, type
         ));
     }
 
@@ -435,7 +430,7 @@ class World {
     /** Выпускает обычную пулю или веер из трёх пуль при активном усилении. */
     public void firePlayerShot(float targetX, float targetY) {
         if (playerShotCooldown > 0) return;
-        playerShotCooldown = PLAYER_SHOT_INTERVAL / player.getFireRateMultiplier();
+        playerShotCooldown = PLAYER_SHOT_INTERVAL;
 
         float dx = targetX - player.getX();
         float dy = targetY - player.getY();
