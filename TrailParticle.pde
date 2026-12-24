@@ -24,10 +24,12 @@ class TrailParticle {
         this.c = c;
     }
 
+    /** Перемещает частицу следа и уменьшает оставшееся время её жизни. */
     public void update(float dt) {
         age += dt;
     }
 
+    /** Проверяет, исчерпала ли частица время жизни. */
     public boolean isDead() {
         return age >= LIFETIME;
     }
