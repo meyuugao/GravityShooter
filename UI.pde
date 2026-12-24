@@ -29,9 +29,13 @@ class Button {
         this.rx = rx; this.ry = ry; this.rw = rw; this.rh = rh; this.label = label;
     }
 
+    /** Возвращает горизонтальный центр кнопки в координатах окна. */
     public float x() { return rx * width; }
+    /** Возвращает вертикальный центр кнопки в координатах окна. */
     public float y() { return ry * height; }
+    /** Возвращает ширину кнопки в координатах окна. */
     public float w() { return rw * width; }
+    /** Возвращает высоту кнопки в координатах окна. */
     public float h() { return rh * height; }
 
     /** Проверяет, находится ли указатель внутри прямоугольника кнопки. */
@@ -40,6 +44,7 @@ class Button {
             && mouseY > y() - h()/2 && mouseY < y() + h()/2;
     }
 
+    /** Отрисовывает кнопку и обновляет состояние наведения указателя. */
     public void display() {
         hover = isHover();
 
@@ -65,6 +70,7 @@ class Button {
         text(label, x(), y());
     }
 
+    /** Проверяет, находится ли указатель внутри кнопки. */
     public boolean clicked() { return isHover(); }
 }
 
@@ -83,6 +89,7 @@ public final Button btnExitFromPause = new Button(0.50, 0.894, 0.25, 0.08, "Вы
 public final Button btnConfirmYes = new Button(0.42, 0.58, 0.13, 0.08, "Да"); // Подтверждение модального действия.
 public final Button btnConfirmNo = new Button(0.58, 0.58, 0.13, 0.08, "Нет"); // Отмена модального действия.
 
+/** Отрисовывает главное меню и активное модальное подтверждение. */
 public void drawMenu() {
     background(12, 14, 22);
     drawTitle("GRAVITY SHOOTER", 0.20);
@@ -98,6 +105,7 @@ public void drawMenu() {
     }
 }
 
+/** Отрисовывает экран выбора игрового режима. */
 public void drawModesScreen() {
     background(12, 14, 22);
     drawTitle("ВЫБОР РЕЖИМА", 0.20);
@@ -107,6 +115,7 @@ public void drawModesScreen() {
     btnBackToMenu.display();
 }
 
+/** Отрисовывает описание сюжетного режима. */
 public void drawStoryScreen() {
     background(12, 14, 22);
     drawTitle("СЮЖЕТ", 0.20);
@@ -116,6 +125,7 @@ public void drawStoryScreen() {
     btnBackToModes.display();
 }
 
+/** Отрисовывает магазин доступных скинов. */
 public void drawShopScreen() {
     background(12, 14, 22);
     drawTitle("МАГАЗИН", 0.20);
@@ -126,6 +136,7 @@ public void drawShopScreen() {
     btnBackToMenu.display();
 }
 
+/** Отрисовывает настройки приложения и элементы управления ими. */
 public void drawSettingsScreen() {
     background(12, 14, 22);
     drawTitle("НАСТРОЙКИ", 0.15);
@@ -165,6 +176,7 @@ public void drawSettingsScreen() {
     }
 }
 
+/** Отрисовывает заголовок экрана и декоративную линию. */
 public void drawTitle(String t, float yFrac) {
     fill(0, 255, 200);
     textSize(height * 0.08);
@@ -179,6 +191,7 @@ public void drawTitle(String t, float yFrac) {
     noStroke();
 }
 
+/** Обрабатывает нажатия элементов главного меню. */
 public void handleMenuClick() {
     if (confirmAction != ConfirmAction.NONE) {
         if (btnConfirmYes.clicked()) {
@@ -210,16 +223,19 @@ public void handleMenuClick() {
     }
 }
 
+/** Обрабатывает выбор режима и возврат из меню режимов. */
 public void handleModesClick() {
     if (btnStory.clicked()) { startStory(); }
     if (btnEndless.clicked() && progression.isEndlessUnlocked()) { startEndless(); }
     if (btnBackToMenu.clicked()) { screen = Screen.MENU; }
 }
 
+/** Обрабатывает нажатия на экране описания сюжета. */
 public void handleStoryClick() {
     if (btnBackToModes.clicked()) { screen = Screen.MODES; }
 }
 
+/** Обрабатывает покупку или выбор скина в магазине. */
 public void handleShopClick() {
     if (btnBackToMenu.clicked()) { screen = Screen.MENU; return; }
     for (int i = 0; i < 4; i++) {
@@ -290,17 +306,22 @@ public void drawGearIcon(float cx, float cy, float r, boolean hover) {
     popStyle();
 }
 
+/** Проверяет наведение указателя на значок настроек. */
 public boolean gearHover() {
     return dist(mouseX, mouseY, gearX(), gearY()) < gearR() + 10;
 }
 
+/** Возвращает ширину ползунка относительно текущего окна. */
 public float sliderW() { return width * 0.4; }
+/** Возвращает высоту ползунка относительно текущего окна. */
 public float sliderH() { return height * 0.018; }
 
+/** Отрисовывает строку настройки с подписью, шкалой и текущим значением. */
 public void drawSliderRow(String label, float value, float cx, float y) {
     drawSliderRow(label, value, cx, y, int(value * 100) + "%");
 }
 
+/** Отрисовывает строку настройки с подписью, шкалой и текущим значением. */
 public void drawSliderRow(String label, float value, float cx, float y, String valueLabel) {
 
     fill(200);
@@ -326,6 +347,7 @@ public void drawSliderRow(String label, float value, float cx, float y, String v
     text(valueLabel, cx + sw/2 + width * 0.05, y);
 }
 
+/** Проверяет, нажал ли пользователь на область ползунка. */
 public boolean sliderClicked(float cx, float y) {
     float sw = sliderW();
     float sh = sliderH();
@@ -334,11 +356,13 @@ public boolean sliderClicked(float cx, float y) {
         && mouseY > y - sh && mouseY < y + sh;
 }
 
+/** Преобразует координату указателя в нормализованное значение ползунка. */
 public float sliderValueAt(float cx) {
     float sw = sliderW();
     return constrain((mouseX - (cx - sw/2)) / sw, 0, 1);
 }
 
+/** Отрисовывает доступные пресеты размера окна. */
 public void drawPresetButtons(float cx, float y) {
     int n = windowPresets.size();
     float bw = width * 0.16;
@@ -368,6 +392,7 @@ public void drawPresetButtons(float cx, float y) {
     }
 }
 
+/** Обрабатывает взаимодействие с элементами экрана настроек. */
 public void handleSettingsClick() {
     if (confirmAction != ConfirmAction.NONE) {
         if (btnConfirmYes.clicked()) {
@@ -446,6 +471,7 @@ public void handleSettingsClick() {
     }
 }
 
+/** Обновляет значение активного ползунка при перетаскивании. */
 public void mouseDragged() {
     if (screen != Screen.SETTINGS) return;
     if (confirmAction != ConfirmAction.NONE) return;
@@ -462,6 +488,7 @@ public void mouseDragged() {
     }
 }
 
+/** Завершает изменение ползунка и сохраняет настройки. */
 public void mouseReleased() {
     if (activeSlider == SettingsSlider.FRAME_RATE) {
         frameRate(gameSettings.getFrameRate());
@@ -484,10 +511,14 @@ public void applyBrightness() {
     popStyle();
 }
 
+/** Возвращает горизонтальную координату значка настроек. */
 public float gearX() { return width * 0.92; }
+/** Возвращает вертикальную координату значка настроек. */
 public float gearY() { return height * 0.88; }
+/** Возвращает радиус значка настроек. */
 public float gearR() { return height * 0.04; }
 
+/** Отрисовывает значок настроек в стандартной позиции окна. */
 public void drawGearIconAtDefault() {
   drawGearIcon(gearX(), gearY(), gearR(), gearHover());
 }
@@ -528,6 +559,7 @@ public void drawConfirmDialog() {
 }
 
 
+/** Отрисовывает список достижений и их текущие состояния. */
 public void drawAchievementsScreen() {
     background(12,14,22); drawTitle("ДОСТИЖЕНИЯ",0.18);
     String[] names={"Остаться на станции","Уйти со станции","Достигнуть 250 м"};
@@ -541,6 +573,7 @@ public void drawAchievementsScreen() {
     }
     btnBackToMenu.display();
 }
+/** Отрисовывает доступные скины, стоимость и состояние покупки. */
 public void drawShopItems() {
     String[] names={"Стандартный","Бирюзовый","Фиолетовый","Золотой"};
     int[] prices={0,100,250,500};
@@ -553,6 +586,7 @@ public void drawShopItems() {
         text(names[i],x,y+height*0.062); text(status,x,y+height*0.094);
     }
 }
+/** Показывает условие открытия бесконечного режима. */
 public void drawLockedEndlessHint() {
     if(!progression.isEndlessUnlocked()){
         fill(255,170,100); textSize(height * 0.022);
