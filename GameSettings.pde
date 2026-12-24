@@ -18,6 +18,7 @@ public enum GameSettings {
     private String windowPreset = DEFAULT_WINDOW_PRESET;
     private int frameRate = DEFAULT_FRAME_RATE;
 
+    /** Привязывает настройки к контексту Processing; повторная привязка к другому приложению запрещена. */
     public void initialize(PApplet app) {
         if (app == null) {
             throw new IllegalArgumentException("PApplet must not be null");
@@ -31,6 +32,7 @@ public enum GameSettings {
         this.app = app;
     }
 
+    /** Загружает сохранённые настройки и проверяет допустимость значений. */
     public void load() {
         ensureInitialized();
         JSONObject data = app.loadJSONObject(FILE_NAME);
@@ -46,6 +48,7 @@ public enum GameSettings {
         setFrameRate(data.getInt("frameRate", DEFAULT_FRAME_RATE));
     }
 
+    /** Сохраняет текущие настройки в файл конфигурации. */
     public void save() {
         ensureInitialized();
         JSONObject data = new JSONObject();
@@ -69,30 +72,37 @@ public enum GameSettings {
         return Math.max(min, Math.min(max, value));
     }
 
+    /** Возвращает текущую яркость экрана в диапазоне от нуля до единицы. */
     public float getBrightness() {
         return brightness;
     }
 
+    /** Возвращает текущую громкость в диапазоне от нуля до единицы. */
     public float getVolume() {
         return volume;
     }
 
+    /** Возвращает имя выбранного пресета размера окна. */
     public String getWindowPreset() {
         return windowPreset;
     }
 
+    /** Возвращает целевую частоту кадров. */
     public int getFrameRate() {
         return frameRate;
     }
 
+    /** Устанавливает яркость с ограничением допустимого диапазона. */
     public void setBrightness(float value) {
         brightness = clamp(value, 0, 1, DEFAULT_BRIGHTNESS);
     }
 
+    /** Устанавливает громкость с ограничением допустимого диапазона. */
     public void setVolume(float value) {
         volume = clamp(value, 0, 1, DEFAULT_VOLUME);
     }
 
+    /** Выбирает пресет размера окна. */
     public void setWindowPreset(String value) {
         if (value == null || value.trim().isEmpty()) {
             windowPreset = DEFAULT_WINDOW_PRESET;
@@ -101,6 +111,7 @@ public enum GameSettings {
         windowPreset = value;
     }
 
+    /** Устанавливает целевую частоту кадров в поддерживаемом диапазоне. */
     public void setFrameRate(int value) {
         frameRate = Math.max(30, Math.min(240, value));
     }
