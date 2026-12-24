@@ -39,7 +39,8 @@ class Player {
     private float trailSpawnTimer = 0; // Время до создания следующей частицы следа, с.
     private float immunityTimer = 0; // Оставшееся время неуязвимости после столкновения со стеной, с.
     private float damageTimer = 0;
-    private float tripleShotTimer = 0;
+    private float tripleShotTimer = 0; // Оставшееся время тройного выстрела, с.
+    private float rapidFireTimer = 0; // Оставшееся время ускоренной скорострельности, с.
     private boolean extractionInvulnerable = false; // Неуязвимость на этапе сюжетного извлечения.
     private Direction gravityDirection = Direction.DOWN; // Текущее направление действия гравитации.
     private Animator currentAnimator; // Анимация, выбранная для текущего состояния игрока.
@@ -72,9 +73,22 @@ class Player {
     public boolean hasTripleShot() { return tripleShotTimer > 0; }
     public float getTripleShotRemaining() { return tripleShotTimer; }
     public void activateTripleShot() { tripleShotTimer = 5.0f; }
+
+    /** Активирует трёхкратное увеличение скорострельности на пять секунд. */
+    public void activateRapidFire() { rapidFireTimer = 5.0f; }
+
+    public boolean hasRapidFire() { return rapidFireTimer > 0; }
+    public float getRapidFireRemaining() { return rapidFireTimer; }
+
+    /** Возвращает множитель скорострельности для расчёта интервала между выстрелами. */
+    public float getFireRateMultiplier() { return hasRapidFire() ? 3.0f : 1.0f; }
     public boolean healOne() { if (lives >= 3) return false; lives = Math.min(3, lives + 1); return true; }
     public void setExtractionInvulnerable(boolean value) { extractionInvulnerable = value; }
-    public void clearTemporaryBuffs() { tripleShotTimer = 0; }
+    /** Сбрасывает все временные усиления игрока. */
+    public void clearTemporaryBuffs() {
+        tripleShotTimer = 0;
+        rapidFireTimer = 0;
+    }
     public float getGravityFlash() { return gravityFlash; }
     public void setMovingLeft(boolean moving) { moveLeft = moving; }
     public void setMovingRight(boolean moving) { moveRight = moving; }
@@ -132,6 +146,7 @@ class Player {
         x = constrain(x, LEFT_MARGIN, ((GravityShooter) app).logicalWidth() / 2.0f - MIDDLE_GAP); //Держим игрока между левым краем и серединой экрана
 
         tripleShotTimer = Math.max(0, tripleShotTimer - deltaTime);
+        rapidFireTimer = Math.max(0, rapidFireTimer - deltaTime);
 
         if (immunityTimer > 0) {
             immunityTimer -= deltaTime; //Иммунитет после врезания в стену
@@ -273,7 +288,10 @@ class Player {
         footstepsActive = false;
     }
 
-    public void setSkinColor(int value) { skinColor = value; }
+    /** Устанавливает единый цвет для спрайтового и резервного рендера игрока. */
+    public void setSkinColor(int value) {
+        skinColor = value;
+    }
 
     public void render() {
         app.noStroke();
