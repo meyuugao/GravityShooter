@@ -35,7 +35,9 @@ class Hud {
     }
 
     /** Отрисовывает подсказки управления, показатели забега и активные усиления. */
+    /** Отрисовывает показатели забега, здоровье и активные временные усиления. */
     public void draw() {
+        app.pushStyle();
         app.textAlign(PConstants.LEFT, PConstants.CENTER);
         app.fill(255);
         app.textSize(18);
@@ -93,6 +95,7 @@ class Hud {
             app.text("Скорострельность ×3 " + nf(player.getRapidFireRemaining(), 1, 1) + "с",
                 ((GravityShooter) app).logicalWidth() - 25, 152);
         }
+        app.popStyle();
     }
 }
 
