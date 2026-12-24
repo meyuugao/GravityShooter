@@ -134,6 +134,7 @@ class World {
         spawnProp();
     }
 
+    /** Обновляет таймеры, спавн, сущности, столкновения и объекты игрового мира. */
     public void update(float deltaTime) {
         playerShotCooldown = Math.max(0, playerShotCooldown - deltaTime);
         if (extracting) return;
@@ -265,6 +266,7 @@ class World {
         pendingEntities.clear();
     }
 
+    /** Проверяет, завершена ли очистка мира после сюжетного забега. */
     public boolean isCleared() {
         return entities.isEmpty() && obstacles.isEmpty() && props.isEmpty() && pickups.isEmpty() && pendingEntities.isEmpty();
     }
@@ -426,6 +428,7 @@ class World {
         }
     }
 
+    /** Добавляет снаряд через очередь, чтобы не менять список сущностей во время обхода. */
     public void addBullet(Bullet b) { //Безопасное добавление: сущность копится в очереди и попадает в entities после обхода (CME-защита)
         pendingEntities.add(b);
     }
@@ -556,6 +559,7 @@ class World {
         bgGradient.updatePixels();
     }
 
+    /** Отрисовывает фон, декорации, препятствия и геометрию игрового поля. */
     public void draw() {
         boolean secondLocation = runState.isSecondLocation();
 
@@ -615,6 +619,7 @@ class World {
         }
     }
 
+    /** Отрисовывает активные сущности и подбираемые усиления поверх окружения. */
     public void renderEntities() { //Отдельный слой сущностей, рисуется поверх всего остального
         for (Entity e : entities) {
             if (e.isRemovalReady()) continue;
