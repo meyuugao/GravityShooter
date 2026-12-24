@@ -237,15 +237,24 @@ public void handleStoryClick() {
 
 /** Обрабатывает покупку или выбор скина в магазине. */
 public void handleShopClick() {
-    if (btnBackToMenu.clicked()) { screen = Screen.MENU; return; }
+    if (btnBackToMenu.clicked()) {
+        screen = Screen.MENU;
+        return;
+    }
+
     for (int i = 0; i < 4; i++) {
-        float x=width*(0.20+i*0.20), y=height*0.53;
-        if(dist(mouseX,mouseY,x,y)<48 || (mouseX>x-75 && mouseX<x+75 && mouseY>y+25 && mouseY<y+90)){
-            if (progression.buyOrSelectSkin(i)) {
-                applySelectedSkinToPlayer();
-            }
-            return;
+        float x = width * (0.20f + i * 0.20f);
+        float y = height * 0.53f;
+        boolean clicked = dist(mouseX, mouseY, x, y) < 48
+            || (mouseX > x - 75 && mouseX < x + 75
+                && mouseY > y + 25 && mouseY < y + 90);
+
+        if (!clicked) continue;
+
+        if (progression.buyOrSelectSkin(i)) {
+            applySelectedSkinToPlayer();
         }
+        return;
     }
 }
 
@@ -575,23 +584,33 @@ public void drawAchievementsScreen() {
 }
 /** Отрисовывает доступные скины, стоимость и состояние покупки. */
 public void drawShopItems() {
-    String[] names={"Стандартный","Бирюзовый","Фиолетовый","Золотой"};
-    int[] prices={0,100,250,500};
-    for(int i=0;i<4;i++){
-        float x=width*(0.20+i*0.20), y=height*0.53;
-        fill(progression.getSkinColor(i)); circle(x,y,42);
-        fill(220); textSize(16);
-        String status=progression.isSkinOwned(i)?(progression.getSelectedSkin()==i?"Выбран":"Выбрать"):("Купить: "+prices[i]);
-        textSize(height * 0.022);
-        text(names[i],x,y+height*0.062); text(status,x,y+height*0.094);
+    String[] names = {"Стандартный", "Бирюзовый", "Фиолетовый", "Золотой"};
+    int[] prices = {0, 100, 250, 500};
+
+    for (int i = 0; i < names.length; i++) {
+        float x = width * (0.20f + i * 0.20f);
+        float y = height * 0.53f;
+
+        fill(progression.getSkinColor(i));
+        circle(x, y, 42);
+
+        fill(220);
+        textSize(height * 0.022f);
+        String status = progression.isSkinOwned(i)
+            ? (progression.getSelectedSkin() == i ? "Выбран" : "Выбрать")
+            : "Купить: " + prices[i];
+
+        text(names[i], x, y + height * 0.062f);
+        text(status, x, y + height * 0.094f);
     }
 }
 /** Показывает условие открытия бесконечного режима. */
 public void drawLockedEndlessHint() {
-    if(!progression.isEndlessUnlocked()){
-        fill(255,170,100); textSize(height * 0.022);
-        text("Откроется после прохождения сюжета",width/2,height*0.59);
-    }
+    if (progression.isEndlessUnlocked()) return;
+
+    fill(255, 170, 100);
+    textSize(height * 0.022f);
+    text("Откроется после прохождения сюжета", width / 2, height * 0.59f);
 }
 
 /** Экран короткой анимации извлечения данных перед выбором сюжетного исхода. */
