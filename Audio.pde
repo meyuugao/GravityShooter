@@ -10,12 +10,9 @@ class Audio {
     public static final float EXPLOSION_RATE_MAX = 1.0f; // Максимальная скорость воспроизведения взрыва.
     public static final float HIT_RATE_MIN = 0.9f; // Минимальная скорость воспроизведения попадания.
     public static final float HIT_RATE_MAX = 1.0f; // Максимальная скорость воспроизведения попадания.
-    private static final int EFFECT_VOICES = 8; // Максимальное число одновременных воспроизведений одного эффекта.
-    private final AudioPlayer bgMusic; // Фоновая музыка забега.
+    private static final int EFFECT_VOICES = 8; // Максимум одновременных воспроизведений одного эффекта.
     private static final float MUSIC_BASE_VOLUME = 0.12f; // Доля от общей громкости.
-    private final AudioPlayer menuMusic;                      // Музыка меню и неигровых экранов.
     private static final float MENU_MUSIC_BASE_VOLUME = 0.05f; // Доля от общей громкости.
-    private MusicTrack currentTrack = MusicTrack.NONE; // Текущий играющий трек.
 
     // Внешние зависимости
     private final PApplet app; // Контекст Processing для случайных значений.
@@ -24,115 +21,128 @@ class Audio {
     // Внутренние ресурсы
     private final Minim minim; // Аудиодвижок Minim.
     private final AudioOutput output; // Общий выход для всех звуков.
+    private final AudioPlayer bgMusic; // Фоновая музыка забега.
+    private final AudioPlayer menuMusic; // Музыка меню и неигровых экранов.
     private final Sampler footsteps; // Зацикленный звук шагов игрока.
     private final Sampler explosion; // Звук взрыва с поддержкой наложения.
     private final Sampler hit; // Звук получения урона с поддержкой наложения.
+
+    // Состояние воспроизведения
+    private MusicTrack currentTrack = MusicTrack.NONE; // Текущий музыкальный трек.
     private boolean closed = false; // Защита от повторного освобождения аудиоресурсов.
 
+    /** Создаёт аудиодвижок, загружает ресурсы и применяет текущую громкость. */
     public Audio(PApplet app, GameSettings settings) {
         this.app = app;
         this.settings = settings;
-
         minim = new Minim(app);
-        
-        AudioPlayer tempMenu = null;
-        try {
-        tempMenu = minim.loadFile("menu_music.wav");   // файл из папки data/
-        } catch (Exception e) {
-        println("Не удалось загрузить menu_music.wav: " + e.getMessage());
-        }
-        menuMusic = tempMenu;
-        
-        AudioPlayer temp = null;
-        try {
-        temp = minim.loadFile("bg_music.wav");   // файл из папки data/
-        } catch (Exception e) {
-        println("Не удалось загрузить bg_music.wav: " + e.getMessage());
-        }
-        
-        bgMusic = temp;
-        output = minim.getLineOut();
 
+        AudioPlayer loadedMenuMusic = null;
+        try {
+            loadedMenuMusic = minim.loadFile("menu_music.wav");
+        } catch (Exception e) {
+            println("Не удалось загрузить menu_music.wav: " + e.getMessage());
+        }
+        menuMusic = loadedMenuMusic;
+
+        AudioPlayer loadedGameMusic = null;
+        try {
+            loadedGameMusic = minim.loadFile("bg_music.wav");
+        } catch (Exception e) {
+            println("Не удалось загрузить bg_music.wav: " + e.getMessage());
+        }
+        bgMusic = loadedGameMusic;
+
+        output = minim.getLineOut();
         footsteps = new Sampler("footsteps.wav", 1, minim);
         explosion = new Sampler("explosion.wav", EFFECT_VOICES, minim);
         hit = new Sampler("hit.wav", EFFECT_VOICES, minim);
 
         footsteps.looping = true;
-
         footsteps.patch(output);
         explosion.patch(output);
         hit.patch(output);
 
         applyVolume();
     }
-   /** Переключает музыку на указанный трек. Если трек уже играет — ничего не делает. */
-public void setMusicTrack(MusicTrack track) {
-    if (track == null) track = MusicTrack.NONE;
-    if (track == currentTrack) return; // уже играет нужное — не перезапускаем
 
-    currentTrack = track;
+    /** Переключает музыку на указанный трек; текущий трек повторно не запускается. */
+    public void setMusicTrack(MusicTrack track) {
+        if (track == null) track = MusicTrack.NONE;
+        if (track == currentTrack) return;
 
-    // ▶ Останавливаем оба плеера (позиция не важна — новый трек начнём с начала)
-    if (bgMusic != null && bgMusic.isPlaying()) bgMusic.pause();
-    if (menuMusic != null && menuMusic.isPlaying()) menuMusic.pause();
+        currentTrack = track;
+        if (bgMusic != null && bgMusic.isPlaying()) bgMusic.pause();
+        if (menuMusic != null && menuMusic.isPlaying()) menuMusic.pause();
 
-    // ▶ Запускаем нужный трек с начала
-    switch (track) {
-        case GAME:
-            if (bgMusic != null) {
-                bgMusic.rewind();   // сброс позиции на 0
-                bgMusic.loop();
-            }
-            break;
-        case MENU:
-            if (menuMusic != null) {
-                menuMusic.rewind();
-                menuMusic.loop();
-            }
-            break;
-        case NONE:
-        default:
-            break;
+        switch (track) {
+            case GAME:
+                if (bgMusic != null) {
+                    bgMusic.rewind();
+                    bgMusic.loop();
+                }
+                break;
+            case MENU:
+                if (menuMusic != null) {
+                    menuMusic.rewind();
+                    menuMusic.loop();
+                }
+                break;
+            case NONE:
+            default:
+                break;
+        }
+
+        applyVolume();
     }
 
-    applyVolume();
-}
-
-public MusicTrack getCurrentTrack() {
-    return currentTrack;
-}
-public void applyVolume() {
-    float volume = settings.getVolume();
-    footsteps.amplitude.setLastValue(volume);
-    explosion.amplitude.setLastValue(EXPLOSION_VOLUME * volume);
-    hit.amplitude.setLastValue(HIT_VOLUME * volume);
-
-    if (bgMusic != null) {
-        float effective = volume * MUSIC_BASE_VOLUME;
-        float dB = (effective <= 0.01f) ? -80f : 20f * (float) Math.log10(effective);
-        bgMusic.setGain(dB);
+    /** Возвращает трек, выбранный последним вызовом setMusicTrack(). */
+    public MusicTrack getCurrentTrack() {
+        return currentTrack;
     }
-     if (menuMusic != null) {
-        float effective = volume * MENU_MUSIC_BASE_VOLUME;
-        float dB = (effective <= 0.01f) ? -80f : 20f * (float) Math.log10(effective);
-        menuMusic.setGain(dB);
-    }
-}
 
+    /** Применяет общую громкость к музыке и всем звуковым эффектам. */
+    public void applyVolume() {
+        float volume = settings.getVolume();
+        footsteps.amplitude.setLastValue(volume);
+        explosion.amplitude.setLastValue(EXPLOSION_VOLUME * volume);
+        hit.amplitude.setLastValue(HIT_VOLUME * volume);
+
+        if (bgMusic != null) {
+            float effective = volume * MUSIC_BASE_VOLUME;
+            float decibels = effective <= 0.01f
+                ? -80.0f
+                : 20.0f * (float) Math.log10(effective);
+            bgMusic.setGain(decibels);
+        }
+
+        if (menuMusic != null) {
+            float effective = volume * MENU_MUSIC_BASE_VOLUME;
+            float decibels = effective <= 0.01f
+                ? -80.0f
+                : 20.0f * (float) Math.log10(effective);
+            menuMusic.setGain(decibels);
+        }
+    }
+
+    /** Воспроизводит взрыв со случайной скоростью в заданном диапазоне. */
     public void playExplosion() {
         explosion.rate.setLastValue(app.random(EXPLOSION_RATE_MIN, EXPLOSION_RATE_MAX));
         explosion.trigger();
     }
 
+    /** Воспроизводит звук получения урона со случайной скоростью. */
     public void playHit() {
         hit.rate.setLastValue(app.random(HIT_RATE_MIN, HIT_RATE_MAX));
         hit.trigger();
     }
 
+    /** Запускает зацикленный звук шагов игрока. */
     public void startFootsteps() {
         footsteps.trigger();
     }
 
+    /** Останавливает звук шагов игрока. */
     public void stopFootsteps() {
         footsteps.stop();
     }
@@ -145,17 +155,17 @@ public void applyVolume() {
         footsteps.stop();
         explosion.stop();
         hit.stop();
-        
+
         if (bgMusic != null) {
-        bgMusic.pause();
-        bgMusic.close();
+            bgMusic.pause();
+            bgMusic.close();
         }
-        
+
         if (menuMusic != null) {
-        menuMusic.pause();
-        menuMusic.close();
+            menuMusic.pause();
+            menuMusic.close();
         }
-        
+
         output.close();
         minim.stop();
     }
