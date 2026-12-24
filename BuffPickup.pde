@@ -16,9 +16,16 @@ class BuffPickup {
         this.rapidFireSprite = rapidFireSprite;
     }
 
+    /** Возвращает горизонтальную координату центра бонуса. */
     public float getX() { return x; }
+
+    /** Возвращает вертикальную координату центра бонуса. */
     public float getY() { return y; }
+
+    /** Возвращает радиус области подбора бонуса. */
     public float getRadius() { return RADIUS; }
+
+    /** Возвращает тип эффекта, который выдаёт бонус. */
     public BuffType getType() { return type; }
 
     /** Перемещает бонус влево со скоростью текущего игрового мира. */
@@ -63,7 +70,7 @@ class BuffPickup {
 
         if (type == BuffType.RAPID_FIRE && rapidFireSprite != null) {
             app.imageMode(PConstants.CENTER);
-            app.image(rapidFireSprite, x, y, RADIUS * 1.7f, radius * 1.7f);
+            app.image(rapidFireSprite, x, y, RADIUS * 1.7f, RADIUS * 1.7f);
         } else {
             app.fill(255);
             app.textAlign(PConstants.CENTER, PConstants.CENTER);
