@@ -3,10 +3,7 @@ class World {
     // Константы геометрии и игровой логики
     public static final float CEILING_Y = 100; // Координата линии потолка, пиксели.
     public static final float FLOOR_Y = 500; // Координата линии пола, пиксели.
-    private static final float PLAYER_SHOT_INTERVAL = 0.35f;
     private static final float ORB_SPAWN_RETRY_INTERVAL = 0.65f;
-    private static final float PLAYER_BULLET_SPEED = 900; // Скорость снаряда игрока, пиксели/с.
-    private static final float MIN_BULLET_TARGET_DISTANCE = 1.0f; // Минимальная длина вектора при расчёте направления снаряда, пиксели.
     public static final float PROP_MIN_INTERVAL = 0.7f; // Минимальный интервал появления декораций, с.
     public static final float PROP_MAX_INTERVAL = 2.8f; // Максимальный интервал появления декораций, с.
     public static final float SPAWN_MIN_INTERVAL = 5.0f; // Минимальный интервал появления дронов, с.
@@ -29,7 +26,8 @@ class World {
     private final RunState runState; // Состояние забега, задающее скорость и сложность.
     private final GameAssets assets; // Загруженные изображения и кадры анимаций.
     private final WorldSpawner spawner; // Генерация сущностей, препятствий и декораций.
-    private final CollisionSystem collisionSystem; // Проверка попаданий и столкновений.
+    final CollisionSystem collisionSystem; // Проверка столкновений игрока с объектами мира.
+    private final CombatSystem combatSystem; // Боевая логика и обработка снарядов.
 
     // Внутренние коллекции объектов мира
     private final ArrayList<Prop> props = new ArrayList<>(); // Декоративные объекты фонового слоя.
@@ -47,7 +45,6 @@ class World {
     private float spawnTimer; // Время до появления следующего дрона, с.
     private float obstacleTimer; // Время до появления следующего препятствия, с.
     private float orbTimer;
-    private float playerShotCooldown;
     private boolean advancedContentActive;
 
     public World(GravityShooter app, Player player, RunState runState, Audio audio, GameAssets assets) {
@@ -56,8 +53,9 @@ class World {
         this.runState = runState;
         this.assets = assets;
         spawner = new WorldSpawner(app, this, player, runState, assets, entities, obstacles, props, stars, pickups);
-        collisionSystem = new CollisionSystem(app, player, runState, audio, assets,
-            entities, pendingEntities, obstacles);
+        collisionSystem = new CollisionSystem(app, player, runState, entities, obstacles);
+        combatSystem = new CombatSystem(app, player, runState, audio, assets,
+            entities, pendingEntities);
 
         spawnTimer = SPAWN_MIN_INTERVAL;
         obstacleTimer = OBSTACLE_MIN_INTERVAL;
@@ -84,7 +82,7 @@ class World {
 
     /** Обновляет таймеры, спавн, сущности, столкновения и объекты игрового мира. */
     public void update(float deltaTime) {
-        playerShotCooldown = Math.max(0, playerShotCooldown - deltaTime);
+        combatSystem.update(deltaTime);
         if (extracting) return;
         spawnTimer -= deltaTime;
 
@@ -126,7 +124,7 @@ class World {
 
         flushPendingEntities(); //Пули и взрывы, созданные при update, добавляются после обхода (CME-защита)
 
-        collisionSystem.updateBullets(); //Пули: движение, попадания, очистка
+        combatSystem.updateBullets(); //Пули: попадания и очистка
 
         flushPendingEntities(); //Взрывы из updateBullets попадают в entities в этом же кадре
 
@@ -206,43 +204,18 @@ class World {
         }
     }
 
-    /** Создаёт снаряд из заданной точки в направлении цели и ставит его в очередь мира. */
-    public void fireBullet(float x, float y, float targetX, float targetY, float speed, BulletOwner owner) {
-        float dx = targetX - x;
-        float dy = targetY - y;
-        float len = max(dist(x, y, targetX, targetY), MIN_BULLET_TARGET_DISTANCE);
-
-        PImage sprite = (owner == BulletOwner.PLAYER)
-            ? assets.getPlayerBulletSprite()
-            : assets.getEnemyBulletSprite();
-
-        addBullet(new Bullet(app, x, y, dx / len * speed, dy / len * speed, owner, sprite));
+    /**
+     * Принимает запрос на выстрел от сущности и передаёт его боевой подсистеме.
+     * World сохраняет точку входа для противников, но не реализует баллистику.
+     */
+    public void fireBullet(float x, float y, float targetX, float targetY,
+                           float speed, BulletOwner owner) {
+        combatSystem.fireBullet(x, y, targetX, targetY, speed, owner);
     }
 
-    /** Выпускает обычную пулю или веер из трёх пуль при активном усилении. */
+    /** Передаёт боевой подсистеме запрос на выстрел игрока. */
     public void firePlayerShot(float targetX, float targetY) {
-        if (playerShotCooldown > 0) return;
-        playerShotCooldown = PLAYER_SHOT_INTERVAL;
-
-        float dx = targetX - player.getX();
-        float dy = targetY - player.getY();
-        float angle = (float)Math.atan2(dy, dx);
-        float speed = PLAYER_BULLET_SPEED;
-        fireBullet(player.getX(), player.getY(), player.getX() + (float)Math.cos(angle) * 100,
-            player.getY() + (float)Math.sin(angle) * 100, speed, BulletOwner.PLAYER);
-        if (player.hasTripleShot()) {
-            float spread = 0.18f;
-            for (int sign = -1; sign <= 1; sign += 2) {
-                float a = angle + spread * sign;
-                fireBullet(player.getX(), player.getY(), player.getX() + (float)Math.cos(a) * 100,
-                    player.getY() + (float)Math.sin(a) * 100, speed, BulletOwner.PLAYER);
-            }
-        }
-    }
-
-    /** Добавляет снаряд через очередь, чтобы не менять список сущностей во время обхода. */
-    public void addBullet(Bullet b) { //Безопасное добавление: сущность копится в очереди и попадает в entities после обхода (CME-защита)
-        pendingEntities.add(b);
+        combatSystem.firePlayerShot(targetX, targetY);
     }
 
     /** Переносит отложенные сущности после обхода списка, предотвращая ConcurrentModificationException. */
@@ -251,16 +224,6 @@ class World {
 
         entities.addAll(pendingEntities);
         pendingEntities.clear();
-    }
-
-    /** Проверяет столкновения игрока с объектами игрового мира. */
-    public void checkPlayerCollisions() {
-        collisionSystem.checkPlayerCollisions();
-    }
-
-    /** Использует ближайшую к точке гравитационную сферу, если она там есть. */
-    public boolean useGravitySphereAt(float x, float y) {
-        return collisionSystem.useGravitySphereAt(x, y);
     }
 
     /** Кэширует вертикальный градиент фона в логическом разрешении. */

@@ -1,4 +1,4 @@
-/** Обрабатывает столкновения игрока и снарядов с объектами игрового мира. */
+/** Обрабатывает столкновения игрока с объектами игрового мира. */
 class CollisionSystem {
     private static final float ENEMY_CONTACT_RADIUS = 24.0f;
     private static final int ENEMY_CONTACT_DAMAGE = 1;
@@ -6,66 +6,16 @@ class CollisionSystem {
     private final GravityShooter app;
     private final Player player;
     private final RunState runState;
-    private final Audio audio;
-    private final GameAssets assets;
     private final ArrayList<Entity> entities;
-    private final ArrayList<Entity> pendingEntities;
     private final ArrayList<Obstacle> obstacles;
 
-    public CollisionSystem(GravityShooter app, Player player, RunState runState, Audio audio,
-                           GameAssets assets, ArrayList<Entity> entities,
-                           ArrayList<Entity> pendingEntities, ArrayList<Obstacle> obstacles) {
+    public CollisionSystem(GravityShooter app, Player player, RunState runState,
+                           ArrayList<Entity> entities, ArrayList<Obstacle> obstacles) {
         this.app = app;
         this.player = player;
         this.runState = runState;
-        this.audio = audio;
-        this.assets = assets;
         this.entities = entities;
-        this.pendingEntities = pendingEntities;
         this.obstacles = obstacles;
-    }
-
-    private void onEnemyKilled(Enemy enemy) {
-        pendingEntities.add(new Explosion(app, enemy.getX(), enemy.getY(), assets.getExplosionFrames()));
-        audio.playExplosion();
-        runState.registerKill();
-    }
-
-    /** Перемещает снаряды, обрабатывает попадания и отмечает использованные пули. */
-    public void updateBullets() { //Движение пуль и проверка попаданий
-        for (int i = entities.size() - 1; i >= 0; i--) {
-            Entity e = entities.get(i);
-
-            if (!(e instanceof Bullet)) continue;
-
-            Bullet b = (Bullet) e;
-
-            if (b.isRemovalReady() || b.isOffScreen()) {
-                b.despawn();
-                continue;
-            }
-
-            if (b.owner == BulletOwner.PLAYER) { //Пуля игрока: первый задетый дрон (труп не считается)
-                for (Entity t : entities) {
-                    if (!(t instanceof Enemy) || !t.participatesInWorld()) continue;
-
-                    if (dist(b.getX(), b.getY(), t.getX(), t.getY()) <= t.getRadius() + b.getRadius()) {
-                        Enemy enemy = (Enemy) t;
-                        enemy.takeDamage(1);
-
-                        if (!enemy.participatesInWorld()) onEnemyKilled(enemy);
-
-                        b.despawn();
-                        break;
-                    }
-                }
-            } else { //Пуля врага: попадание по игроку
-                if (dist(b.getX(), b.getY(), player.getX(), player.getY()) <= b.getRadius() + 14) {
-                    if (player.takeDamage(1)) runState.onPlayerDamaged();
-                    b.despawn();
-                }
-            }
-        }
     }
 
     /** Перемещает усиления и применяет их эффекты при подборе игроком. */
