@@ -139,7 +139,7 @@ public void drawSettingsScreen() {
     float y    = height * 0.32;
     float rowH = height * 0.09;
 
-    drawSliderRow("Яркость", gameSettings.getBrightness(), cx, y);
+    drawSliderRow("Яркость", gameSettings.getBrightnessSliderValue(), cx, y);
     y += rowH;
 
     drawSliderRow("Громкость", gameSettings.getVolume(), cx, y);
