@@ -72,7 +72,7 @@ class UIController {
         if (!app.applicationState.isScreen(Screen.SETTINGS) || confirmAction != ConfirmAction.NONE) return;
         float cx = app.width / 2.0f;
         if (activeSlider == SettingsSlider.BRIGHTNESS) {
-            app.gameSettings.setBrightness(sliderValueAt(cx));
+            app.gameSettings.setBrightnessSliderValue(sliderValueAt(cx));
         } else if (activeSlider == SettingsSlider.VOLUME) {
             app.gameSettings.setVolume(sliderValueAt(cx));
             app.audio.applyVolume();
@@ -167,7 +167,7 @@ class UIController {
         }
 
         float cx = app.width/2.0f, y = app.height*0.32f, rowH = app.height*0.09f;
-        if (sliderClicked(cx,y)) { activeSlider=SettingsSlider.BRIGHTNESS; app.gameSettings.setBrightness(sliderValueAt(cx)); }
+        if (sliderClicked(cx,y)) { activeSlider=SettingsSlider.BRIGHTNESS; app.gameSettings.setBrightnessSliderValue(sliderValueAt(cx)); }
         y += rowH;
         if (sliderClicked(cx,y)) { activeSlider=SettingsSlider.VOLUME; app.gameSettings.setVolume(sliderValueAt(cx)); app.audio.applyVolume(); }
         y += rowH;
