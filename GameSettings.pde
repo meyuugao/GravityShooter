@@ -4,6 +4,7 @@ public enum GameSettings {
 
     // Константы хранения и значений по умолчанию
     private static final String FILE_NAME = "data/settings.json";
+    private static final float MIN_BRIGHTNESS = 0.4f;
     private static final float DEFAULT_BRIGHTNESS = 1.0f;
     private static final float DEFAULT_VOLUME = 0.7f;
     private static final String DEFAULT_WINDOW_PRESET = "1280×720";
@@ -72,9 +73,20 @@ public enum GameSettings {
         return Math.max(min, Math.min(max, value));
     }
 
-    /** Возвращает текущую яркость экрана в диапазоне от нуля до единицы. */
+    /** Возвращает фактическую яркость экрана в диапазоне от 0.4 до 1.0. */
     public float getBrightness() {
         return brightness;
+    }
+
+    /** Возвращает положение ползунка яркости в диапазоне от нуля до единицы. */
+    public float getBrightnessSliderValue() {
+        return (brightness - MIN_BRIGHTNESS) / (1.0f - MIN_BRIGHTNESS);
+    }
+
+    /** Устанавливает яркость по нормализованному значению ползунка от нуля до единицы. */
+    public void setBrightnessSliderValue(float value) {
+        float sliderValue = clamp(value, 0.0f, 1.0f, 1.0f);
+        setBrightness(MIN_BRIGHTNESS + sliderValue * (1.0f - MIN_BRIGHTNESS));
     }
 
     /** Возвращает текущую громкость в диапазоне от нуля до единицы. */
@@ -94,7 +106,7 @@ public enum GameSettings {
 
     /** Устанавливает яркость с ограничением допустимого диапазона. */
     public void setBrightness(float value) {
-        brightness = clamp(value, 0, 1, DEFAULT_BRIGHTNESS);
+        brightness = clamp(value, MIN_BRIGHTNESS, 1.0f, DEFAULT_BRIGHTNESS);
     }
 
     /** Устанавливает громкость с ограничением допустимого диапазона. */
