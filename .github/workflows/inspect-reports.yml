@@ -1,0 +1,69 @@
+name: Inspect report DOCX files
+
+on:
+  push:
+    branches: [MeYuugao]
+    paths:
+      - ".github/workflows/inspect-reports.yml"
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: MeYuugao
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Extract report structure and text
+        run: |
+          python -m pip install --quiet python-docx
+          mkdir -p report-inspection/source-docx
+          cp "Отчет_Gravity_Shooter_Амелия.docx" "report-inspection/source-docx/"
+          cp "Отчет_Gravity_Shooter_Егор.docx" "report-inspection/source-docx/"
+          cp "Отчёт.docx" "report-inspection/source-docx/"
+          python - <<'PY'
+          from docx import Document
+          from docx.text.paragraph import Paragraph
+          from docx.table import Table
+          from docx.oxml.table import CT_Tbl
+          from docx.oxml.text.paragraph import CT_P
+          from pathlib import Path
+
+          names = [
+              "Отчет_Gravity_Shooter_Амелия.docx",
+              "Отчет_Gravity_Shooter_Егор.docx",
+              "Отчёт.docx",
+          ]
+          out = []
+          for name in names:
+              path = Path(name)
+              doc = Document(path)
+              out.append("=" * 100)
+              out.append(f"DOCUMENT: {name}")
+              out.append(f"SECTIONS: {len(doc.sections)}")
+              out.append(f"PARAGRAPHS: {len(doc.paragraphs)}")
+              out.append(f"TABLES: {len(doc.tables)}")
+              for si, section in enumerate(doc.sections, 1):
+                  out.append(f"SECTION {si}: page={section.page_width}x{section.page_height}; margins={section.top_margin},{section.bottom_margin},{section.left_margin},{section.right_margin}")
+              body = doc.element.body
+              for child in body.iterchildren():
+                  if isinstance(child, CT_P):
+                      p = Paragraph(child, doc)
+                      text = p.text.strip()
+                      if text:
+                          out.append(f"[{p.style.name}] {text}")
+                  elif isinstance(child, CT_Tbl):
+                      table = Table(child, doc)
+                      out.append(f"[TABLE {len(table.rows)}x{len(table.columns)}]")
+                      for row in table.rows:
+                          out.append(" | ".join(cell.text.replace("\\n", " / ") for cell in row.cells))
+              out.append("")
+          Path("report-inspection/extracted_reports.txt").write_text("\\n".join(out), encoding="utf-8")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gravityshooter-report-inspection
+          path: report-inspection/
+          retention-days: 3
